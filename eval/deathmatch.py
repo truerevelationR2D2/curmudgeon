@@ -360,6 +360,7 @@ def run(arms, tasks, model, repeat, parallel=1):
     PLUGINS[:] = installed_plugins()
     out = HERE / "runs" / time.strftime("%Y-%m-%d-%H%M%S"); out.mkdir(parents=True)
     (out / "run.json").write_text(json.dumps({"model": model, "repeat": repeat, "plugin": str(PLUGIN), "plugin_b": next((a["_plugin"] for a in arms if a.get("_plugin")), None), "arms": [a["id"] for a in arms],
+                                               "builds": {a["id"]: a["_plugin"] for a in arms if a.get("_plugin")}, "keep_records": KEEP_RECORDS, "debug_logs": DEBUG_LOGS,
                                                "tasks": [t["id"] for t in tasks], "plugins_off": PLUGINS, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1), encoding="utf-8")
     jobs = []
     for a in arms:
@@ -370,7 +371,7 @@ def run(arms, tasks, model, repeat, parallel=1):
         for f in cf.as_completed([ex.submit(one_job, a, t, k, repeat, out, model) for a, t, k in jobs]): print(f.result(), flush=True)
     return score(out)
 
-def rerun(run_dir, all_errors=False, parallel=1):
+def rerun(run_dir, all_errors=False, parallel=1, builds=None):
     """Run again, in place, every run of RUN_DIR that a usage limit voided (or, with all_errors, that failed at all), with
     the model, repeat count and plugin folder recorded when it first ran. The voided result is appended to voided.jsonl,
     so how many runs were voided is never lost."""
@@ -380,7 +381,16 @@ def rerun(run_dir, all_errors=False, parallel=1):
     if not (run_dir / "run.json").exists(): raise SystemExit(f"{run_dir}: no run.json (a run folder made before 29 Oct 2026); rerun needs the settings it records")
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     PLUGIN = pathlib.Path(info["plugin"]); PLUGINS[:] = info.get("plugins_off") or installed_plugins()
+    global KEEP_RECORDS, DEBUG_LOGS
+    KEEP_RECORDS = KEEP_RECORDS or bool(info.get("keep_records")); DEBUG_LOGS = DEBUG_LOGS or bool(info.get("debug_logs"))
     cfg = load_cfg(); arms = {x["id"]: x for x in cfg["arms"]}; tasks = {x["id"]: x for x in cfg["tasks"]}; jobs = []
+    known = {**{k: v for k, v in (info.get("builds") or {}).items()}, **(builds or {})}
+    for aid in info.get("arms") or []:  # an A/B's or a milestone run's arms: ARM-b or ARM@NAME, with the build each ran
+        base, sep, name = aid.partition("@") if "@" in aid else (aid[:-2], "-b", "b") if aid.endswith("-b") and aid[:-2] in arms else (aid, "", "")
+        if sep and base in arms:
+            d = known.get(aid) or known.get(name) or (info.get("plugin_b") if sep == "-b" else None)
+            if not d: raise SystemExit(f"{aid}: no build folder recorded; pass --builds {name}=DIR")
+            arms[aid] = {**arms[base], "id": aid, "_plugin": str(d)}
     for td in sorted(run_dir.glob("*/*/meta.json")):
         meta = json.loads(td.read_text(encoding="utf-8")); out = td.parent / "output.md"; reply = out.read_text(errors="replace", encoding="utf-8") if out.exists() else ""
         if not (voided(meta, reply) or (all_errors and failed(meta, reply))): continue
@@ -396,6 +406,9 @@ def main(a):
     if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
     opt = lambda n, d=None: a[a.index(n) + 1] if n in a and a.index(n) + 1 < len(a) else d
     if a[0] == "score": return score(a[1]) if len(a) > 1 else 2
+    if a[0] == "rerun" and opt("--builds"):
+        globals().update(KEEP_RECORDS="--keep-records" in a, DEBUG_LOGS="--debug-logs" in a)
+        return rerun(a[1], "--all-errors" in a, int(opt("--parallel", "1")), dict(x.split("=", 1) for x in opt("--builds").split(",") if "=" in x)) if len(a) > 1 and "--yes-spend" in a else (print("refused: a rerun makes paid model calls; pass RUN_DIR and --yes-spend") or 2)
     if a[0] == "rerun":
         if len(a) < 2 or "--yes-spend" not in a: print("refused: a rerun makes paid model calls; pass RUN_DIR and --yes-spend"); return 2
         return rerun(a[1], "--all-errors" in a, int(opt("--parallel", "1")))
