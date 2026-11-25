@@ -307,3 +307,19 @@ def _(d):
     try: dm.main(["rerun", str(rd), "--yes-spend", "--builds", f"v422={d}/frz/v422/plugin", "--keep-records", "--debug-logs"])
     finally: dm.one_job, dm.score = real; dm.KEEP_RECORDS = dm.DEBUG_LOGS = False
     assert seen == [("curmudgeon@v422", f"{d}/frz/v422/plugin", True, True)], seen
+
+@test("24 Nov: every headless run gets CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0, as the README tells users, and a Curmudgeon run that ends with no .critic/findings.jsonl is an error the rerun picks up, not a run that found nothing", repo=True)
+def _(d):
+    sys.path.insert(0, str(HERE.parent / "eval")); import importlib; dm = importlib.import_module("deathmatch"); importlib.reload(dm)
+    seen = []; real = dm.subprocess.run
+    class R: stdout = '{"result": "One verifier is still running.", "usage": {}}'; returncode = 0; stderr = ""
+    dm.subprocess.run = lambda cmd, **k: (seen.append(k.get("env") or {}), R())[1]
+    try:
+        arm = [x for x in dm.load_cfg()["arms"] if x["id"] == "curmudgeon"][0]
+        (d / "w").mkdir(); (d / "out").mkdir(); meta = dm.one_run(arm, d / "w", d / "out", None)
+        (d / "w2" / ".critic").mkdir(parents=True); (d / "out2").mkdir(); (d / "w2" / ".critic" / "findings.jsonl").write_text("", encoding="utf-8")
+        ok = dm.one_run(arm, d / "w2", d / "out2", None)
+    finally: dm.subprocess.run = real
+    assert seen[0].get("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS") == "0", "the wait ceiling is off, as the README says headless runs need"
+    assert "teardown" in str(meta.get("error", "")), ("a run that ended before its teardown is an error, so `rerun --all-errors` reruns it (5.8.1 in the milestones, 5.10.2 in the phase 2 A/B)", meta)
+    assert not ok.get("error"), ok

@@ -239,14 +239,16 @@ def one_run(a, w, td, model):
         cmd += ["--plugin-dir", str(d)]
     keep = set(a.get("plugin_enable") or [])
     cmd += ["--settings", json.dumps({"enabledPlugins": {p: (p in keep) for p in PLUGINS}})]
-    r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, encoding="utf-8")
+    r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, encoding="utf-8",
+                       env=dict(os.environ, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0"))  # the README says headless runs need it: print mode otherwise stops waiting for background agents
     try:
         j = json.loads(r.stdout); u = j.get("usage") or {}
         (td / "output.md").write_text(str(j.get("result") or ""), encoding="utf-8")
         qc = quote_filter(td, w) if a.get("quote_check") else {}
         return {**qc, "total_cost_usd": j.get("total_cost_usd"), "tokens": sum(int(u.get(x) or 0) for x in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")),
                 "is_error": j.get("is_error"), "num_turns": j.get("num_turns"), "agents_launched": agents_launched(w),
-                **({"error_text": str(j.get("result") or j.get("subtype") or "")[-300:]} if j.get("is_error") else {})}  # so a usage limit can be told from a real failure
+                **({"error_text": str(j.get("result") or j.get("subtype") or "")[-300:]} if j.get("is_error") else {}),  # so a usage limit can be told from a real failure
+                **({"error": "ended before the teardown: no .critic/findings.jsonl"} if a.get("plugin") and not j.get("is_error") and not (w / ".critic" / "findings.jsonl").is_file() else {})}  # 24 Nov: a lead that ended its turn waiting on a background verifier left no review; rerun it, don't score it as one that found nothing
     except ValueError: return {"error": (r.stderr or r.stdout)[-500:] or f"no result (exit {r.returncode})"}
 
 def quote_filter(td, w):
