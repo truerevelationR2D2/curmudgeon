@@ -82,7 +82,7 @@ def bundled(root, review):
     try:
         rows = json.loads((root / ".critic" / "reviews" / str(review)).read_text(encoding="utf-8"))
         rows = rows.get("findings") if isinstance(rows, dict) else rows
-        return [i + 1 for i, f in enumerate(rows or []) if isinstance(f, dict) and TWO_DEFECTS.search(str(f.get("title") or ""))][:12]
+        return [i + 1 for i, f in enumerate(rows or []) if isinstance(f, dict) and not f.get("parts") and TWO_DEFECTS.search(str(f.get("title") or ""))][:12]  # a finding that lists its parts has split itself (03 §5.57 item 64)
     except Exception: return []
 
 def split_mark(root, review):

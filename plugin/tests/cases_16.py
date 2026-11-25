@@ -99,3 +99,38 @@ def _(d):
     write(d, "bl.json", json.dumps({"clean1": {"fp_clean": 0, "fp_clean_low": 0, "false_block": 0, "stamp": {}, "scoring": "strict"}}))
     o = sc(str(md / ".critic/teardown.md")).stdout
     assert "2 Low" in o and "BELOW BASELINE" in o and "fp_clean_low 2.00" in o, ("a teardown with no findings.jsonl has its Lows counted too", o)
+
+PART16 = dict(file="src/app.js", line=2, quote="list.innerHTML = `<li>${n.title}</li>`;", title="The list is rebuilt and never rounded per item", failing_case="1,000 items rebuild the list 1,000 times", evidence="src/app.js:2", category="perf")
+
+@test("03 §5.57 item 64: a finding's parts become findings of their own before the vote: each is quote-checked, votes with the reviewers who raised it alone, and a broken parts list is named and never counted")
+def _(d):
+    two = finding(**LOW16); two["parts"] = [dict(PART16)]
+    t = _tally16(d / "a", {"A": [two], "B": [finding(**dict(LOW16, **PART16))]})
+    allf = t["kept"] + t["contested"]
+    rounded = [f for f in allf if "rounded" in f["title"]]
+    assert len(rounded) == 1 and rounded[0]["votes"] == 2, ("case 4: A's part and B's own finding are one issue with two votes", allf)
+    assert any("hard-coded" in f["title"] and f["votes"] == 1 for f in allf), ("case 1: the parent stands as its own finding", allf)
+    bad = finding(**LOW16); bad["parts"] = [dict(PART16, line=4)]
+    t = _tally16(d / "b", {"A": [bad]})
+    assert any("rounded" in r["finding"]["title"] for r in t["retracted"]) and any("hard-coded" in f["title"] for f in t["contested"] + t["kept"]), ("case 2: a part whose quote isn't at its line is retracted alone", t)
+    same = finding(**LOW16); same["parts"] = [dict(file="src/app.js", line=LOW16["line"], quote=LOW16["quote"], title=LOW16["title"], failing_case="x", category="domain")]
+    t = _tally16(d / "c", {"A": [same], "B": [finding(**LOW16)]})
+    assert [f["votes"] for f in t["kept"] + t["contested"]] == [2], ("case 3: a part that repeats its parent is one finding, never a second vote from one reviewer", t["kept"] + t["contested"])
+    for name, parts, why in (("e", "not a list", "not a list"), ("f", [dict(PART16, line=4 + i) for i in range(7)], "past the first 5"), ("g", ["x"], "not an object")):
+        f_ = finding(**LOW16); f_["parts"] = parts
+        t = _tally16(d / name, {"A": [f_]})
+        assert any(why in " ".join(r["why"]) for r in t["rejected"]), ("case 5/6: named as rejected", name, t["rejected"])
+        assert any("hard-coded" in f["title"] for f in t["kept"] + t["contested"]), ("the parent stands", name)
+    hi = finding(**LOW16); hi["parts"] = [dict(PART16, impact="High")]
+    t = _tally16(d / "h", {"A": [hi]})
+    assert any(f["impact"] == "High" and "rounded" in f["title"] for f in t["contested"]), ("case 7: a part keeps its own rating; one reviewer's High goes to a verifier", t["contested"])
+    lt = finding(**LOW16); lt["parts"] = [dict(PART16)]
+    t = _tally16(d / "i", {"A": [lt]}, tier="lite")
+    assert len(t["kept"]) == 2, ("case 11: in the lite tier each part is kept on its one vote", t["kept"])
+
+@test("03 §5.57 item 64: a reviewer whose two-clause title lists its parts is not asked the split question")
+def _(d):
+    two = finding(**dict(LOW16, title="Tax rate hard-coded in render code, and the price is never rounded")); two["parts"] = [dict(PART16)]
+    a = d / "a"; write(a, "src/app.js", APP); write(a, ".critic/reviews/review-A.json", json.dumps([two]))
+    o = run(H / "check_contract.py", cwd=a, stdin=json.dumps({"agent_type": "curmudgeon:curmudgeon-reviewer", "cwd": str(a), "last_assistant_message": "Wrote .critic/reviews/review-A.json"})).stdout.strip()
+    assert not o or json.loads(o).get("decision") != "block", ("case 8", o)

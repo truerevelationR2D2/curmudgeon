@@ -2,6 +2,17 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.3 (unreleased): a defect folded into another finding still gets its vote (03 §5.57 item 64)
+
+Phase 3 of ruling 61, the permanent fix. In the milestone runs every reviewer folded one planted bug (no loading, empty or error state) into another finding, so it had no vote and no verifier. Phase 1's split question asks a reviewer to split such a finding, at the cost of another reviewer turn.
+
+- **A finding may list its `parts`.** Each part has its own `file`, `line`, `quote`, `title`, `evidence` and `failing_case`, at most 5. The tally turns each part into a finding of the same reviewer before anything else, so it is quote-checked, voted on with the reviewers who raised it on its own, and verified like any finding. A part takes its finding's category, impact and `verified` unless it gives its own; never its place, quote, title or case, and never a `source` (the channel names the source, as for every row). A part that repeats its finding is one finding, never a second vote. A broken `parts` value, or a sixth part, is listed as rejected with the reason, and the finding itself stands.
+- **The split question skips a finding that lists its parts.** A reviewer who writes parts from the start costs no extra turn.
+- `references/finding-record.md` and the reviewer's instructions describe `parts`.
+- Phase 2 (the reviewers' standard condensed in the prompt) was measured and not kept: 93 against 95 planted bugs, 3% cheaper (03 §5.57 item 64).
+- Tests in `plugin/tests/cases_16.py` (the design's case table, `claude/Design - phase 3, folded defects.md` in the Project); each fails on 5.10.2.
+- Footprint: always-on cost unchanged; the reviewer's instructions grow by 29 words (1,266 to 1,295).
+
 ## Unreleased: the eval counts Low false alarms on the clean twins (outside review, 30 Nov 2026)
 
 An outside review of 5.10.2 by ChatGPT found that `eval/score.py`'s clean-twin gate counted only Critical, High and Medium findings as false alarms. Since 5.10.2 can keep a verified single-vote Low, a rise in false Lows could pass unseen. Its quote was 15 lines from its cited line, so it would have failed our own quote check; the defect itself is real.

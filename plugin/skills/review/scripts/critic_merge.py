@@ -78,9 +78,36 @@ def norm_path(p):
 SCRIPT_KEYS = {"measured", "verifier", "verifier_reproduced", "confidence", "scan_confirmed", "voided_only", "outside_only", "needs_a_run",
                "single_vote", "memory_note", "scan_evidence", "outside_impact", "impact_split", "votes", "votes_ours", "votes_matched", "of", "locations", "raised_by", "voided_from"}  # and every key the tally sets or clears only in some branches (Qodo on #48)  # what only the scripts write on a finding: a reviewer's own row never carries them in (5.6.0 re-review C8: "measured": true read as confirmed)
 
+MAX_PARTS = 5
+PART_INHERITS = ("category", "impact", "verified", "remediation", "security", "requirement")
+
+def expand_parts(rows):
+    """03 §5.57 item 64: a finding may list its `parts`, each a defect of its own with its own file, line, quote, title
+    and failing case. Each part becomes a finding of the same reviewer here, before the quote check and the vote, so a
+    defect folded into another finding is quote-checked, voted on and verified like any finding (the milestone runs
+    lost a planted bug that every reviewer folded into another). A part takes its parent's category, impact and
+    `verified` unless it gives its own; never its place, quote, title or case. A broken `parts` value, or more than
+    MAX_PARTS, is listed as rejected with the reason; the parent and the parts that are well formed stand."""
+    out = []
+    for r in rows:
+        if not isinstance(r, dict) or "parts" not in r: out.append(r); continue
+        parent = {k: v for k, v in r.items() if k != "parts"}; out.append(parent); parts = r.get("parts")
+        if parts in (None, []): continue
+        if not isinstance(parts, list):
+            out.append(dict(parent, _reject=f"its parts are not a list (got {type(parts).__name__}), so none was counted; the finding itself stands")); continue
+        for i, x in enumerate(parts):
+            if i >= MAX_PARTS:
+                out.append(dict(parent, _reject=f"{len(parts) - MAX_PARTS} part(s) past the first {MAX_PARTS} not counted: split the finding instead")); break
+            if not isinstance(x, dict):
+                out.append(dict(parent, _reject=f"part {i + 1} is not an object, so it wasn't counted")); continue
+            x = {k: v for k, v in x.items() if k not in SCRIPT_KEYS and k not in ("parts", "source", "mark", "part_of")}  # no nesting; and the channel, never the row, names the source (a part saying "scan" would skip the quote check, ultimate audit Q05)
+            out.append(dict({k: parent[k] for k in PART_INHERITS if k in parent}, **x, part_of=str(parent.get("title") or "")[:120], **({"source": parent["source"]} if "source" in parent else {})))
+    return out
+
 def reviewer_rows(path):
-    """A review's findings without the keys only the scripts set (verdicts are read with load_review, as they are)."""
-    return [{k: x for k, x in r.items() if k not in SCRIPT_KEYS} for r in load_review(path)]
+    """A review's findings without the keys only the scripts set (verdicts are read with load_review, as they are),
+    with each finding's `parts` expanded into findings of their own (03 §5.57 item 64)."""
+    return expand_parts([{k: x for k, x in r.items() if k not in SCRIPT_KEYS} for r in load_review(path)])
 
 def load_review(path):
     p = pathlib.Path(path)
@@ -391,6 +418,8 @@ def tally(paths):
             for k_ in ("impact", "category", "title", "file", "evidence", "failing_case", "verified", "remediation", "quote"):
                 if f.get(k_) is not None and not isinstance(f[k_], str): f[k_] = json.dumps(f[k_], ensure_ascii=False)  # a pasted or malformed value never crashes a later step
             if f.get("quote") is None: f["quote"] = ""  # "quote": null is no quote, not a crash
+            if f.get("_reject"):  # a broken parts list (03 §5.57 item 64): named, never counted
+                why_ = f.pop("_reject"); out["rejected"].append({"finding": f, "why": [why_]}); continue
             f["impact"] = str(f.get("impact", "")).title(); f["file"] = norm_path(f.get("file"))
             if not inside_root(f["file"]):
                 out["rejected"].append({"finding": f, "why": ["names a file outside the project: never read, never sent to a verifier"]}); continue
