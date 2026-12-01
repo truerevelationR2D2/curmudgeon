@@ -198,62 +198,60 @@
   "tokens": 1192141
  },
  "clean1": {
-  "fp_clean": 0,
+  "fp_clean": 0.0,
+  "fp_clean_low": 0.0,
   "false_block": 0,
   "stamp": {
-   "version": "5.0.0",
-   "sha": "4006d8e5579a",
+   "version": "5.10.2",
+   "sha": "0000c290a536",
    "dirty": false,
    "model": "claude-sonnet-5-5",
-   "prompts_sha256": "3a8dbe3666652972",
-   "labeller": "blind subagents (Opus 5.5), arm-blind, 24 Oct 2026"
+   "prompts_sha256": "8caba9c82197c511",
+   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026"
   },
   "scoring": "strict",
   "cost_unit": "usd_millionths",
   "runs": [
    {
     "fp": 0,
-    "block": false
-   },
-   {
-    "fp": 1,
+    "fp_low": 0,
     "block": false
    },
    {
     "fp": 0,
+    "fp_low": 0,
     "block": false
    }
   ],
-  "tokens": 1154930
+  "tokens": 1582408.5
  },
  "clean2": {
-  "fp_clean": 0,
+  "fp_clean": 0.0,
+  "fp_clean_low": 1.5,
   "false_block": 0,
   "stamp": {
-   "version": "5.0.0",
-   "sha": "4006d8e5579a",
+   "version": "5.10.2",
+   "sha": "0000c290a536",
    "dirty": false,
    "model": "claude-sonnet-5-5",
-   "prompts_sha256": "3a8dbe3666652972",
-   "labeller": "blind subagents (Opus 5.5), arm-blind, 24 Oct 2026"
+   "prompts_sha256": "8caba9c82197c511",
+   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026"
   },
   "scoring": "strict",
   "cost_unit": "usd_millionths",
   "runs": [
    {
     "fp": 0,
+    "fp_low": 0,
     "block": false
    },
    {
     "fp": 0,
-    "block": false
-   },
-   {
-    "fp": 0,
+    "fp_low": 3,
     "block": false
    }
   ],
-  "tokens": 1115222
+  "tokens": 1768957.0
  },
  "clean4": {
   "fp_clean": 0,
