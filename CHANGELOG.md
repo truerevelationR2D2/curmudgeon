@@ -13,6 +13,12 @@ Phase 3 of ruling 61, the permanent fix. In the milestone runs every reviewer fo
 - Tests in `plugin/tests/cases_16.py` (the design's case table, `claude/Design - phase 3, folded defects.md` in the Project); each fails on 5.10.2.
 - Footprint: always-on cost unchanged; the reviewer's instructions grow by 29 words (1,266 to 1,295).
 
+**Also in 5.10.3: permanent fixes from the 1 December morning list** (03 §5.57 item 67; tests in `plugin/tests/cases_17.py`, each failing on the code before it):
+
+- **A proctor mark is never lost silently.** On Windows, waiting for the marks lock raised `PermissionError` (not `FileExistsError`) while another writer deleted it, and replacing `marks.json` fails while another process has it open. Either made `proctor_mark()` give up, so the file carried no mark and the proctor couldn't tell whether an agent saw it, with nothing said (`main`'s Windows job failed once on "four writers at once lose no mark"). Both now wait and retry. A mark that still can't be recorded is noted in `.critic/proctor/unmarked.jsonl`, and `apply` marks the run DEGRADED, naming the file.
+- **One command runs every free check.** In a full checkout, `run_tests.py` also runs `eval/golden.py`, `eval/replay.py`, `eval/score.py --selftest` and every lens answer key, so a contributor (or a maintainer) runs exactly what CI runs. 5.10.2's replay recordings broke `main` for a week because those steps weren't run before the merge.
+- **The eval records which models a run used (SC-82).** `score.py` reads each run's cost log and stamps `models_seen`; the gate says NOT MEASURED when the runs used other models than the baseline did. clean1 and clean2 record `claude-sonnet-5-5`.
+
 ## Unreleased: the eval counts Low false alarms on the clean twins (outside review, 30 Nov 2026)
 
 An outside review of 5.10.2 by ChatGPT found that `eval/score.py`'s clean-twin gate counted only Critical, High and Medium findings as false alarms. Since 5.10.2 can keep a verified single-vote Low, a rise in false Lows could pass unseen. Its quote was 15 lines from its cited line, so it would have failed our own quote check; the defect itself is real.

@@ -110,7 +110,8 @@ def stamp():
     h = hashlib.sha256()
     for f in files: h.update(f.relative_to(PLUGIN).as_posix().encode() + b"\0" + f.read_bytes() + b"\0")
     return {"version": version, "sha": git("rev-parse", "--short=12", "HEAD") or None, "dirty": bool(git("status", "--porcelain", "--", "plugin")),
-            "model": opt("--model", "unrecorded"), "prompts_sha256": h.hexdigest()[:16], "labeller": opt("--labeller", labels.get("_labeller", "unrecorded"))}
+            "model": opt("--model", "unrecorded"), "models_seen": sorted(set().union(*(run_models(r) for r in reviews))) if reviews else [],
+            "prompts_sha256": h.hexdigest()[:16], "labeller": opt("--labeller", labels.get("_labeller", "unrecorded"))}
 
 LEAK_FILES = re.compile(r"^(answer_key\d*\.json|decoys\d*\.json|fp_labels\.json|labels-.*\.json|refutation_labels\.json|score\.py|baseline\.json)$")
 def leak(path, key=None):
@@ -145,6 +146,20 @@ def run_tokens(path):
     if not rows: return None
     last = max((r.get("run") or 0) for r in rows)  # the latest run only, as critic_ledger.py tokens does
     return sum(sum(r.get(k, 0) for k in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")) for r in rows if (r.get("run") or 0) == last)
+
+def run_models(path):
+    """The models the run's agents used, from its cost log (each SubagentStop row lists them; SC-82, 03 §5.57 item 67): a set,
+    empty when not recorded. A judgment run is only comparable with a baseline made on the same models."""
+    p = pathlib.Path(path).resolve()
+    cf = next((c for c in ((p.parent if p.parent.name in (".critic", "critic") else p.parent / ".critic") / "cost.jsonl", p.parent / "critic" / "cost.jsonl") if c.is_file()), None)
+    if not cf: return set()
+    rows = []
+    for line in cf.read_text(encoding="utf-8").splitlines():
+        try: rows.append(json.loads(line))
+        except ValueError: continue
+    if not rows: return set()
+    last = max((r.get("run") or 0) for r in rows if isinstance(r, dict))
+    return {str(m) for r in rows if isinstance(r, dict) and (r.get("run") or 0) == last for m in (r.get("models") or [])}
 
 def verdict_word(review):
     """The one verdict word (BLOCK, CONCERNS or CLEAN) the teardown gives, or None. Bold first, then a line that starts
@@ -516,6 +531,12 @@ if "--gate" in args:
     if not b: verdict_("NOT MEASURED", [f"no baseline for {suite_key}"])
     why, missing = [], []
     if os.environ.get("CRITIC_SELFTEST_CRASH") == "1": raise RuntimeError("deliberate crash for --selftest")
+    bst = b.get("stamp") or {}
+    seen_now, seen_then = st.get("models_seen") or [], bst.get("models_seen") or []
+    if seen_now and seen_then and seen_now != seen_then:  # SC-82 (03 §5.57 item 67): a model change moves the numbers with no code change
+        missing.append(f"runs on the baseline's models (these runs used {', '.join(seen_now)}; the baseline {', '.join(seen_then)})")
+    elif not seen_now and "--model" in args and bst.get("model") not in (None, "unrecorded") and opt("--model") != bst.get("model"):
+        missing.append(f"runs on the baseline's model (--model {opt('--model')}; the baseline {bst.get('model')})")
     if "--clean" in args:
         runs = [clean_counts(r) for r in reviews]
         if any(x["block"] for x in runs): why.append("a clean-twin run says BLOCK (strict floor)")

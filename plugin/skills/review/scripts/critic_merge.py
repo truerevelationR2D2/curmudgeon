@@ -780,6 +780,9 @@ def apply(paths):
     cnt = {k: sum(1 for f in final if f["impact"] == k) for k in IMPACTS}
     why_degraded = list(T.get("degraded") or []) + ([f"{len(missing)} verdict(s) the {tier} tier requires never came back ({', '.join(missing[:8])}{' ...' if len(missing) > 8 else ''})"] if missing else []) \
         + ([f"verdicts not saved by the verifier's stop hook (written or edited outside .critic/verdicts/, so no record shows a verifier returned them): {', '.join(by_hand[:8])}"] if by_hand else [])
+    from critic_findings import proctor_unmarked  # 03 §5.57 item 67 fix 3: a file with no proctor mark is a gap in the blindness check, never silent
+    unmarked = proctor_unmarked(ROOT)
+    if unmarked: why_degraded.append(f"{len(unmarked)} file(s) Curmudgeon wrote carry no proctor mark ({', '.join(unmarked[:8])}{' ...' if len(unmarked) > 8 else ''}), so the proctor can't tell whether an agent saw them")
     md = ["# Curmudgeon merged findings", ""] + ([f"DEGRADED: {'; '.join(why_degraded)}", "(Copy that line as the teardown's first line, before the verdict.)", ""] if why_degraded else []) + [
           f"Reviewers: {T['reviewers']} (votes needed: {T['votes_needed']}; {tier} tier).",
           boundary_line()] + ([("Flagged for you (never voids, never DEGRADED; 03 §5.57 items 40 and 53): " + "; ".join(T.get("flagged")))] if T.get("flagged") else []) + ([("Blocked, not cut (accidental reads the guard stopped; listed for you, 03 §5.57 item 44): " + "; ".join(f"{k} {v[0]} (first: {v[1]})" for k, v in sorted((T.get("blocked") or {}).items())))] if T.get("blocked") else []) + [

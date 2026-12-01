@@ -746,31 +746,64 @@ def proctor_mark(root, what):
     import secrets
     d = pathlib.Path(root) / ".critic" / "proctor"; f = d / "marks.json"; lock = d / "marks.lock"
     try:
-        if (pathlib.Path(root) / ".critic").is_symlink() or d.is_symlink() or f.is_symlink(): return ""
+        if (pathlib.Path(root) / ".critic").is_symlink() or d.is_symlink() or f.is_symlink(): _unmarked(root, what, "a linked file or folder"); return ""
         d.mkdir(parents=True, exist_ok=True)
         fd = None
         for _ in range(200):  # the reviewers' stop hooks and the scan stamp at once: one writer at a time (5.5.0 blind round 2 lost marks)
             try: fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY); break
-            except FileExistsError:
+            except (FileExistsError, PermissionError):  # Windows says PermissionError for a lock file another writer is deleting (03 §5.57 item 67 fix 3)
                 try:
                     if time.time() - lock.stat().st_mtime > 10: lock.unlink()  # a lock left by a killed process
                 except OSError: pass
                 time.sleep(0.02)
-        if fd is None: return ""
+        if fd is None: _unmarked(root, what, "its lock stayed busy"); return ""
         try:
             try: m = json.loads(f.read_text(encoding="utf-8")) if f.is_file() else {}
-            except ValueError: return ""  # never start the list again over an unreadable one: earlier marks would be lost
+            except ValueError: _unmarked(root, what, "marks.json is unreadable"); return ""  # never start the list again over an unreadable one: earlier marks would be lost
             marks = m.get("marks") if isinstance(m, dict) and isinstance(m.get("marks"), dict) else {}
             mark = "cm-" + secrets.token_hex(12)
             marks[mark] = {"what": str(what)[:80], "at": int(time.time())}
             marks = dict(list(marks.items())[-2000:])  # the newest 2,000: older runs' files are archived history
-            tmp = f.with_name(f"{f.name}.{os.getpid()}.tmp"); tmp.write_text(json.dumps({"marks": marks}), encoding="utf-8"); os.replace(tmp, f)
+            tmp = f.with_name(f"{f.name}.{os.getpid()}.tmp"); tmp.write_text(json.dumps({"marks": marks}), encoding="utf-8")
+            for i in range(50):  # Windows refuses to replace a file another process has open (the proctor reading marks.json)
+                try: os.replace(tmp, f); break
+                except PermissionError:
+                    if i == 49: raise
+                    time.sleep(0.02)
             return mark
         finally:
             os.close(fd)
             try: lock.unlink()
             except OSError: pass
-    except OSError: return ""
+    except OSError as e: _unmarked(root, what, type(e).__name__); return ""
+
+def _unmarked(root, what, why):
+    """A file Curmudgeon wrote couldn't be given a proctor mark, so the proctor can't tell whether an agent saw it. Never
+    silent (03 §5.57 item 67 fix 3): noted in .critic/proctor/unmarked.jsonl with the run's number, and apply makes the run
+    DEGRADED naming it. If even the note can't be written, say so on stderr."""
+    try:
+        c = pathlib.Path(root) / ".critic"; d = c / "proctor"
+        if c.is_symlink() or d.is_symlink(): raise OSError("a linked .critic or proctor folder")
+        try: run = json.loads((c / "ledger.json").read_text(encoding="utf-8")).get("run")
+        except (OSError, ValueError): run = None
+        d.mkdir(parents=True, exist_ok=True)
+        with open(d / "unmarked.jsonl", "a", encoding="utf-8") as fh: fh.write(json.dumps({"what": str(what)[:80], "why": str(why)[:80], "run": run}) + "\n")
+    except (OSError, AttributeError) as e:
+        print(f"curmudgeon: {what} carries no proctor mark ({why}), and the note couldn't be saved ({type(e).__name__})", file=sys.stderr)
+
+def proctor_unmarked(root):
+    """What this run wrote without a proctor mark (see _unmarked), newest last, without repeats."""
+    c = pathlib.Path(root) / ".critic"
+    try: run = json.loads((c / "ledger.json").read_text(encoding="utf-8")).get("run")
+    except (OSError, ValueError): run = None
+    out = []
+    try:
+        for line in (c / "proctor" / "unmarked.jsonl").read_text(encoding="utf-8").splitlines():
+            try: r = json.loads(line)
+            except ValueError: continue
+            if isinstance(r, dict) and r.get("run") == run and str(r.get("what")) not in out: out.append(str(r.get("what")))
+    except OSError: pass
+    return out
 
 def proctor_known(root, mark, what):
     """True when mark is recorded in .critic/proctor/marks.json for exactly this file."""
