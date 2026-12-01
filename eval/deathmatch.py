@@ -7,8 +7,9 @@ usage:
   deathmatch.py plan  [--arms a,b] [--tasks t1,t2]           show what would run (no model calls)
   deathmatch.py run   --yes-spend [--arms ...] [--tasks ...] [--model ID] [--repeat N] [--parallel N] [--plugin DIR]
                       [--plugin-b DIR] [--keep-records] [--builds NAME=DIR,...] [--debug-logs]
-                                                              --builds: each plugin arm runs once more per named build,
-                                                              as ARM@NAME, all interleaved (milestone head to heads; 03
+                                                              --builds: each plugin arm runs once per named build, as
+                                                              ARM@NAME, all interleaved, and the default build doesn't
+                                                              run (name it too to include it; head to heads; 03
                                                               §5.57 item 60); --debug-logs runs Claude Code with
                                                               --debug-file into each run's folder (debug.log)
                                                               --plugin-b: each plugin arm runs a second time as ARM-b
@@ -419,7 +420,7 @@ def main(a):
     cfg = load_cfg(); arms = pick(cfg["arms"], opt("--arms")); tasks = pick(cfg["tasks"], opt("--tasks"))
     global KEEP_RECORDS, DEBUG_LOGS
     KEEP_RECORDS = "--keep-records" in a; DEBUG_LOGS = "--debug-logs" in a
-    if opt("--builds"):  # milestone head to heads: every plugin arm again per named build; the default build runs only if --plugin is also named
+    if opt("--builds"):  # milestone head to heads: every plugin arm once per named build, and only those: the default build (or --plugin's) never runs, so name it in --builds too if you want it (5.10.3 blind round, F-ff4cec8c)
         named = [x.split("=", 1) for x in opt("--builds").split(",") if "=" in x]
         base = [x for x in arms if x.get("plugin")]
         arms = [x for x in arms if not x.get("plugin")] + [{**x, "id": f"{x['id']}@{n}", "_plugin": str(pathlib.Path(d).resolve())} for n, d in named for x in base if not (x["id"] == "curmudgeon-lite" and n in (opt("--no-lite") or "").split(","))]
