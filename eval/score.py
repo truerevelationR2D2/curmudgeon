@@ -532,11 +532,17 @@ if "--gate" in args:
     why, missing = [], []
     if os.environ.get("CRITIC_SELFTEST_CRASH") == "1": raise RuntimeError("deliberate crash for --selftest")
     bst = b.get("stamp") or {}
-    seen_now, seen_then = st.get("models_seen") or [], bst.get("models_seen") or []
-    if seen_now and seen_then and seen_now != seen_then:  # SC-82 (03 §5.57 item 67): a model change moves the numbers with no code change
-        missing.append(f"runs on the baseline's models (these runs used {', '.join(seen_now)}; the baseline {', '.join(seen_then)})")
-    elif not seen_now and "--model" in args and bst.get("model") not in (None, "unrecorded") and opt("--model") != bst.get("model"):
-        missing.append(f"runs on the baseline's model (--model {opt('--model')}; the baseline {bst.get('model')})")
+    seen_now, seen_then, bm = st.get("models_seen") or [], bst.get("models_seen") or [], bst.get("model")
+    bm = None if bm in (None, "unrecorded") else bm
+    model_off = None  # SC-82 (03 §5.57 item 67): a model change moves the numbers with no code change, so it is decided before any metric
+    if seen_now and seen_then:
+        if seen_now != seen_then: model_off = f"runs on the baseline's models (these runs used {', '.join(seen_now)}; the baseline {', '.join(seen_then)})"
+    elif seen_now:  # a baseline recorded before models were (5.10.3 blind round, F-5c9d710a): its --model, or nothing to compare with
+        if bm is None: model_off = "a baseline that records the models its runs used (re-record it with --set-baseline from accepted runs)"
+        elif set(seen_now) != {bm}: model_off = f"runs on the baseline's model (these runs used {', '.join(seen_now)}; the baseline {bm})"
+    elif "--model" in args and bm is not None and opt("--model") != bm:
+        model_off = f"runs on the baseline's model (--model {opt('--model')}; the baseline {bm})"
+    if model_off: verdict_("NOT MEASURED", [model_off, "the other metrics aren't compared across models: a FAIL here could be the model, not the code"])  # never a FAIL that hides it (F-b272531d)
     if "--clean" in args:
         runs = [clean_counts(r) for r in reviews]
         if any(x["block"] for x in runs): why.append("a clean-twin run says BLOCK (strict floor)")

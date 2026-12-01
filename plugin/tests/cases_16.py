@@ -119,7 +119,7 @@ def _(d):
     for name, parts, why in (("e", "not a list", "not a list"), ("f", [dict(PART16, line=4 + i) for i in range(7)], "past the first 5"), ("g", ["x"], "not an object")):
         f_ = finding(**LOW16); f_["parts"] = parts
         t = _tally16(d / name, {"A": [f_]})
-        assert any(why in " ".join(r["why"]) for r in t["rejected"]), ("case 5/6: named as rejected", name, t["rejected"])
+        assert any(why in r["why"] and r["review"] == 1 and "hard-coded" in r["finding_title"] for r in t["parts_rejected"]) and not t["rejected"], ("case 5/6: named apart, with the finding it belongs to (5.10.3 blind round, F-a2ebf72a)", name, t["parts_rejected"])
         assert any("hard-coded" in f["title"] for f in t["kept"] + t["contested"]), ("the parent stands", name)
     hi = finding(**LOW16); hi["parts"] = [dict(PART16, impact="High")]
     t = _tally16(d / "h", {"A": [hi]})

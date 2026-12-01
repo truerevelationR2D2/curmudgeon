@@ -236,6 +236,24 @@ def validate(f):
         errs.append("missing quote: a finding about a line of a file must quote it exactly, so the quote check can confirm it exists")
     return errs
 
+MAX_PARTS = 5
+PART_INHERITS = ("category", "impact", "verified", "security")  # never the parent's remediation (a part needs its own fix) or requirement (it would lift a part's Medium cap): 5.10.3 blind round, F-4509fdc8
+PART_DROPPED = ("parts", "source", "mark", "part_of")  # no nesting; and the channel, never the row, names the source (a part saying "scan" would skip the quote check, ultimate audit Q05)
+
+def parts_problems(f):
+    """What is wrong with a finding's `parts` (03 §5.57 item 64), judged as the tally will judge each part, so the
+    reviewer's stop hook can send it back while the reviewer can still fix it (5.10.3 blind round, F-68d078f4). Empty
+    when there are no parts or every part would be counted."""
+    parts = f.get("parts") if isinstance(f, dict) else None
+    if parts in (None, []): return []
+    if not isinstance(parts, list): return [f"parts must be a list of findings (got {type(parts).__name__})"]
+    errs = [f"at most {MAX_PARTS} parts; split the finding instead"] if len(parts) > MAX_PARTS else []
+    for j, x in enumerate(parts[:MAX_PARTS], 1):
+        if not isinstance(x, dict): errs.append(f"part {j}: not an object"); continue
+        e = validate(dict({k: f[k] for k in PART_INHERITS if k in f}, **{k: v for k, v in x.items() if k not in PART_DROPPED}))
+        if e: errs.append(f"part {j}: {'; '.join(e)}")
+    return errs
+
 def verdict_required(tier, f, contested=False):
     """Whether a finding's packet must have a verifier's verdict in this tier (SKILL.md step 4.2; §5.56). Every tier: a
     contested finding, one only the outside reviewer raised, and one whose reviewers disagreed on its impact. Full: every
@@ -751,7 +769,8 @@ def proctor_mark(root, what):
         fd = None
         for _ in range(200):  # the reviewers' stop hooks and the scan stamp at once: one writer at a time (5.5.0 blind round 2 lost marks)
             try: fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY); break
-            except (FileExistsError, PermissionError):  # Windows says PermissionError for a lock file another writer is deleting (03 §5.57 item 67 fix 3)
+            except (FileExistsError, PermissionError) as e:  # Windows says PermissionError for a lock file another writer is deleting (03 §5.57 item 67 fix 3)
+                if isinstance(e, PermissionError) and not lock.exists(): _unmarked(root, what, "PermissionError: the proctor folder can't be written"); return ""  # a real denial, not a writer: say so at once (5.10.3 blind round, F-ff0333fb)
                 try:
                     if time.time() - lock.stat().st_mtime > 10: lock.unlink()  # a lock left by a killed process
                 except OSError: pass
@@ -783,17 +802,22 @@ def _unmarked(root, what, why):
     DEGRADED naming it. If even the note can't be written, say so on stderr."""
     try:
         c = pathlib.Path(root) / ".critic"; d = c / "proctor"
-        if c.is_symlink() or d.is_symlink(): raise OSError("a linked .critic or proctor folder")
+        u = d / "unmarked.jsonl"
+        if c.is_symlink() or d.is_symlink() or u.is_symlink(): raise OSError("a linked .critic, proctor folder or note file")  # a shipped link must never send this append to another file (5.10.3 blind round, F-1b58eb3b)
         try: run = json.loads((c / "ledger.json").read_text(encoding="utf-8")).get("run")
         except (OSError, ValueError): run = None
         d.mkdir(parents=True, exist_ok=True)
-        with open(d / "unmarked.jsonl", "a", encoding="utf-8") as fh: fh.write(json.dumps({"what": str(what)[:80], "why": str(why)[:80], "run": run}) + "\n")
+        fd = os.open(u, os.O_WRONLY | os.O_APPEND | os.O_CREAT | getattr(os, "O_NOFOLLOW", 0), 0o600)  # and a link made after the check isn't followed where the OS can refuse it
+        with os.fdopen(fd, "a", encoding="utf-8") as fh: fh.write(json.dumps({"what": str(what)[:80], "why": str(why)[:80], "run": run}) + "\n")
     except (OSError, AttributeError) as e:
         print(f"curmudgeon: {what} carries no proctor mark ({why}), and the note couldn't be saved ({type(e).__name__})", file=sys.stderr)
 
 def proctor_unmarked(root):
-    """What this run wrote without a proctor mark (see _unmarked), newest last, without repeats."""
+    """What this run wrote without a proctor mark (see _unmarked), newest last, without repeats. A proctor folder or file
+    that is a link can't hold a trustworthy mark or note, so it is reported as one entry of its own (never followed)."""
     c = pathlib.Path(root) / ".critic"
+    linked = [n for n, q in (("the proctor folder", c / "proctor"), ("marks.json", c / "proctor" / "marks.json"), ("unmarked.jsonl", c / "proctor" / "unmarked.jsonl")) if q.is_symlink()]
+    if c.is_symlink() or linked: return [f"every file: {', '.join(linked) or '.critic'} is a link"]
     try: run = json.loads((c / "ledger.json").read_text(encoding="utf-8")).get("run")
     except (OSError, ValueError): run = None
     out = []

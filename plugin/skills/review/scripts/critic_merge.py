@@ -78,15 +78,14 @@ def norm_path(p):
 SCRIPT_KEYS = {"measured", "verifier", "verifier_reproduced", "confidence", "scan_confirmed", "voided_only", "outside_only", "needs_a_run",
                "single_vote", "memory_note", "scan_evidence", "outside_impact", "impact_split", "votes", "votes_ours", "votes_matched", "of", "locations", "raised_by", "voided_from"}  # and every key the tally sets or clears only in some branches (Qodo on #48)  # what only the scripts write on a finding: a reviewer's own row never carries them in (5.6.0 re-review C8: "measured": true read as confirmed)
 
-MAX_PARTS = 5
-PART_INHERITS = ("category", "impact", "verified", "remediation", "security", "requirement")
+from critic_findings import MAX_PARTS, PART_INHERITS, PART_DROPPED  # one definition, shared with the reviewer's stop hook (5.10.3 blind round)
 
 def expand_parts(rows):
     """03 §5.57 item 64: a finding may list its `parts`, each a defect of its own with its own file, line, quote, title
     and failing case. Each part becomes a finding of the same reviewer here, before the quote check and the vote, so a
     defect folded into another finding is quote-checked, voted on and verified like any finding (the milestone runs
-    lost a planted bug that every reviewer folded into another). A part takes its parent's category, impact and
-    `verified` unless it gives its own; never its place, quote, title or case. A broken `parts` value, or more than
+    lost a planted bug that every reviewer folded into another). A part takes its parent's category, impact, `verified`
+    and security flag unless it gives its own; never its place, quote, title, case, remediation or requirement. A broken `parts` value, or more than
     MAX_PARTS, is listed as rejected with the reason; the parent and the parts that are well formed stand."""
     out = []
     for r in rows:
@@ -100,7 +99,7 @@ def expand_parts(rows):
                 out.append(dict(parent, _reject=f"{len(parts) - MAX_PARTS} part(s) past the first {MAX_PARTS} not counted: split the finding instead")); break
             if not isinstance(x, dict):
                 out.append(dict(parent, _reject=f"part {i + 1} is not an object, so it wasn't counted")); continue
-            x = {k: v for k, v in x.items() if k not in SCRIPT_KEYS and k not in ("parts", "source", "mark", "part_of")}  # no nesting; and the channel, never the row, names the source (a part saying "scan" would skip the quote check, ultimate audit Q05)
+            x = {k: v for k, v in x.items() if k not in SCRIPT_KEYS and k not in PART_DROPPED}
             out.append(dict({k: parent[k] for k in PART_INHERITS if k in parent}, **x, part_of=str(parent.get("title") or "")[:120], **({"source": parent["source"]} if "source" in parent else {})))
     return out
 
@@ -408,7 +407,7 @@ def tally(paths):
     # an outside run we can't see never counts as executed: verification decides
     outside_rows = [dict(r, source="outside", verified=r.get("verified") if r.get("verified") == "inferred" else "traced") for r in reviewer_rows(outside)] if outside else []
     voided_rows = [[dict(r, source="voided", voided_from=pathlib.Path(p).name, verified=r.get("verified") if r.get("verified") == "inferred" else "traced") for r in reviewer_rows(p)] for p in voided_paths]  # one channel each; a voided agent's own run claims nothing
-    L = ledger(); out = {"tier": L.get("tier") or "full", "degraded": degraded, "flagged": flagged, "reviewers": n, "votes_needed": need, "outside": None, "kept": [], "contested": [], "dropped": [], "retracted": [], "rejected": [], "suppressed": [], "ruling_committed": [], "set_aside": set_aside, "sandbox": sandbox, "nits": [], "coverage": coverage_report(coverage), "blocked": blocked_by}
+    L = ledger(); out = {"tier": L.get("tier") or "full", "degraded": degraded, "flagged": flagged, "reviewers": n, "votes_needed": need, "outside": None, "kept": [], "contested": [], "dropped": [], "retracted": [], "rejected": [], "parts_rejected": [], "suppressed": [], "ruling_committed": [], "set_aside": set_aside, "sandbox": sandbox, "nits": [], "coverage": coverage_report(coverage), "blocked": blocked_by}
     scanned = scan_rows(scan) if scan else []
     accepted = []  # (raw_id, reviewer_index or None for scan, finding)
     OUTSIDE_RI = len(reviews) + 1; VOIDED = set(range(len(reviews) + 2, len(reviews) + 2 + len(voided_rows))); ASIDE = {OUTSIDE_RI} | VOIDED  # channels that never vote as one of ours
@@ -418,8 +417,8 @@ def tally(paths):
             for k_ in ("impact", "category", "title", "file", "evidence", "failing_case", "verified", "remediation", "quote"):
                 if f.get(k_) is not None and not isinstance(f[k_], str): f[k_] = json.dumps(f[k_], ensure_ascii=False)  # a pasted or malformed value never crashes a later step
             if f.get("quote") is None: f["quote"] = ""  # "quote": null is no quote, not a crash
-            if f.get("_reject"):  # a broken parts list (03 §5.57 item 64): named, never counted
-                why_ = f.pop("_reject"); out["rejected"].append({"finding": f, "why": [why_]}); continue
+            if f.get("_reject"):  # a broken parts list (03 §5.57 item 64): named apart, with the finding it belongs to, which stands (5.10.3 blind round, F-a2ebf72a)
+                out["parts_rejected"].append({"review": ri + 1 if ri < len(reviews) else None, "finding_title": str(f.get("title") or "")[:120], "why": f.pop("_reject")}); continue
             f["impact"] = str(f.get("impact", "")).title(); f["file"] = norm_path(f.get("file"))
             if not inside_root(f["file"]):
                 out["rejected"].append({"finding": f, "why": ["names a file outside the project: never read, never sent to a verifier"]}); continue
@@ -780,7 +779,8 @@ def apply(paths):
     cnt = {k: sum(1 for f in final if f["impact"] == k) for k in IMPACTS}
     why_degraded = list(T.get("degraded") or []) + ([f"{len(missing)} verdict(s) the {tier} tier requires never came back ({', '.join(missing[:8])}{' ...' if len(missing) > 8 else ''})"] if missing else []) \
         + ([f"verdicts not saved by the verifier's stop hook (written or edited outside .critic/verdicts/, so no record shows a verifier returned them): {', '.join(by_hand[:8])}"] if by_hand else [])
-    from critic_findings import proctor_unmarked  # 03 §5.57 item 67 fix 3: a file with no proctor mark is a gap in the blindness check, never silent
+    from critic_findings import proctor_mark, proctor_unmarked  # 03 §5.57 item 67 fix 3: a file with no proctor mark is a gap in the blindness check, never silent
+    mk = proctor_mark(ROOT, "the counts")  # before the DEGRADED line is built, so a failed mark on counts.md is in it too (5.10.3 blind round, F-e892efef)
     unmarked = proctor_unmarked(ROOT)
     if unmarked: why_degraded.append(f"{len(unmarked)} file(s) Curmudgeon wrote carry no proctor mark ({', '.join(unmarked[:8])}{' ...' if len(unmarked) > 8 else ''}), so the proctor can't tell whether an agent saw them")
     md = ["# Curmudgeon merged findings", ""] + ([f"DEGRADED: {'; '.join(why_degraded)}", "(Copy that line as the teardown's first line, before the verdict.)", ""] if why_degraded else []) + [
@@ -819,6 +819,8 @@ def apply(paths):
     for name, rows in (("Refuted by verification", refuted), ("Dropped (single vote, not executed)", T["dropped"]), ("Retracted (quote not found)", T["retracted"]),
                        ("Rejected (broke the contract)", T["rejected"]), ("Hidden by your rulings (fp on this exact finding)", T["suppressed"])):
         if rows: md += ["", f"## {name}"] + [f"- {r['finding'].get('id')} {r['finding'].get('file')}:{r['finding'].get('line', '')} {r['finding'].get('title')}: {r['why'] if isinstance(r['why'], str) else '; '.join(r['why'])}" for r in rows]
+    if T.get("parts_rejected"):
+        md += ["", "## Parts not counted (each finding itself stands and is counted above)"] + [f"- review {r['review'] or '?'}, \"{r['finding_title']}\": {r['why']}" for r in T["parts_rejected"]]
     if T.get("outside"):
         o = T["outside"]; theirs = [f for f in final if "outside" in (f.get("raised_by") or [])]
         md += ["", "## Outside reviewer", f"- {o['raised']} raised; {o['accepted']} passed the contract and quote checks ({o.get('lines_corrected', 0)} at a corrected line); {o['matched_ours']} matched our reviewers; "
@@ -844,8 +846,6 @@ def apply(paths):
     if unverified: md += ["", "## Outside or voided-review findings not kept (not counted above; an outside one needs a verifier's verdict, a voided one a verifier's run that reproduces it)"] + \
                         [f"- {f['id']} {f['impact']} {f['file']}:{f.get('line', '')} {f['title'].replace('|', '/')}" for f in unverified]
     if notes: md += ["", "## Notes"] + [f"- {x}" for x in notes]
-    from critic_findings import proctor_mark
-    mk = proctor_mark(ROOT, "the counts")
     if mk: md = [md[0] + f" <!-- run mark {mk} -->"] + md[1:]  # on the title line, so every other line keeps its place; the closing one goes after the revision line below
     put((D / "counts.md"), "\n".join(redact_finding_text(x) for x in md) + "\n")
     led = pathlib.Path(__file__).resolve().parent / "critic_ledger.py"

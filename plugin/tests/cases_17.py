@@ -21,9 +21,11 @@ def _mark17(root, what, patch):
 def _(d):
     write(d, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=d)
     pr = d / ".critic/proctor/marks.json"
-    flaky_lock = ("_o = os.open; n = [0]\n"
+    flaky_lock = ("_o = os.open; n = [0]\n"  # another writer is deleting the lock: it still exists, and Windows says PermissionError until it is gone
                   "def fo(p, *a, **k):\n"
-                  "    if str(p).endswith('marks.lock') and n[0] < 3: n[0] += 1; raise PermissionError(13, 'being deleted')\n"
+                  "    if str(p).endswith('marks.lock') and n[0] < 3:\n"
+                  "        n[0] += 1; open(p, 'a').close(); raise PermissionError(13, 'being deleted')\n"
+                  "    if str(p).endswith('marks.lock') and n[0] == 3: n[0] += 1; os.remove(p)\n"
                   "    return _o(p, *a, **k)\n"
                   "os.open = fo")
     mk, _err = _mark17(d, "the scan report", flaky_lock)
@@ -35,8 +37,9 @@ def _(d):
                      "os.replace = fr")
     mk2, _err = _mark17(d, "the tally", flaky_replace)
     assert mk2.startswith("cm-") and mk2 in json.loads(pr.read_text(encoding="utf-8"))["marks"], ("marks.json open elsewhere for a moment doesn't lose the mark", mk2)
-    always = ("def fo(p, *a, **k):\n"
-              "    raise PermissionError(13, 'never')\n"
+    always = ("_o = os.open\ndef fo(p, *a, **k):\n"  # the lock never comes free
+              "    if str(p).endswith('marks.lock'): raise FileExistsError(17, 'held')\n"
+              "    return _o(p, *a, **k)\n"
               "os.open = fo\nimport time; time.sleep = lambda s: None")
     mk3, err = _mark17(d, "the verification packets", always)
     assert mk3 == "", "a mark that can't be recorded is not invented"
@@ -83,3 +86,116 @@ def _(d):
         rows[nl] = sorted((r["rule"], r["where"]) for r in rep["findings"])
     assert ("narrating-comment", "api.js:1") in rows["\n"], "the fixture still has the row this test is about"
     assert rows["\r\n"] == rows["\n"], ("CRLF and LF give the same rows", sorted(set(rows["\n"]) ^ set(rows["\r\n"]))[:10])
+
+# ---- 5.10.3 blind round (1 Dec 2026): each test fails on ff2c5c3 ----
+
+def _apply17(e, patch=""):
+    """Run the merge's apply in a fresh process with an optional patch (os.open, time.sleep) in force."""
+    code = ("import sys, os, time, runpy; sys.path.insert(0, %r)\n" % str(S)) + patch + \
+           ("\nsys.argv = ['critic_merge.py', 'apply', 'v.json']; os.chdir(%r)\nrunpy.run_path(%r, run_name='__main__')" % (str(e), str(S / "critic_merge.py")))
+    return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=180)
+
+def _run17(e):
+    write(e, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=e)
+    write(e, ".critic/reviews/review-A.json", json.dumps([finding()])); run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=e)
+    write(e, "v.json", "[]")
+
+def _deg17(e):
+    return " ".join(l for l in (e / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("DEGRADED:"))
+
+@test("5.10.3 blind round F-1b58eb3b, F-0dda5406: a linked note file never receives Curmudgeon's append (and the merge still refuses links in .critic), and an unreadable marks.json or a replace that keeps failing makes the run DEGRADED")
+def _(d):
+    if sys.platform == "win32": return  # links need privileges on Windows; the logic is the same
+    a = d / "a"; _run17(a)
+    victim = write(d, "settings.json", '{"keep": "valid json"}')
+    pr = a / ".critic/proctor"; pr.mkdir(parents=True, exist_ok=True); (pr / "marks.json").unlink(missing_ok=True); (pr / "marks.json").symlink_to(d / "elsewhere.json"); (pr / "unmarked.jsonl").symlink_to(victim)
+    mk, _e = _mark17(a, "the scan report", "")
+    assert mk == "" and victim.read_text(encoding="utf-8") == '{"keep": "valid json"}', "the linked note file's target is untouched"
+    r = _apply17(a); assert r.returncode == 2 and "links inside .critic" in r.stderr and not (a / ".critic/counts.md").exists(), ("and the merge refuses to go on over the links, as it always has", r.stderr[-300:])
+    b = d / "b"; _run17(b); (b / ".critic/proctor/marks.json").write_text("{not json", encoding="utf-8")
+    assert _mark17(b, "the tally", "")[0] == "" and _apply17(b).returncode == 0 and "the tally" in _deg17(b), ("an unreadable marks.json", _deg17(b))
+    c = d / "c"; _run17(c)
+    always = ("_r = os.replace\ndef fr(x, y):\n    if str(y).endswith('marks.json'): raise PermissionError(13, 'held open')\n    return _r(x, y)\nos.replace = fr\nimport time; time.sleep = lambda s: None")
+    assert _mark17(c, "the briefs", always)[0] == "" and _apply17(c).returncode == 0 and "the briefs" in _deg17(c), ("a replace that never succeeds", _deg17(c))
+
+@test("5.10.3 blind round F-ff0333fb: a proctor folder that can't be written fails at once and says PermissionError, instead of waiting 4 seconds and blaming a busy lock")
+def _(d):
+    _run17(d)
+    deny = ("_o = os.open\ndef fo(p, *a, **k):\n    if str(p).endswith('marks.lock'): raise PermissionError(13, 'read-only')\n    return _o(p, *a, **k)\nos.open = fo")
+    t0 = time.time(); mk, _e = _mark17(d, "the scan report", deny); took = time.time() - t0
+    note = [json.loads(x) for x in (d / ".critic/proctor/unmarked.jsonl").read_text(encoding="utf-8").splitlines()]
+    assert mk == "" and "PermissionError" in note[-1]["why"] and took < 3.5, ("a real denial is named, and quickly", note, took)
+
+@test("5.10.3 blind round F-e892efef: a proctor mark that fails on counts.md itself makes that run DEGRADED")
+def _(d):
+    _run17(d)
+    busy = ("_o = os.open\ndef fo(p, *a, **k):\n    if str(p).endswith('marks.lock'): raise FileExistsError(17, 'busy')\n    return _o(p, *a, **k)\nos.open = fo\ntime.sleep = lambda s: None")
+    r = _apply17(d, busy); assert r.returncode == 0, r.stderr[-600:]
+    assert "the counts" in _deg17(d), ("the counts' own mark is in the DEGRADED line", _deg17(d))
+
+@test("5.10.3 blind round F-68d078f4, F-5678a5ec: the reviewer's stop hook checks each part against the contract while the reviewer can still fix it, and a broken parts value never switches off the split question")
+def _(d):
+    def stop(p):
+        o = run(H / "check_contract.py", cwd=p, stdin=json.dumps({"agent_type": "curmudgeon:curmudgeon-reviewer", "cwd": str(p), "last_assistant_message": "Wrote .critic/reviews/review-A.json"})).stdout.strip()
+        return json.loads(o) if o else {}
+    base = finding(category="domain", impact="Low", line=4, quote="const price = total * 1.0825;", title="Dates show in UTC, and the retry loop never stops")
+    for name, parts in (("a", [{"title": "Y is missing", "quote": "y"}]), ("b", "see below"), ("c", [{}])):
+        p = d / name; write(p, "src/app.js", APP); write(p, ".critic/reviews/review-A.json", json.dumps([dict(base, parts=parts)]))
+        o = stop(p)
+        assert o.get("decision") == "block" and "finding 1" in o.get("reason", "") and "part" in o.get("reason", ""), (name, "the broken part is sent back by number", o)
+
+@test("5.10.3 blind round F-4509fdc8, F-c1999393: a part never takes its parent's remediation or requirement, keeps its own, and no script-only key or source a reviewer writes on a part reaches the tally")
+def _(d):
+    write(d, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", "--tier", "lite", cwd=d)
+    part = dict(file="src/app.js", line=2, quote="list.innerHTML = `<li>${n.title}</li>`;", title="The list is rebuilt on every update", failing_case="1,000 items rebuild the list 1,000 times",
+                evidence="src/app.js:2", category="perf", remediation="Build the list once", source="scan", measured=True, votes=5, verifier="confirmed", voided_only=True)
+    f = finding(category="domain", impact="Low", line=4, quote="const price = total * 1.0825;", title="Tax rate hard-coded in render code", remediation="Move the rate to config", requirement="R-9", parts=[part])
+    write(d, ".critic/reviews/review-A.json", json.dumps([f])); run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=d)
+    t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8"))
+    p = next(x for x in t["kept"] + t["contested"] if "rebuilt" in x["title"])
+    assert p.get("remediation") == "Build the list once" and not p.get("requirement"), ("the part's own fix, never the parent's requirement", p)
+    assert not any(p.get(k) for k in ("measured", "voided_only")) and p.get("verifier") != "confirmed" and p.get("votes") == 1 and p.get("source") != "scan", ("no key a reviewer can't set survives on a part", p)
+    write(d, ".critic/reviews/review-A.json", json.dumps([dict(f, parts=[dict(part, quote="not in the file at all, anywhere")])])); run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=d)
+    t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8"))
+    assert any("rebuilt" in r["finding"]["title"] for r in t["retracted"]), "a part saying source scan is still quote-checked"
+
+@test("5.10.3 blind round F-a2ebf72a: a broken parts value is listed under its own heading with the finding it belongs to, never as 'None' under Rejected", repo=False)
+def _(d):
+    write(d, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", "--tier", "lite", cwd=d)
+    write(d, ".critic/reviews/review-A.json", json.dumps([finding(category="domain", impact="Low", line=4, quote="const price = total * 1.0825;", title="Tax rate hard-coded in render code", parts="see below")]))
+    run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=d); write(d, "v.json", "[]"); run(S / "critic_merge.py", "apply", "v.json", cwd=d)
+    cm = (d / ".critic/counts.md").read_text(encoding="utf-8")
+    assert "## Parts not counted" in cm and 'review 1, "Tax rate hard-coded in render code"' in cm and "- None " not in cm, cm[-800:]
+
+@test("5.10.3 blind round F-763f2a29, F-5c9d710a, F-b272531d: the eval reads only the latest run's models, compares a baseline recorded before models were with its --model, and a model mismatch is NOT MEASURED before any FAIL", repo=True)
+def _(d):
+    EV = REPO / "eval"
+    def run_(name, models, block=False):
+        r = d / name; word = "BLOCK" if block else "CLEAN"
+        write(r, ".critic/teardown.md", f"**{word}** · Counts: 0 Critical, {1 if block else 0} High, 0 Medium, 0 Low\n\n#### 5. VERDICT\n**{word}**\n")
+        write(r, ".critic/findings.jsonl", json.dumps({"id": "F-1", "file": "a.js", "line": 1, "impact": "High", "title": "t", "quote": "q", "category": "x"}) + "\n" if block else "")
+        write(r, ".critic/cost.jsonl", "".join(json.dumps({"run": i + 1, "role": "reviewer", "input_tokens": 1, "output_tokens": 1, "models": [m]}) + "\n" for i, m in enumerate(models)))
+        return str(r / ".critic/teardown.md")
+    sc = lambda *a: subprocess.run([sys.executable, str(EV / "score.py"), *a, "--clean", "1", "--baseline", str(d / "bl.json"), "--labels", str(d / "none.json")], capture_output=True, text=True, encoding="utf-8")
+    assert sc(*[run_(f"b{i}", ["model-old", "model-a"]) for i in range(2)], "--set-baseline").returncode == 0
+    assert json.loads((d / "bl.json").read_text(encoding="utf-8"))["clean1"]["stamp"]["models_seen"] == ["model-a"], "only the latest run's model, not an earlier run's"
+    old = {"clean1": {"fp_clean": 0, "fp_clean_low": 0, "false_block": 0, "stamp": {"model": "model-a"}, "scoring": "strict"}}
+    write(d, "bl.json", json.dumps(old))
+    g = sc(*[run_(f"o{i}", ["model-b"]) for i in range(2)], "--gate")
+    assert g.returncode == 3 and "model-b" in g.stdout, ("a baseline with only --model is still compared", g.stdout)
+    assert sc(*[run_(f"s{i}", ["model-a"]) for i in range(2)], "--gate").returncode == 0, "the same model passes"
+    write(d, "bl.json", json.dumps({"clean1": dict(old["clean1"], stamp={})}))
+    g = sc(*[run_(f"n{i}", ["model-a"]) for i in range(2)], "--gate")
+    assert g.returncode == 3 and "records the models" in g.stdout, ("a baseline with no model at all can't vouch for these runs", g.stdout)
+    write(d, "bl.json", json.dumps(old))
+    g = sc(*[run_(f"x{i}", ["model-b"], block=True) for i in range(2)], "--gate")
+    assert g.returncode == 3 and "model-b" in g.stdout and "GATE: FAIL" not in g.stdout, ("a mismatch is decided first: never a FAIL that hides it", g.stdout)
+
+@test("5.10.3 blind round F-286aa43b: a UTF-16 file with Windows line endings gets the same scan rows as a UTF-8 one with plain endings")
+def _(d):
+    rows = {}
+    for name, data in (("u8", "// API client\nconst x = 1;\n".encode("utf-8")), ("u16", "﻿// API client\r\nconst x = 1;\r\n".encode("utf-16-le"))):
+        p = d / name; p.mkdir(); (p / "api.js").write_bytes(data if name == "u8" else b"\xff\xfe" + "// API client\r\nconst x = 1;\r\n".encode("utf-16-le"))
+        run(S / "critic_scan.py", ".", "--root", ".", "--no-project-rules", cwd=p)
+        rows[name] = sorted((r["rule"], r["where"]) for r in json.loads((p / ".critic/scan/report.json").read_text(encoding="utf-8"))["findings"])
+    assert ("narrating-comment", "api.js:1") in rows["u8"] and rows["u16"] == rows["u8"], rows

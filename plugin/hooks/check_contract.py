@@ -11,7 +11,7 @@ sys.path.insert(0, os.path.dirname(os.path.abspath(__file__)))
 import utf8io  # UTF-8 output on Windows too (03 §5.57 item 20)
 import workspace  # this folder's helper: project root, agent workspaces
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent.parent / "skills" / "review" / "scripts"))
-try: from critic_findings import validate, refutation_problem, downgrade_problem, confirmation_problem, security_refutation_problem  # the same rules apply uses
+try: from critic_findings import validate, parts_problems, refutation_problem, downgrade_problem, confirmation_problem, security_refutation_problem  # the same rules apply uses
 except Exception as _e:  # a broken install must say so, not fail open silently, and still never leave a copy behind
     try:
         _d = json.load(sys.stdin); workspace.remove(workspace.project_root(_d), _d.get("agent_id"))
@@ -68,7 +68,7 @@ def problems_review(root, msg, agent_id=None, review=None):
         rows = rows.get("findings")
     if not isinstance(rows, list): return [f"{rv[-1].name} must hold a JSON list of findings, or an object with a findings list"]
     for i, f in enumerate(rows):
-        e = validate({k: v for k, v in f.items() if k != "source"}) if isinstance(f, dict) else ["not an object"]  # the merge names the source from the file, so the hook judges the row the same way (batch 1 review)
+        e = (validate({k: v for k, v in f.items() if k not in ("source", "parts")}) + parts_problems(f)) if isinstance(f, dict) else ["not an object"]  # the merge names the source from the file, so the hook judges the row the same way (batch 1 review)
         if e: errs.append(f"finding {i + 1}: {'; '.join(e)}")  # never its title: if a reviewer named another's file, the message must not carry that review's words
     return errs[:8]
 
@@ -82,7 +82,7 @@ def bundled(root, review):
     try:
         rows = json.loads((root / ".critic" / "reviews" / str(review)).read_text(encoding="utf-8"))
         rows = rows.get("findings") if isinstance(rows, dict) else rows
-        return [i + 1 for i, f in enumerate(rows or []) if isinstance(f, dict) and not f.get("parts") and TWO_DEFECTS.search(str(f.get("title") or ""))][:12]  # a finding that lists its parts has split itself (03 §5.57 item 64)
+        return [i + 1 for i, f in enumerate(rows or []) if isinstance(f, dict) and not (isinstance(f.get("parts"), list) and f["parts"] and not parts_problems(f)) and TWO_DEFECTS.search(str(f.get("title") or ""))][:12]  # a finding whose parts would all be counted has split itself (03 §5.57 item 64; a broken parts value doesn't, 5.10.3 blind round F-5678a5ec)
     except Exception: return []
 
 def split_mark(root, review):
