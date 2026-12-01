@@ -70,3 +70,32 @@ def _(d):
     e = d / "e"; write(e, "src/app.js", APP); write(e, ".critic/reviews/review-A.json", json.dumps([dict(two, impact="Severe")]))
     o = stop(e)
     assert o.get("decision") == "block" and "contract" in o.get("reason", ""), ("a contract problem is reported as before, not as the split question", o)
+
+@test("outside review 30 Nov 2026, N1: the clean-twin gate counts Low false alarms too: a rise in false Lows fails it, an unlabelled Low counts against it until labelled, a baseline that never counted Lows makes it NOT MEASURED, and --set-baseline records them", repo=True)
+def _(d):
+    EV = HERE.parent / "eval"; FIELDS = ("file", "line", "category", "title", "quote", "evidence", "failing_case", "remediation")
+    def run_(name, lows):
+        r = d / name; write(r, ".critic/teardown.md", "**CONCERNS** · Counts: 0 Critical, 0 High, 0 Medium, %d Low\n\n#### 5. VERDICT\n**CONCERNS**\n" % len(lows))
+        rows = [{"id": f"F-{i}", "file": "app.js", "line": 3 + i, "category": "style", "impact": "Low", "title": t, "quote": "x"} for i, t in enumerate(lows)]
+        write(r, ".critic/findings.jsonl", "".join(json.dumps(x) + "\n" for x in rows))
+        return str(r / ".critic/teardown.md"), [re.sub(r"\W+", " ", " ".join(str(x.get(k, "")) for k in FIELDS).lower())[:160] for x in rows]
+    clean = [run_(f"c{i}", []) for i in range(2)]
+    noisy = [run_(f"n{i}", [f"Invented nit {i}"]) for i in range(2)]
+    write(d, "labels.json", json.dumps({k: "hallucinated" for _, ks in noisy for k in ks}))
+    sc = lambda *a: subprocess.run([sys.executable, str(EV / "score.py"), *a, "--clean", "1", "--baseline", str(d / "bl.json"), "--labels", str(d / "labels.json")], capture_output=True, text=True, encoding="utf-8")
+    assert sc(*[t for t, _ in clean], "--set-baseline").returncode == 0
+    bl = json.loads((d / "bl.json").read_text(encoding="utf-8"))["clean1"]
+    assert bl["fp_clean"] == 0 and bl["fp_clean_low"] == 0, ("the baseline records Low false alarms", bl)
+    g = sc(*[t for t, _ in noisy], "--gate")
+    assert g.returncode == 1 and "Low false alarms" in g.stdout, ("two runs that each add a false Low fail the gate (it passed before: only Critical/High/Medium counted)", g.stdout)
+    assert sc(*[t for t, _ in clean], "--gate").returncode == 0, "the same clean runs as the baseline still pass"
+    un = [run_(f"u{i}", [f"Unjudged nit {i}"]) for i in range(2)]
+    g = sc(*[t for t, _ in un], "--gate")
+    assert g.returncode == 1 and "Low false alarms" in g.stdout, ("an unlabelled Low counts as a false alarm until it is labelled, as a Medium does: never a pass", g.stdout)
+    write(d, "bl.json", json.dumps({"clean1": {"fp_clean": 0, "false_block": 0, "stamp": {}, "scoring": "strict"}}))
+    g = sc(*[t for t, _ in clean], "--gate")
+    assert g.returncode == 3 and "counts Low false alarms" in g.stdout, ("a baseline recorded before Lows were counted can't vouch for them", g.stdout)
+    md = d / "md"; write(md, ".critic/teardown.md", "**CONCERNS** · Counts: 0 Critical, 0 High, 0 Medium, 2 Low\n\n- **C1** `app.js:3` | **IMPACT: Low** | a nit\n- **C2** `app.js:4` | **IMPACT: Low** | another nit\n")
+    write(d, "bl.json", json.dumps({"clean1": {"fp_clean": 0, "fp_clean_low": 0, "false_block": 0, "stamp": {}, "scoring": "strict"}}))
+    o = sc(str(md / ".critic/teardown.md")).stdout
+    assert "2 Low" in o and "BELOW BASELINE" in o and "fp_clean_low 2.00" in o, ("a teardown with no findings.jsonl has its Lows counted too", o)

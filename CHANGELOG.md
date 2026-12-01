@@ -2,6 +2,15 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## Unreleased: the eval counts Low false alarms on the clean twins (outside review, 30 Nov 2026)
+
+An outside review of 5.10.2 by ChatGPT found that `eval/score.py`'s clean-twin gate counted only Critical, High and Medium findings as false alarms. Since 5.10.2 can keep a verified single-vote Low, a rise in false Lows could pass unseen. Its quote was 15 lines from its cited line, so it would have failed our own quote check; the defect itself is real.
+
+- **The clean-twin gate counts Lows too** (`fp_clean_low`). A rise in more than half the runs fails it, an unlabelled Low counts against it until labelled (as a Medium does), and a baseline recorded before Lows were counted makes the gate NOT MEASURED until it is re-recorded. Test: `cases_16.py`, which fails on the old scorer.
+- **clean1 and clean2 re-recorded** from the 5.10.2 A/B runs with their blind labels: Low false alarms 0 and 1.5 (median of 0 and 3). clean4 has no 5.10.2 runs and reads NOT MEASURED until re-recorded.
+- **Correction to 5.10.2's entry below:** its "no clean-twin false alarm" counted Medium and above only. 3 of its 5 findings judged trivial were Lows on one clean-twin run (suite 2, run 2); 5.10.1 had none.
+- **Wording:** every planted-bug figure in this file and the README is measured on Curmudgeon's own benchmark apps, which it has been tuned on; it is not recall on unfamiliar code (the README's Benchmarks section says so).
+
 ## 5.10.2 (unreleased): the vote stage keeps what the reviewers found (03 §5.57 item 61, phase 1)
 
 From the milestone head to heads (4.2.2 to 5.10.1, 108 runs, `claude/evidence/Milestones 24 Nov 2026 - 4.2.2 to 5.10.1.md` in the Project). Precision held in 5.10.1, but the full tier found 89 of 98 planted bugs against 5.6.0's 95 in the same runs (the 12 Nov eval had 5.6.0 at 96 in other runs), all of the gap in suite 2. In every case a reviewer had found the bug and the vote lost it, in one of two ways:

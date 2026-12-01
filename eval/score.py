@@ -3,7 +3,8 @@
 
 usage:
   score.py REVIEW.md [REVIEW2.md ...] --suite 1|2|3 [--refactored DIR] [--baseline FILE] [--set-baseline]
-  score.py REVIEW.md --clean 1|2           a review of a clean twin: every Critical/High/Medium finding is a false alarm
+  score.py REVIEW.md --clean 1|2           a review of a clean twin: every finding is a false alarm unless labelled real
+                                           (Critical/High/Medium and Low counted apart)
   score.py --label                         list unmatched findings from the last scoring for labelling (writes fp_labels.json stubs)
   score.py --refutations .critic/refutations.jsonl   label the verifier's drops (refutation_labels.json) and report how often
                                            it dropped a real bug
@@ -153,17 +154,22 @@ def verdict_word(review):
     return m.group(1) if m else None
 
 def clean_counts(path):
-    """A clean-twin run: Critical/High/Medium findings that are false alarms (minus those labelled real, as the
-    baseline does), the unlabelled ones, and whether the verdict is BLOCK."""
+    """A clean-twin run: its false alarms (findings not labelled a real unplanted bug, as the baseline counts them),
+    the unlabelled ones, and whether the verdict is BLOCK. Critical/High/Medium and Low are counted apart, so a rise in
+    false Lows is measured too (outside review 30 Nov 2026, N1: since 5.10.2 a verified single-vote Low can be kept)."""
     review, rows, _ = load(path)
-    if rows: chm = [r for r in rows if r.get("impact") in ("Critical", "High", "Medium")]; blocks_ = [" ".join(str(r.get(k, "")) for k in ("file", "line", "category", "title", "quote", "evidence", "failing_case", "remediation")) for r in chm]
-    else: blocks_ = [m.group(0) for m in re.finditer(r"IMPACT:\s*\**\s*(Critical|High|Medium)[^\n]*", review)]
-    labs_ = [labels.get(lab_key(b), "unlabelled") for b in blocks_]
-    imps = [r.get("impact") for r in chm] if rows else [m.group(1) for m in re.finditer(r"IMPACT:\s*\**\s*(Critical|High|Medium)", review)]
+    FIELDS = ("file", "line", "category", "title", "quote", "evidence", "failing_case", "remediation")
+    def blocks(levels):
+        if rows: return [r for r in rows if r.get("impact") in levels], [" ".join(str(r.get(k, "")) for k in FIELDS) for r in rows if r.get("impact") in levels]
+        ms = list(re.finditer(r"IMPACT:\s*\**\s*(" + "|".join(levels) + r")[^\n]*", review))
+        return [{"impact": m.group(1)} for m in ms], [m.group(0) for m in ms]
+    chm, blocks_ = blocks(("Critical", "High", "Medium")); _, lblocks = blocks(("Low",))
+    labs_ = [labels.get(lab_key(b), "unlabelled") for b in blocks_]; llabs = [labels.get(lab_key(b), "unlabelled") for b in lblocks]
+    imps = [r.get("impact") for r in chm]
     backed = any(l == "real" and i in ("Critical", "High") for l, i in zip(labs_, imps))  # decision 39: a real Critical/High justifies BLOCK
     return {"fp": len(blocks_) - labs_.count("real"), "unlabelled": labs_.count("unlabelled"), "block": verdict_word(review) == "BLOCK" and not backed,
-            "block_backed": verdict_word(review) == "BLOCK" and backed,
-            "labs": labs_, "chm": len(blocks_), "low": (sum(1 for r in rows if r.get("impact") == "Low") if rows else len(re.findall(r"IMPACT:\s*\**\s*Low", review)))}
+            "block_backed": verdict_word(review) == "BLOCK" and backed, "labs": labs_, "chm": len(blocks_),
+            "low": len(lblocks), "fp_low": len(lblocks) - llabs.count("real"), "low_unlabelled": llabs.count("unlabelled"), "low_labs": llabs}
 
 IMPACT_RANK = {"Critical": 0, "High": 1, "Medium": 2, "Low": 3}
 
@@ -425,7 +431,9 @@ if "--clean" in args:
         if r.get("impact") in ("Critical", "High", "Medium"): print(f"  - {r.get('impact')}: {r.get('file')}:{r.get('line')} {r.get('title')}")
     labs_ = cc["labs"]
     if labs_: print(f"  labelled: real (unplanted bugs) {labs_.count('real')}, nitpick {labs_.count('nitpick')}, hallucinated {labs_.count('hallucinated')}, unlabelled {labs_.count('unlabelled')}")
-    now = {"fp_clean": cc["fp"], "false_block": int(cc["block"])}
+    ll = cc["low_labs"]
+    if ll: print(f"  Low, labelled: real {ll.count('real')}, nitpick {ll.count('nitpick')}, hallucinated {ll.count('hallucinated')}, unlabelled {ll.count('unlabelled')}")
+    now = {"fp_clean": cc["fp"], "fp_clean_low": cc["fp_low"], "false_block": int(cc["block"])}
     suite_key = f"clean{opt('--clean')}"
 else:
     suite = opt("--suite", "1"); res = [score_one(r, suite) for r in reviews]; r0 = res[0]
@@ -494,7 +502,8 @@ if "--set-baseline" in args:
     if "--meta-cost" in args: entry["cost_unit"] = "usd_millionths"
     if "--clean" in args and len(reviews) > 1:  # several clean-twin runs: the median false alarms and any BLOCK, not the first run alone
         cr = [clean_counts(r) for r in reviews]
-        entry.update(fp_clean=statistics.median(x["fp"] for x in cr), false_block=int(any(x["block"] for x in cr)), runs=[{"fp": x["fp"], "block": x["block"]} for x in cr])
+        entry.update(fp_clean=statistics.median(x["fp"] for x in cr), fp_clean_low=statistics.median(x["fp_low"] for x in cr), false_block=int(any(x["block"] for x in cr)),
+                     runs=[{"fp": x["fp"], "fp_low": x["fp_low"], "block": x["block"]} for x in cr])
     if "--clean" not in args and len(res) > 1: entry["runs"] = [{"precision_k": x["tp"], "precision_n": x["tp"] + x["fp"], "recall_k": len(x["hits"]), "recall_n": len(x["key"]),
                                                                "impact_misses": len(x["impact_misses"]), "decoy_blocking": x["decoy_blocking"]} for x in res]
     if any(t is not None for t in toks): entry["tokens"] = statistics.median([t for t in toks if t is not None])
@@ -513,6 +522,11 @@ if "--gate" in args:
         if any(x["unlabelled"] for x in runs): missing.append(f"labels for {sum(x['unlabelled'] for x in runs)} Critical/High/Medium clean-twin finding(s) (score.py --label)")
         worse = sum(1 for x in runs if x["fp"] > b.get("fp_clean", 0))
         if worse * 2 > len(runs): why.append(f"more false alarms than the baseline in {worse} of {len(runs)} runs")
+        if any(x["low_unlabelled"] for x in runs): missing.append(f"labels for {sum(x['low_unlabelled'] for x in runs)} Low clean-twin finding(s) (score.py --label)")
+        if "fp_clean_low" not in b: missing.append("a baseline that counts Low false alarms on the clean twin (re-record it with --set-baseline)")
+        else:
+            worse_low = sum(1 for x in runs if x["fp_low"] > b["fp_clean_low"])
+            if worse_low * 2 > len(runs): why.append(f"more Low false alarms than the baseline in {worse_low} of {len(runs)} runs")
     else:
         def pooled(metric):  # the baseline's counts over all its recorded runs, so the interval reflects every run
             rs = b.get("runs") or []
@@ -545,7 +559,8 @@ if "--gate" in args:
     if why: verdict_("FAIL", why)
     if missing: verdict_("NOT MEASURED", sorted(set(missing)) + (["re-record the baseline with --set-baseline from accepted runs"] if any(m.startswith("baseline counts") for m in missing) else []))
     verdict_("PASS", [])
-lower_is_better = {"fp_clean", "false_block", "decoy_rate", "decoy_block_rate", "impact_misses", "decoy_blocking"}
+lower_is_better = {"fp_clean", "fp_clean_low", "false_block", "decoy_rate", "decoy_block_rate", "impact_misses", "decoy_blocking"}
 drops = [k for k, v in now.items() if k in b and not k.endswith(("_k", "_n")) and isinstance(v, (int, float)) and ((v > b[k] + 1e-9) if k in lower_is_better else (v + 1e-9 < b[k]))]
+if "--clean" in args and b and "fp_clean_low" not in b: print("note: this baseline predates the Low false-alarm count; re-record it to compare Lows")
 if drops: print("BELOW BASELINE: " + ", ".join(f"{k} {now[k]:.2f} vs {b[k]:.2f}" for k in drops)); sys.exit(1)
-print("at or above baseline" if b else "no baseline recorded yet (run with --set-baseline once the result is accepted)")
+print(("at or above baseline" + (" (Lows not compared)" if "--clean" in args and "fp_clean_low" not in b else "")) if b else "no baseline recorded yet (run with --set-baseline once the result is accepted)")

@@ -43,10 +43,7 @@
   }
  ],
  "tally": {
-  "dropped": [
-   "F-6b5556dd",
-   "F-9f11f8e6"
-  ],
+  "dropped": [],
   "retracted": [],
   "rejected": [],
   "suppressed": []

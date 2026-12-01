@@ -13,6 +13,8 @@ Most AI reviewers fail in one of two ways. They miss real bugs, or they bury the
 
 ## Install
 
+Curmudgeon is installed from this repository's own marketplace. It isn't in Anthropic's plugin directory: the directory's review told us (15 November 2026) that it doesn't yet accept command hooks or scripts from organizations that aren't Verified, and Curmudgeon's evidence rules depend on both. We'll resubmit when that changes.
+
 ```
 /plugin install curmudgeon --marketplace truerevelationR2D2/curmudgeon
 ```
@@ -238,6 +240,8 @@ Drop a JSON file of rules into your project's `.critic/rules/` (or, to contribut
   - SubagentStart: gives each Curmudgeon agent its own private scratch folder, `.critic/scratch/<agent id>/`, and gives each reviewer and verifier its private copy of the project in `.critic/scratch/<agent id>/payload/` (Claude Code lets an agent change directory only inside your project). In a git project the copy holds the files git tracks or would track (so build output and ignored files stay out); it never holds `.critic/` or files over 5 MB, links dependency folders such as `node_modules` instead of copying them (unless a link inside one leads outside the project; then the folder is left out and the agent is told), turns a link to anything outside the project into a short note instead of a copy, and stops at 500 MB (the agent is told when its copy is partial). The copy is its own git repository with no history: one commit holding your last commit, by an anonymous author, holding only that commit's files (no older versions, no `.critic/`), so `git diff` shows your uncommitted edits but no author, email or commit message reaches a blind reviewer through git (the last commit message reaches reviewers only as the change's stated intent, in their brief), and `git stash` or `reset` in it can't touch your real files. Making it can take a few seconds on a large project;
 
 ## Benchmarks
+
+Every planted-bug figure here is measured on Curmudgeon's own benchmark apps in `eval/`, which it has been tuned on, so it is not a measure of recall on code it has never seen (see the note under the first table).
 
 **Against Anthropic's review options, version 5.2.4** (29 October 2026; Sonnet 5.5 for every run; the seven death-match tasks five times each, plus eight more clean apps once each: 43 runs per reviewer; every run completed). Planted bugs are matched by script against the answer keys. Every other finding (1,150 in all) was judged by two blind labellers, with a third breaking their 89 ties, and 60 that only restated a planted bug already counted are left out; they agreed on 92% (Cohen's kappa 0.86 on the main tasks, 0.89 on the extra apps) and both judged all 24 known-truth controls correctly. Full method, limits and every file: [`eval/benchmark-5.2.4/`](https://github.com/truerevelationR2D2/curmudgeon/tree/main/eval/benchmark-5.2.4).
 
