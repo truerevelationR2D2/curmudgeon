@@ -68,3 +68,18 @@ def _(d):
     assert sc(*[run_(f"s{i}", "model-a") for i in range(2)], "--gate").returncode == 0, "runs on the same model are compared"
     g = sc(*[run_(f"o{i}", "model-b") for i in range(2)], "--gate")
     assert g.returncode == 3 and "baseline's models" in g.stdout and "model-b" in g.stdout, ("runs on another model are NOT MEASURED against this baseline (they passed before)", g.stdout)
+
+@test("03 §5.57 item 67: a project checked out with Windows line endings gets the same scan rows, at the same lines, as with plain ones (a CRLF file lost every line rule ending in $; the golden check on Windows found it)", repo=True)
+def _(d):
+    import shutil
+    rows = {}
+    for nl in ("\n", "\r\n"):
+        dst = d / ("crlf" if nl == "\r\n" else "lf"); shutil.copytree(REPO / "eval" / "fixture2", dst, ignore=shutil.ignore_patterns(".critic"))
+        for p in dst.rglob("*"):
+            if p.is_file() and p.suffix in (".js", ".html", ".css", ".json", ".md", ".yml", ".py"):
+                p.write_bytes(p.read_bytes().replace(b"\r\n", b"\n").replace(b"\n", nl.encode()))
+        run(S / "critic_scan.py", ".", "--root", ".", "--no-project-rules", cwd=dst)
+        rep = json.loads((dst / ".critic/scan/report.json").read_text(encoding="utf-8"))
+        rows[nl] = sorted((r["rule"], r["where"]) for r in rep["findings"])
+    assert ("narrating-comment", "api.js:1") in rows["\n"], "the fixture still has the row this test is about"
+    assert rows["\r\n"] == rows["\n"], ("CRLF and LF give the same rows", sorted(set(rows["\n"]) ^ set(rows["\r\n"]))[:10])

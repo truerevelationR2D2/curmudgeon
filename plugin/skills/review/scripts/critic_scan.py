@@ -175,11 +175,13 @@ NOT_READ = []   # (path, why) for files the checks could not read: reported, nev
 LINE_CAP = 3000  # the line rules read at most this much of one line (minified code and data lines stay linear)
 
 def read_text(p):
-    """A file as text: UTF-8, or UTF-16 with a byte-order mark. None for anything else (reported as not read)."""
+    """A file as text: UTF-8, or UTF-16 with a byte-order mark. None for anything else (reported as not read).
+    Windows line endings become plain ones, so a rule ending in `$` matches a CRLF file as it does an LF one, and line
+    numbers stay the same (03 §5.57 item 67: a CRLF file lost every such rule, found by the golden check on Windows)."""
     b = p.read_bytes()
-    if b[:2] in (b"\xff\xfe", b"\xfe\xff"): return b.decode("utf-16")
+    if b[:2] in (b"\xff\xfe", b"\xfe\xff"): return b.decode("utf-16").replace("\r\n", "\n")
     if b[:3] == b"\xef\xbb\xbf": b = b[3:]
-    return b.decode("utf-8")
+    return b.decode("utf-8").replace("\r\n", "\n")
 
 def big_file_secrets(p, rel, emit, cap=50_000_000):
     """A file too big for the other checks is still read for secrets, a batch of lines at a time."""
