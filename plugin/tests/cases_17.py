@@ -11,7 +11,7 @@ def _(d):
 
 def _mark17(root, what, patch):
     """Call critic_findings.proctor_mark in a fresh process with os.open or os.replace patched as `patch` says."""
-    code = ("import sys, os, json; sys.path.insert(0, %r); import critic_findings as c\n" % str(S)) + patch + \
+    code = ("import sys, os, json, pathlib; sys.path.insert(0, %r); import critic_findings as c\n" % str(S)) + patch + \
         ("\nprint(json.dumps(c.proctor_mark(%r, %r)))" % (str(root), what))
     r = subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=120)
     assert r.returncode == 0, r.stderr[-800:]
@@ -90,8 +90,10 @@ def _(d):
 # ---- 5.10.3 blind round (1 Dec 2026): each test fails on ff2c5c3 ----
 
 def _apply17(e, patch=""):
-    """Run the merge's apply in a fresh process with an optional patch (os.open, time.sleep) in force."""
-    code = ("import sys, os, time, runpy; sys.path.insert(0, %r)\n" % str(S)) + patch + \
+    """Run the merge's apply in a fresh process with an optional patch (os.open, time.sleep) in force. pathlib is imported
+    before the patch: on Python 3.9 pathlib keeps os.open as a class attribute, and a patched Python function there
+    would be called as a method (CI on 3.9, 1 Dec 2026)."""
+    code = ("import sys, os, time, runpy, pathlib; sys.path.insert(0, %r)\n" % str(S)) + patch + \
            ("\nsys.argv = ['critic_merge.py', 'apply', 'v.json']; os.chdir(%r)\nrunpy.run_path(%r, run_name='__main__')" % (str(e), str(S / "critic_merge.py")))
     return subprocess.run([sys.executable, "-c", code], capture_output=True, text=True, encoding="utf-8", timeout=180)
 
