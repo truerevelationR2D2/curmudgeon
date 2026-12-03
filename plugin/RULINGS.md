@@ -27,5 +27,6 @@ was decided, and when. The design invariants (`§2`) are the evidence rules the 
 | §5.57.8 | 2 Nov 2026 | Taking a Critical or a High below High needs a refutation's evidence: an executed run for a Critical, and the attacker, the gain and a listed reason for a security finding (Qodo's review of PR #14). |
 | §5.57 item 61 | 24 Nov 2026 | When several reviewers ran, a Low only one of them raised, with a quote that checked out, goes to one blind verifier and is kept only if it confirms (as a single-vote Medium, §5.57.6), instead of being dropped unchecked; and a reviewer is asked once, at its stop, to split a finding whose title joins two clauses if its parts need different fixes. |
 | §5.57 item 67 | 30 Nov 2026 | Fix first, one full review at the end: the planned permanent fixes (a proctor mark is never lost silently, one command runs every free check, the eval records the models a run used) are built with failing-first tests and reviewed together with 5.10.3 at the end. |
+| §5.57 item 70 | 2 Dec 2026 | 5.10.4: the tally asks for a dedup pass only before one has run, a verifier's blocked command is listed for the owner as a reviewer's is, and each run starts with an empty stops folder (the last run's records are kept in its history). |
 
 `§11` in `security_feed.py` is section 11 of the Semantic Versioning 2.0.0 specification, not a ruling.
