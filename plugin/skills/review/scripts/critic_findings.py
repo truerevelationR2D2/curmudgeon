@@ -766,11 +766,15 @@ def proctor_mark(root, what):
     try:
         if (pathlib.Path(root) / ".critic").is_symlink() or d.is_symlink() or f.is_symlink(): _unmarked(root, what, "a linked file or folder"); return ""
         d.mkdir(parents=True, exist_ok=True)
-        fd = None
+        fd = None; denied = 0
         for _ in range(200):  # the reviewers' stop hooks and the scan stamp at once: one writer at a time (5.5.0 blind round 2 lost marks)
             try: fd = os.open(lock, os.O_CREAT | os.O_EXCL | os.O_WRONLY); break
             except (FileExistsError, PermissionError) as e:  # Windows says PermissionError for a lock file another writer is deleting (03 §5.57 item 67 fix 3)
-                if isinstance(e, PermissionError) and not lock.exists(): _unmarked(root, what, "PermissionError: the proctor folder can't be written"); return ""  # a real denial, not a writer: say so at once (5.10.3 blind round, F-ff0333fb)
+                # No lock there after a PermissionError: either the folder is denied, or the other writer's delete finished
+                # in between (CI on #63 lost marks to that). Only ten of those in a row, 0.2 seconds, count as a denial, which
+                # is still named quickly (5.10.3 blind round, F-ff0333fb).
+                denied = denied + 1 if isinstance(e, PermissionError) and not lock.exists() else 0
+                if denied >= 10: _unmarked(root, what, "PermissionError: the proctor folder can't be written"); return ""
                 try:
                     if time.time() - lock.stat().st_mtime > 10: lock.unlink()  # a lock left by a killed process
                 except OSError: pass

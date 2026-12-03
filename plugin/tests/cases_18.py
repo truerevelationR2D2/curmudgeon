@@ -46,3 +46,12 @@ def _(d):
     write(d, ".critic/stops/again.json", json.dumps({"review": "review-C.json", "workspace": True, "at": time.time()}))
     run(S / "critic_ledger.py", "start", "review", cwd=d); write(d, ".critic/stops/again2.json", "{}"); run(S / "critic_ledger.py", "start", "review", cwd=d)
     assert len(list((d / ".critic/history").glob("*/stops/*.json"))) == 4, ("no earlier archive is overwritten", sorted(str(x.relative_to(d)) for x in (d / ".critic/history").glob("*/stops/*.json")))
+
+@test("5.10.4 CI on #63 (Windows): a PermissionError on the marks lock while no lock is there (another writer's lock was just deleted) is retried, not taken for a denied folder, so four writers at once lose no mark")
+def _(d):
+    _run17(d)
+    gone = ("_o = os.open\nn = [0]\ndef fo(p, *a, **k):\n    if str(p).endswith('marks.lock') and n[0] < 3:\n        n[0] += 1; raise PermissionError(13, 'delete pending')\n"
+            "    return _o(p, *a, **k)\nos.open = fo")
+    mk, _e = _mark17(d, "the scan report", gone)
+    assert mk.startswith("cm-") and mk in json.loads((d / ".critic/proctor/marks.json").read_text(encoding="utf-8"))["marks"], ("a lock that was being deleted is waited out", mk)
+    assert not (d / ".critic/proctor/unmarked.jsonl").exists(), "and nothing is noted as unmarked"

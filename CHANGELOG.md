@@ -2,13 +2,14 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
-## 5.10.4: three fixes from the 5.10.3 Windows acceptance run (03 §5.57 item 70)
+## 5.10.4: three fixes from the 5.10.3 Windows acceptance run (03 §5.57 item 70), and one from CI
 
 The 5.10.3 acceptance run on Ryan's Windows PC passed: no DEGRADED line, no cut, a stop record for every reviewer, and BLOCK on the planted defect. Its notes listed three small problems, fixed here. Each fix has a test in `plugin/tests/cases_18.py` that fails on 5.10.3.
 
 - **The tally no longer asks for a dedup pass that already ran.** When the dedup agent found no repeats, the second tally still printed "have a dedup agent group them", because it tested for an empty list of groups instead of whether `--groups` was given.
 - **A verifier's blocked command is listed.** "Blocked, not cut" in `counts.md` named only reviewers. The guard now notes a verifier's refused read as well, and the line names it as "verifier <id>". It is never a cut, as before.
 - **A new run starts with an empty `.critic/stops/`.** An earlier run's stop records stayed beside the new run's, so checking that every reviewer had one meant comparing times. `start` and `round` now move them into `.critic/history/<run>/stops/` with the reviews and verdicts. Nothing is deleted.
+- **Proctor marks are no longer lost when two writers meet on Windows.** 5.10.3 took a `PermissionError` on the marks lock, with no lock there, as a folder it can't write, and gave up at once. On Windows that is also what a writer sees when another writer's lock is deleted between the two checks, so CI on #63 (and on `main` after #61) lost a mark in the four-writer test. Now only ten such errors in a row (0.2 seconds) count as a denied folder, which is still named quickly. Its test in `cases_18.py` fails on 5.10.3.
 
 ## 5.10.3 (unreleased): a defect folded into another finding still gets its vote (03 §5.57 item 64)
 
