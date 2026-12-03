@@ -10,7 +10,7 @@ def _(d):
     for L, r in rows.items(): write(d, f".critic/reviews/review-{L}.json", json.dumps(r))
     revs = [f".critic/reviews/review-{L}.json" for L in "ABC"]
     first = run(S / "critic_merge.py", "tally", *revs, "--no-scan", cwd=d).stdout
-    if not (d / ".critic/dedup-candidates.json").exists() or "have a dedup agent group them" not in first: return  # nothing listed to dedup here: the second half can't be shown
+    assert (d / ".critic/dedup-candidates.json").exists() and "have a dedup agent group them" in first, ("the first tally lists candidates and asks for the pass, or this test shows nothing (5.10.4 blind review)", first[-400:])
     write(d, ".critic/groups.json", json.dumps({"groups": []}))
     second = run(S / "critic_merge.py", "tally", *revs, "--groups", ".critic/groups.json", "--no-scan", cwd=d).stdout
     assert "have a dedup agent group them" not in second, ("a finished dedup pass with no groups is not asked for again", second[-400:])
@@ -24,6 +24,14 @@ def _(d):
     write(p, "v.json", "[]"); run(S / "critic_merge.py", "apply", "v.json", cwd=p)
     bl = [l for l in (p / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("Blocked, not cut")]
     assert bl and "verifier v1" in bl[0] and "(verifier)" not in bl[0], ("the verifier's block is listed and named", bl)
+    q = d / "proj2"; write(q, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", "--tier", "lite", cwd=q)
+    w2 = _ws(q, "v2", "verifier")["payload"]
+    o = run(H / "pre_tool.py", cwd=q, stdin=json.dumps({"tool_name": "Bash", "tool_input": {"command": f"cd {w2} && eval 'ls'"}, "cwd": str(q), "agent_type": "curmudgeon:curmudgeon-verifier", "agent_id": "v2"})).stdout
+    assert "deny" in o, ("the command list refuses it", o)
+    write(q, ".critic/reviews/review-A.json", json.dumps([finding()])); run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=q)
+    write(q, "v.json", "[]"); run(S / "critic_merge.py", "apply", "v.json", cwd=q)
+    bl = [l for l in (q / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("Blocked, not cut")]
+    assert bl and "verifier v2" in bl[0], ("a command the command list refused is named as the verifier's too (5.10.4 blind review)", bl)
 
 @test("03 §5.57 item 70 (3): a new run moves the last run's stop records into its history, so .critic/stops/ holds only this run's")
 def _(d):
@@ -32,3 +40,9 @@ def _(d):
     run(S / "critic_ledger.py", "start", "review", cwd=d)
     assert not (d / ".critic/stops/old-agent.json").exists(), "the earlier run's record is gone from stops/"
     assert list((d / ".critic/history").glob("*/stops/old-agent.json")), "and kept in the history, never deleted"
+    write(d, ".critic/stops/round-agent.json", json.dumps({"review": "review-B.json", "workspace": True, "at": time.time()}))
+    run(S / "critic_ledger.py", "round", cwd=d)
+    assert not (d / ".critic/stops/round-agent.json").exists() and list((d / ".critic/history").glob("*/stops/round-agent.json")), "a new round moves them too (5.10.4 blind review)"
+    write(d, ".critic/stops/again.json", json.dumps({"review": "review-C.json", "workspace": True, "at": time.time()}))
+    run(S / "critic_ledger.py", "start", "review", cwd=d); write(d, ".critic/stops/again2.json", "{}"); run(S / "critic_ledger.py", "start", "review", cwd=d)
+    assert len(list((d / ".critic/history").glob("*/stops/*.json"))) == 4, ("no earlier archive is overwritten", sorted(str(x.relative_to(d)) for x in (d / ".critic/history").glob("*/stops/*.json")))
