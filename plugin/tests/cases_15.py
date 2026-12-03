@@ -279,3 +279,47 @@ def _(d):
     assert states(e26k, e26[0]), "E26 at the claims line above its own"
     e03k = next(k for k in plants if k.startswith("E03"))
     assert states(e03k, {"loc": "app.js:50", "claim": "app.js:50 the refund is fire-and-forget: the screen always says success"}), "a plant's place in a second file counts (its \"file\" no longer hides it)"
+
+@test("ruling 60, the milestone head to heads: --builds runs each plugin arm once per named build (lite left out where a build has none) and --debug-logs gives each run Claude Code's debug log in its own folder", repo=True)
+def _(d):
+    r = run(HERE.parent / "eval" / "deathmatch.py", "plan", "--arms", "curmudgeon,curmudgeon-lite", "--tasks", "suite1", "--builds", f"v422={d}/a,v5101={d}/b", "--no-lite", "v422", cwd=HERE.parent / "eval")
+    arms = re.findall(r"^- (\S+):", r.stdout, re.M)
+    assert arms == ["curmudgeon@v422", "curmudgeon@v5101", "curmudgeon-lite@v5101"], (arms, r.stdout, r.stderr)
+    sys.path.insert(0, str(HERE.parent / "eval")); import importlib; dm = importlib.import_module("deathmatch"); importlib.reload(dm)
+    seen = []; real = dm.subprocess.run
+    class R: stdout = '{"result": "", "usage": {}}'; returncode = 0; stderr = ""
+    dm.subprocess.run = lambda cmd, **k: (seen.append(cmd), R())[1]
+    dm.DEBUG_LOGS = True
+    try:
+        arm = [x for x in dm.load_cfg()["arms"] if x["id"] == "curmudgeon"][0]
+        (d / "w").mkdir(); (d / "out").mkdir(); dm.one_run(arm, d / "w", d / "out", None)
+    finally: dm.subprocess.run = real; dm.DEBUG_LOGS = False
+    i = seen[0].index("--debug-file"); assert seen[0][i + 1] == str((d / "out" / "debug.log").resolve()), seen[0]
+
+@test("ruling 60: a rerun of a milestone run brings back each ARM@NAME arm with its own build, and keeps its records and debug log (pass 1 hit the weekly limit, 23 Nov)", repo=True)
+def _(d):
+    sys.path.insert(0, str(HERE.parent / "eval")); import importlib; dm = importlib.import_module("deathmatch"); importlib.reload(dm)
+    rd = d / "run"; td = rd / "curmudgeon@v422" / "suite1"; td.mkdir(parents=True)
+    (rd / "run.json").write_text(json.dumps({"model": "m", "repeat": 1, "plugin": str(d), "arms": ["curmudgeon@v422"], "tasks": ["suite1"], "plugins_off": []}), encoding="utf-8")
+    (td / "meta.json").write_text(json.dumps({"is_error": True, "error_text": "You've hit your weekly limit"}), encoding="utf-8"); (td / "output.md").write_text("You've hit your weekly limit", encoding="utf-8")
+    seen = []; real = dm.one_job, dm.score
+    dm.one_job = lambda a, t, k, rep, out, model: (seen.append((a["id"], a.get("_plugin"), dm.KEEP_RECORDS, dm.DEBUG_LOGS)), "done")[1]; dm.score = lambda out: 0
+    try: dm.main(["rerun", str(rd), "--yes-spend", "--builds", f"v422={d}/frz/v422/plugin", "--keep-records", "--debug-logs"])
+    finally: dm.one_job, dm.score = real; dm.KEEP_RECORDS = dm.DEBUG_LOGS = False
+    assert seen == [("curmudgeon@v422", f"{d}/frz/v422/plugin", True, True)], seen
+
+@test("24 Nov: every headless run gets CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS=0, as the README tells users, and a Curmudgeon run that ends with no .critic/findings.jsonl is an error the rerun picks up, not a run that found nothing", repo=True)
+def _(d):
+    sys.path.insert(0, str(HERE.parent / "eval")); import importlib; dm = importlib.import_module("deathmatch"); importlib.reload(dm)
+    seen = []; real = dm.subprocess.run
+    class R: stdout = '{"result": "One verifier is still running.", "usage": {}}'; returncode = 0; stderr = ""
+    dm.subprocess.run = lambda cmd, **k: (seen.append(k.get("env") or {}), R())[1]
+    try:
+        arm = [x for x in dm.load_cfg()["arms"] if x["id"] == "curmudgeon"][0]
+        (d / "w").mkdir(); (d / "out").mkdir(); meta = dm.one_run(arm, d / "w", d / "out", None)
+        (d / "w2" / ".critic").mkdir(parents=True); (d / "out2").mkdir(); (d / "w2" / ".critic" / "findings.jsonl").write_text("", encoding="utf-8")
+        ok = dm.one_run(arm, d / "w2", d / "out2", None)
+    finally: dm.subprocess.run = real
+    assert seen[0].get("CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS") == "0", "the wait ceiling is off, as the README says headless runs need"
+    assert "teardown" in str(meta.get("error", "")), ("a run that ended before its teardown is an error, so `rerun --all-errors` reruns it (5.8.1 in the milestones, 5.10.2 in the phase 2 A/B)", meta)
+    assert not ok.get("error"), ok

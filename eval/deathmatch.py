@@ -6,7 +6,12 @@ of a review; nothing from another tool goes into the plugin through it.
 usage:
   deathmatch.py plan  [--arms a,b] [--tasks t1,t2]           show what would run (no model calls)
   deathmatch.py run   --yes-spend [--arms ...] [--tasks ...] [--model ID] [--repeat N] [--parallel N] [--plugin DIR]
-                      [--plugin-b DIR] [--keep-records]
+                      [--plugin-b DIR] [--keep-records] [--builds NAME=DIR,...] [--debug-logs]
+                                                              --builds: each plugin arm runs once per named build, as
+                                                              ARM@NAME, all interleaved, and the default build doesn't
+                                                              run (name it too to include it; head to heads; 03
+                                                              §5.57 item 60); --debug-logs runs Claude Code with
+                                                              --debug-file into each run's folder (debug.log)
                                                               --plugin-b: each plugin arm runs a second time as ARM-b
                                                               with the build in DIR, its runs interleaved with ARM's, so
                                                               two builds meet the same conditions (an A/B; 03 §5.57 item
@@ -44,6 +49,7 @@ sys.path.insert(0, str(HERE))
 import keymatch, plant_keys
 PLUGIN = HERE.parent / "plugin"
 KEEP_RECORDS = False
+DEBUG_LOGS = False
 CFG = HERE / "deathmatch.json"
 
 def load_cfg(): return json.loads(CFG.read_text(encoding="utf-8"))
@@ -226,6 +232,7 @@ def one_run(a, w, td, model):
     cmd = ["claude", "-p", prompt, "--output-format", "json", "--allowedTools", ",".join(allowed_tools(a))]
     for ad in a.get("add_dirs") or []: cmd += ["--add-dir", str(pathlib.Path(ad.replace("{plugin}", str(P))).resolve())]  # read-only material outside the task folder
     if model: cmd += ["--model", model]
+    if DEBUG_LOGS: cmd += ["--debug-file", str((td / "debug.log").resolve())]  # the run's own debug log, kept with its records
     if a.get("plugin"): cmd += ["--plugin-dir", str(P)]
     for pd in a.get("plugin_dirs") or []:  # another plugin under test, kept outside this repository (its own licence); $VARS from the environment
         d = pathlib.Path(os.path.expandvars(pd)).resolve()  # absolute: claude runs in the task's temporary folder
@@ -233,14 +240,16 @@ def one_run(a, w, td, model):
         cmd += ["--plugin-dir", str(d)]
     keep = set(a.get("plugin_enable") or [])
     cmd += ["--settings", json.dumps({"enabledPlugins": {p: (p in keep) for p in PLUGINS}})]
-    r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, encoding="utf-8")
+    r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, encoding="utf-8",
+                       env=dict(os.environ, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0"))  # the README says headless runs need it: print mode otherwise stops waiting for background agents
     try:
         j = json.loads(r.stdout); u = j.get("usage") or {}
         (td / "output.md").write_text(str(j.get("result") or ""), encoding="utf-8")
         qc = quote_filter(td, w) if a.get("quote_check") else {}
         return {**qc, "total_cost_usd": j.get("total_cost_usd"), "tokens": sum(int(u.get(x) or 0) for x in ("input_tokens", "cache_creation_input_tokens", "cache_read_input_tokens", "output_tokens")),
                 "is_error": j.get("is_error"), "num_turns": j.get("num_turns"), "agents_launched": agents_launched(w),
-                **({"error_text": str(j.get("result") or j.get("subtype") or "")[-300:]} if j.get("is_error") else {})}  # so a usage limit can be told from a real failure
+                **({"error_text": str(j.get("result") or j.get("subtype") or "")[-300:]} if j.get("is_error") else {}),  # so a usage limit can be told from a real failure
+                **({"error": "ended before the teardown: no .critic/findings.jsonl"} if a.get("plugin") and not j.get("is_error") and not (w / ".critic" / "findings.jsonl").is_file() else {})}  # 24 Nov: a lead that ended its turn waiting on a background verifier left no review; rerun it, don't score it as one that found nothing
     except ValueError: return {"error": (r.stderr or r.stdout)[-500:] or f"no result (exit {r.returncode})"}
 
 def quote_filter(td, w):
@@ -354,6 +363,7 @@ def run(arms, tasks, model, repeat, parallel=1):
     PLUGINS[:] = installed_plugins()
     out = HERE / "runs" / time.strftime("%Y-%m-%d-%H%M%S"); out.mkdir(parents=True)
     (out / "run.json").write_text(json.dumps({"model": model, "repeat": repeat, "plugin": str(PLUGIN), "plugin_b": next((a["_plugin"] for a in arms if a.get("_plugin")), None), "arms": [a["id"] for a in arms],
+                                               "builds": {a["id"]: a["_plugin"] for a in arms if a.get("_plugin")}, "keep_records": KEEP_RECORDS, "debug_logs": DEBUG_LOGS,
                                                "tasks": [t["id"] for t in tasks], "plugins_off": PLUGINS, "started": time.strftime("%Y-%m-%d %H:%M:%S")}, indent=1), encoding="utf-8")
     jobs = []
     for a in arms:
@@ -364,7 +374,7 @@ def run(arms, tasks, model, repeat, parallel=1):
         for f in cf.as_completed([ex.submit(one_job, a, t, k, repeat, out, model) for a, t, k in jobs]): print(f.result(), flush=True)
     return score(out)
 
-def rerun(run_dir, all_errors=False, parallel=1):
+def rerun(run_dir, all_errors=False, parallel=1, builds=None):
     """Run again, in place, every run of RUN_DIR that a usage limit voided (or, with all_errors, that failed at all), with
     the model, repeat count and plugin folder recorded when it first ran. The voided result is appended to voided.jsonl,
     so how many runs were voided is never lost."""
@@ -374,7 +384,16 @@ def rerun(run_dir, all_errors=False, parallel=1):
     if not (run_dir / "run.json").exists(): raise SystemExit(f"{run_dir}: no run.json (a run folder made before 29 Oct 2026); rerun needs the settings it records")
     info = json.loads((run_dir / "run.json").read_text(encoding="utf-8"))
     PLUGIN = pathlib.Path(info["plugin"]); PLUGINS[:] = info.get("plugins_off") or installed_plugins()
+    global KEEP_RECORDS, DEBUG_LOGS
+    KEEP_RECORDS = KEEP_RECORDS or bool(info.get("keep_records")); DEBUG_LOGS = DEBUG_LOGS or bool(info.get("debug_logs"))
     cfg = load_cfg(); arms = {x["id"]: x for x in cfg["arms"]}; tasks = {x["id"]: x for x in cfg["tasks"]}; jobs = []
+    known = {**{k: v for k, v in (info.get("builds") or {}).items()}, **(builds or {})}
+    for aid in info.get("arms") or []:  # an A/B's or a milestone run's arms: ARM-b or ARM@NAME, with the build each ran
+        base, sep, name = aid.partition("@") if "@" in aid else (aid[:-2], "-b", "b") if aid.endswith("-b") and aid[:-2] in arms else (aid, "", "")
+        if sep and base in arms:
+            d = known.get(aid) or known.get(name) or (info.get("plugin_b") if sep == "-b" else None)
+            if not d: raise SystemExit(f"{aid}: no build folder recorded; pass --builds {name}=DIR")
+            arms[aid] = {**arms[base], "id": aid, "_plugin": str(d)}
     for td in sorted(run_dir.glob("*/*/meta.json")):
         meta = json.loads(td.read_text(encoding="utf-8")); out = td.parent / "output.md"; reply = out.read_text(errors="replace", encoding="utf-8") if out.exists() else ""
         if not (voided(meta, reply) or (all_errors and failed(meta, reply))): continue
@@ -390,14 +409,21 @@ def main(a):
     if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
     opt = lambda n, d=None: a[a.index(n) + 1] if n in a and a.index(n) + 1 < len(a) else d
     if a[0] == "score": return score(a[1]) if len(a) > 1 else 2
+    if a[0] == "rerun" and opt("--builds"):
+        globals().update(KEEP_RECORDS="--keep-records" in a, DEBUG_LOGS="--debug-logs" in a)
+        return rerun(a[1], "--all-errors" in a, int(opt("--parallel", "1")), dict(x.split("=", 1) for x in opt("--builds").split(",") if "=" in x)) if len(a) > 1 and "--yes-spend" in a else (print("refused: a rerun makes paid model calls; pass RUN_DIR and --yes-spend") or 2)
     if a[0] == "rerun":
         if len(a) < 2 or "--yes-spend" not in a: print("refused: a rerun makes paid model calls; pass RUN_DIR and --yes-spend"); return 2
         return rerun(a[1], "--all-errors" in a, int(opt("--parallel", "1")))
     global PLUGIN
     if opt("--plugin"): PLUGIN = pathlib.Path(opt("--plugin")).resolve()  # a frozen copy of the build under test, not this checkout
     cfg = load_cfg(); arms = pick(cfg["arms"], opt("--arms")); tasks = pick(cfg["tasks"], opt("--tasks"))
-    global KEEP_RECORDS
-    KEEP_RECORDS = "--keep-records" in a
+    global KEEP_RECORDS, DEBUG_LOGS
+    KEEP_RECORDS = "--keep-records" in a; DEBUG_LOGS = "--debug-logs" in a
+    if opt("--builds"):  # milestone head to heads: every plugin arm once per named build, and only those: the default build (or --plugin's) never runs, so name it in --builds too if you want it (5.10.3 blind round, F-ff4cec8c)
+        named = [x.split("=", 1) for x in opt("--builds").split(",") if "=" in x]
+        base = [x for x in arms if x.get("plugin")]
+        arms = [x for x in arms if not x.get("plugin")] + [{**x, "id": f"{x['id']}@{n}", "_plugin": str(pathlib.Path(d).resolve())} for n, d in named for x in base if not (x["id"] == "curmudgeon-lite" and n in (opt("--no-lite") or "").split(","))]
     if opt("--plugin-b"):  # the A/B: every plugin arm again, with the second build
         b = str(pathlib.Path(opt("--plugin-b")).resolve())
         arms = arms + [{**x, "id": x["id"] + "-b", "_plugin": b} for x in arms if x.get("plugin")]
