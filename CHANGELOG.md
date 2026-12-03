@@ -2,6 +2,42 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.3 (unreleased): a defect folded into another finding still gets its vote (03 §5.57 item 64)
+
+Phase 3 of ruling 61, the permanent fix. In the milestone runs every reviewer folded one planted bug (no loading, empty or error state) into another finding, so it had no vote and no verifier. Phase 1's split question asks a reviewer to split such a finding, at the cost of another reviewer turn.
+
+- **A finding may list its `parts`.** Each part has its own `file`, `line`, `quote`, `title`, `evidence` and `failing_case`, at most 5. The tally turns each part into a finding of the same reviewer before anything else, so it is quote-checked, voted on with the reviewers who raised it on its own, and verified like any finding. A part takes its finding's category, impact and `verified` unless it gives its own; never its place, quote, title or case, and never a `source` (the channel names the source, as for every row). A part that repeats its finding is one finding, never a second vote. A broken `parts` value, or a sixth part, is listed as rejected with the reason, and the finding itself stands.
+- **The split question skips a finding that lists its parts.** A reviewer who writes parts from the start costs no extra turn.
+- `references/finding-record.md` and the reviewer's instructions describe `parts`.
+- Phase 2 (the reviewers' standard condensed in the prompt) was measured and not kept: 93 against 95 planted bugs, 3% cheaper (03 §5.57 item 64).
+- Tests in `plugin/tests/cases_16.py` (the design's case table, `claude/Design - phase 3, folded defects.md` in the Project); each fails on 5.10.2.
+- Footprint: always-on cost unchanged; the reviewer's instructions grow by 29 words (1,266 to 1,295).
+
+**The full blind round on 5.10.3** (1 Dec 2026, ruling 68: three reviewers, blind verification, $6.40) counted 14 findings: 1 High, 5 Medium, 8 Low, none refuted. All are fixed, each with a test in `cases_17.py` that fails on the code before it (one, F-286aa43b, is a missing test, now added). Not re-reviewed: round 1 of 3.
+- **High:** when a mark couldn't be recorded, the note about it was appended through `.critic/proctor/unmarked.jsonl` even if a cloned repository shipped that file as a link to another file. It now refuses a link and opens with `O_NOFOLLOW`. The merge already refuses to run over links in `.critic/`, and still does.
+- **Parts:**
+  - A part no longer takes its parent's `remediation` (each part needs its own fix) or `requirement` (which would lift its Medium cap).
+  - The reviewer's stop hook checks every part against the contract while the reviewer can still fix it, with one validator shared with the tally.
+  - A broken `parts` value no longer switches off the split question.
+  - Rejected parts are listed under their own heading with the finding they belong to.
+  - A test pins that no script-only key or `source` a reviewer writes on a part survives.
+- **Proctor marks:**
+  - The mark on `counts.md` itself is taken before the DEGRADED line is built.
+  - A real permission denial is named at once instead of after a 4-second wait blamed on a busy lock.
+  - Tests now cover an unreadable `marks.json` and a replace that never succeeds.
+- **The eval's model check:**
+  - A baseline recorded before models were is compared with its `--model`; one with no model at all is NOT MEASURED.
+  - A model mismatch is decided before any metric, so a FAIL never hides it.
+  - A test pins that only the latest run's models count.
+- **Small fixes:** `deathmatch.py --builds` now says that the default build doesn't run; a UTF-16 CRLF scan test was added.
+
+**Also in 5.10.3: permanent fixes from the 1 December morning list** (03 §5.57 item 67; tests in `plugin/tests/cases_17.py`, each failing on the code before it):
+
+- **A proctor mark is never lost silently.** On Windows, waiting for the marks lock raised `PermissionError` (not `FileExistsError`) while another writer deleted it, and replacing `marks.json` fails while another process has it open. Either made `proctor_mark()` give up, so the file carried no mark and the proctor couldn't tell whether an agent saw it, with nothing said (`main`'s Windows job failed once on "four writers at once lose no mark"). Both now wait and retry. A mark that still can't be recorded is noted in `.critic/proctor/unmarked.jsonl`, and `apply` marks the run DEGRADED, naming the file.
+- **One command runs every free check.** In a full checkout, `run_tests.py` also runs `eval/golden.py`, `eval/replay.py`, `eval/score.py --selftest` and every lens answer key, so a contributor (or a maintainer) runs exactly what CI runs. 5.10.2's replay recordings broke `main` for a week because those steps weren't run before the merge.
+- **A file with Windows line endings gets every line rule.** The scan split text on `\n` only, so in a CRLF file every rule ending in `$` (the narrating-comment check, for one) saw a trailing `\r` and never matched. Windows users and CRLF repositories got fewer rows than everyone else. The scan's reader now turns `\r\n` into `\n` once, for every lens, with line numbers unchanged. The new one-command test found it: `golden.py` had never run on Windows, where copying a fixture writes CRLF.
+- **The eval records which models a run used (SC-82).** `score.py` reads each run's cost log and stamps `models_seen`; the gate says NOT MEASURED when the runs used other models than the baseline did. clean1 and clean2 record `claude-sonnet-5-5`.
+
 ## Unreleased: the eval counts Low false alarms on the clean twins (outside review, 30 Nov 2026)
 
 An outside review of 5.10.2 by ChatGPT found that `eval/score.py`'s clean-twin gate counted only Critical, High and Medium findings as false alarms. Since 5.10.2 can keep a verified single-vote Low, a rise in false Lows could pass unseen. Its quote was 15 lines from its cited line, so it would have failed our own quote check; the defect itself is real.

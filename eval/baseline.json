@@ -207,7 +207,10 @@
    "dirty": false,
    "model": "claude-sonnet-5-5",
    "prompts_sha256": "8caba9c82197c511",
-   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026"
+   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026",
+   "models_seen": [
+    "claude-sonnet-5-5"
+   ]
   },
   "scoring": "strict",
   "cost_unit": "usd_millionths",
@@ -235,7 +238,10 @@
    "dirty": false,
    "model": "claude-sonnet-5-5",
    "prompts_sha256": "8caba9c82197c511",
-   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026"
+   "labeller": "blind subagents (two Sonnet 5.5 labellers, Opus 5.5 tiebreak), 24 Nov 2026",
+   "models_seen": [
+    "claude-sonnet-5-5"
+   ]
   },
   "scoring": "strict",
   "cost_unit": "usd_millionths",
