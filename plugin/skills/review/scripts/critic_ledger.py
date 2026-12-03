@@ -179,7 +179,7 @@ def archive_reviews(L, label):
                     dest = D / "history" / f"{label}-{k}" / sub; k += 1
                 dest.mkdir(parents=True)
                 for p in olds: os.replace(p, dest / p.name)
-    for name_ in ("verdicts", "verdicts-variants"):  # a round's verdicts were on its own packets: the next round starts without them (§5.56 round 2)
+    for name_ in ("verdicts", "verdicts-variants", "stops"):  # a round's verdicts were on its own packets: the next round starts without them (§5.56 round 2); its agents' stop records too, so "a stop record for every reviewer" reads one run (03 §5.57 item 70)
         vd_ = D / name_
         if vd_.is_dir() and not vd_.is_symlink() and any(vd_.iterdir()):
             dest, k = D / "history" / label / name_, 2

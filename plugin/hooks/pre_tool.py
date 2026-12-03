@@ -26,7 +26,7 @@ def boundary(data):
     why = allowlist.problem(cmd, rec["payload"], pathlib.Path(rec["payload"]).parent / "notes", own)
     if why:
         DENIED = True
-        conduct.note(root, me, why, "blocked")
+        conduct.note(root, me, why if "reviewer" in str(data.get("agent_type")) else f"(verifier) {why}", "blocked")  # so the counts can name a verifier (03 §5.57 item 70)
         print(json.dumps({"hookSpecificOutput": {"hookEventName": "PreToolUse", "permissionDecision": "deny", "permissionDecisionReason": f"Curmudgeon: {why}."}}))
         return
     outcome.call_start(root, me, str(data.get("tool_use_id") or ""))

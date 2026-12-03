@@ -365,7 +365,7 @@ def tally(paths):
             if owners.get(agent_): cut_by[owners[agent_]] = why_
             else: degraded.append(f"an agent that had claimed no review broke the reviewers' standard ({why_[0][:160]}), so no review is cut for it")  # 5.9.0 blind round C7: it can't be tied to a review file
         for agent_, why_ in sorted(conduct_.all_listed(ROOT, "blocked").items()):
-            if why_: blocked_by[owners.get(agent_) or f"agent {agent_[:8]} (no claim)"] = [len(why_)] + [w[:140] for w in why_[:2]]
+            if why_: blocked_by[owners.get(agent_) or (f"verifier {agent_[:8]}" if str(why_[0]).startswith("(verifier) ") else f"agent {agent_[:8]} (no claim)")] = [len(why_)] + [str(w).removeprefix("(verifier) ")[:140] for w in why_[:2]]  # a verifier's blocks too (03 §5.57 item 70)
         loose = conduct_.listed(ROOT, "unattributed", "unattributed")
         if loose: degraded.append(f"the project or Curmudgeon's records changed while reviewers or verifiers ran, and no single agent's command covers the change, so no review is cut for it ({len(loose)}: " + "; ".join(w[:140] for w in loose[:3]) + ")")  # the outcome check (03 §5.57 item 52)
     for name_, why_ in cut_by.items(): voided.setdefault(name_, [])
@@ -587,7 +587,7 @@ def tally(paths):
           f"noted as like past dismissals {sum(1 for f in out['kept'] + out['contested'] if f.get('memory_note'))}")
     print(f"verification packets: {len(list(vd.glob('*.json')))} in {vd.relative_to(ROOT)}")
     if out["outside"]: print("outside reviewer: {raised} raised, {accepted} passed the contract and quote checks ({lines_corrected} at a corrected line), {matched_ours} matched ours, {only_outside} only theirs (all sent to verification)".format(**out["outside"]))
-    if not groups and cands: print(f"dedup: {cands} finding(s) listed in .critic/dedup-candidates.json; have a dedup agent group them, then rerun tally with --groups")
+    if groups is None and cands: print(f"dedup: {cands} finding(s) listed in .critic/dedup-candidates.json; have a dedup agent group them, then rerun tally with --groups")
     return 0
 
 VERIFIER_LOG = []

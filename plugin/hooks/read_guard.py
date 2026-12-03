@@ -782,8 +782,8 @@ def main(data=None):
                     err = conduct.claim(root, me, m_.group(1), m_.group(2))
                     if err: conduct.note(root, me, f"claim refused: {err}", "blocked"); return deny(f"Curmudgeon: claim refused: {err}.")
     if why:
-        if role == "reviewer":
-            import conduct; conduct.note(root, me, f"{tool}: {why}", "blocked")  # listed for the owner, never a cut (03 §5.57 item 44)
+        if role in ("reviewer", "verifier"):  # listed for the owner, never a cut (03 §5.57 item 44); a verifier's too (5.10.3 acceptance run, item 70)
+            import conduct; conduct.note(root, me, (f"{tool}: {why}" if role == "reviewer" else f"(verifier) {tool}: {why}"), "blocked")
         return deny(f"Curmudgeon blindness: a {role} may not read {why}.{where} Review only what your brief gives you.")
     return 0
 

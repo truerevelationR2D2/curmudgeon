@@ -2,6 +2,14 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.4: three fixes from the 5.10.3 Windows acceptance run (03 §5.57 item 70)
+
+The 5.10.3 acceptance run on Ryan's Windows PC passed: no DEGRADED line, no cut, a stop record for every reviewer, and BLOCK on the planted defect. Its notes listed three small problems, fixed here. Each fix has a test in `plugin/tests/cases_18.py` that fails on 5.10.3.
+
+- **The tally no longer asks for a dedup pass that already ran.** When the dedup agent found no repeats, the second tally still printed "have a dedup agent group them", because it tested for an empty list of groups instead of whether `--groups` was given.
+- **A verifier's blocked command is listed.** "Blocked, not cut" in `counts.md` named only reviewers. The guard now notes a verifier's refused read as well, and the line names it as "verifier <id>". It is never a cut, as before.
+- **A new run starts with an empty `.critic/stops/`.** An earlier run's stop records stayed beside the new run's, so checking that every reviewer had one meant comparing times. `start` and `round` now move them into `.critic/history/<run>/stops/` with the reviews and verdicts. Nothing is deleted.
+
 ## 5.10.3 (unreleased): a defect folded into another finding still gets its vote (03 §5.57 item 64)
 
 Phase 3 of ruling 61, the permanent fix. In the milestone runs every reviewer folded one planted bug (no loading, empty or error state) into another finding, so it had no vote and no verifier. Phase 1's split question asks a reviewer to split such a finding, at the cost of another reviewer turn.
