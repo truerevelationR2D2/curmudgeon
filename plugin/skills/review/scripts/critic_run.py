@@ -299,7 +299,13 @@ def main(a):
         return 0
     if cmd == "begin":
         audit = "--audit" in rest; fix = "--fix" in rest and not audit; security = "--security" in rest
-        rest = [x for x in rest if x not in ("--audit", "--fix", "--security")]
+        replace = "--replace" in rest
+        rest = [x for x in rest if x not in ("--audit", "--fix", "--security", "--replace")]
+        if not replace:  # before anything is written: a second session on one checkout stops here, not half way (SC-84)
+            import critic_ledger as _cl
+            live = _cl.live_agents(ledger())
+            if live: sys.exit(f"critic_run: run {ledger().get('run')} is still in progress in this folder: {live}. Wait for it, stop it with "
+                              "`critic_ledger.py abort \"<why>\"`, or begin anyway with --replace.")
         D.mkdir(parents=True, exist_ok=True); fp = D / "focus.json"
         if fp.is_symlink(): sys.exit("critic_run: .critic/focus.json is a link; refusing")
         if security: fp.write_text(json.dumps({"focus": "security"}) + "\n", encoding="utf-8")
@@ -336,7 +342,7 @@ def main(a):
         cm_files = [str(f) for f in ((json.loads((D / "change-map.json").read_text(encoding="utf-8")) if (D / "change-map.json").is_file() else {}).get("files") or [])]
         key = files_key(cm_files) if cm_files else ""
         sh("critic_ledger.py", "start", "audit" if audit else ("full" if fix else "review"), "--tier", tier,
-           *(["--files-key", key] if key else []), *(["--owner-tier"] if asked_tier and not audit else []))
+           *(["--files-key", key] if key else []), *(["--owner-tier"] if asked_tier and not audit else []), *(["--replace"] if replace else []))
         carry_outside(before, cm_files)
         sh("critic_brief.py", "--letters", ",".join(REVIEWERS.get(tier, REVIEWERS["full"])))
         cmj = json.loads((D / "change-map.json").read_text(encoding="utf-8")) if (D / "change-map.json").exists() else {}
