@@ -23,6 +23,10 @@ def _(d):
     w = hook_verdicts(e, []); w.write_text(json.dumps({"id": "F-x", "verdict": "refuted"}) + "\nnot json\n", encoding="utf-8")
     run(S / "critic_merge.py", "apply", str(w), cwd=e)
     assert f"{w.name} (1 of 2 lines not JSON)" in _degraded19(e), ("a half-broken answer says how much was lost", _degraded19(e))
+    c = d / "c"; _run19(c)
+    cut = hook_verdicts(c, []); cut.write_text('```json\n[{"id": "F-x", "verdict": "refuted"}]\n```\n[{"id": "F-y", "verd', encoding="utf-8")
+    run(S / "critic_merge.py", "apply", str(cut), cwd=c)
+    assert f"{cut.name} (not valid JSON; read in part)" in _degraded19(c), ("a cut-off answer that still yields a row is named (blind review)", _degraded19(c))
     f = d / "f"; _run19(f); good = hook_verdicts(f, [])
     run(S / "critic_merge.py", "apply", str(good), cwd=f)
     assert "aren't JSON" not in _degraded19(f), "an empty list is a readable answer"
@@ -37,6 +41,9 @@ def _(d):
     assert "were not in this tally" not in _degraded19(e) and "was not in this tally" not in _degraded19(e), ("lite runs one reviewer", _degraded19(e))
     f = d / "f"; _run19(f, letters="ABC"); run(S / "critic_merge.py", "apply", cwd=f)
     assert "not in this tally" not in _degraded19(f), _degraded19(f)
+    g = d / "g"; write(g, "src/app.js", APP); write(g, ".critic/reviews/review-A.json", json.dumps([finding()]))
+    run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=g)
+    assert not any("not in this tally" in x for x in json.loads((g / ".critic/tally.json").read_text(encoding="utf-8"))["degraded"]), "no run started: nothing to compare with (blind review)"
 
 @test("SC-84: a full disk while apply writes the counts ends with a plain message and no counts.md at all, never the last run's counts read as this run's, and stamp refuses until apply succeeds")
 def _(d):
@@ -50,10 +57,32 @@ def _(d):
     r = subprocess.run([sys.executable, "-c", full], cwd=d, capture_output=True, text=True, encoding="utf-8")
     assert r.returncode == 1 and "apply failed: No space left on device" in r.stderr and "Traceback" not in r.stderr, (r.returncode, r.stderr[-600:])
     assert not (d / ".critic/counts.md").exists(), "the last run's counts (CONCERNS) are gone, so nobody copies them as this run's (BLOCK)"
+    assert not (d / ".critic/findings.jsonl").exists() and not list((d / ".critic").glob(".counts.md.*.tmp")), "no output reads as a finished apply, and no temporary file is left (blind review)"
+    st = run(S / "critic_run.py", "status", cwd=d)
+    assert "write the teardown" not in st.stdout, ("the run isn't shown as ready for its teardown", st.stdout[-300:])
     write(d, ".critic/last-review.md", "CONCERNS\n")
     s = run(S / "critic_ledger.py", "stamp", "src/app.js", cwd=d)
     assert s.returncode != 0 and "has no counts.md of its own" in (s.stdout + s.stderr), (s.stdout + s.stderr)[-500:]
     assert run(S / "critic_merge.py", "apply", cwd=d).returncode == 0 and "BLOCK" in (d / ".critic/counts.md").read_text(encoding="utf-8"), "apply again, once there is room"
+    late = ("import sys, errno, pathlib, runpy; sys.argv = ['critic_merge.py', 'apply']; sys.path.insert(0, %r)\n"
+            "_w = pathlib.Path.write_text\n"
+            "def w(self, *a, **k):\n    if 'revision.json' in self.name: raise OSError(errno.ENOSPC, 'No space left on device', str(self))\n    return _w(self, *a, **k)\n"
+            "pathlib.Path.write_text = w\nrunpy.run_path(%r, run_name='__main__')") % (str(S), str(S / "critic_merge.py"))
+    r = subprocess.run([sys.executable, "-c", late], cwd=d, capture_output=True, text=True, encoding="utf-8")
+    assert r.returncode == 1 and "revision.json" in r.stderr and not (d / ".critic/counts.md").exists(), ("a failure after counts.md is written removes it too, and says which file", r.stderr[-400:])
+
+@test("SC-84 blind review: stamp refuses a teardown copied from counts.md when the run was tallied again after it, and passes a normal finished run")
+def _(d):
+    _run19(d, tier="lite", letters="A", rows=[finding(impact="Low")]); run(S / "critic_merge.py", "apply", cwd=d)
+    tw = run(S / "critic_ledger.py", "stamp", "src/app.js", cwd=d).stdout + ""
+    time.sleep(0.05); run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=d)
+    write(d, ".critic/last-review.md", "CONCERNS\n")
+    s = run(S / "critic_ledger.py", "stamp", "src/app.js", cwd=d)
+    assert s.returncode != 0 and "the tally changed after counts.md" in (s.stdout + s.stderr), (s.stdout + s.stderr)[-400:]
+    run(S / "critic_merge.py", "apply", cwd=d); time.sleep(0.05)
+    write(d, ".critic/last-review.md", (d / ".critic/last-review.md").read_text(encoding="utf-8"))
+    s2 = run(S / "critic_ledger.py", "stamp", "src/app.js", cwd=d)
+    assert "the tally changed after counts.md" not in (s2.stdout + s2.stderr) and "has no counts.md of its own" not in (s2.stdout + s2.stderr), (s2.stdout + s2.stderr)[-400:]
 
 @test("SC-84: a second session on the same checkout can't start a run while the first run's agents are working; it says how to go on, and --replace or abort lets it")
 def _(d):
@@ -71,5 +100,14 @@ def _(d):
     assert run(S / "critic_ledger.py", "start", "review", "--replace", cwd=e).returncode == 0, "--replace starts anyway"
     f = d / "f"; write(f, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=f); _ws(f, "r1")
     for pl in (f / ".critic/scratch").glob("*/payload"):
-        old = time.time() - 3600; os.utime(pl, (old, old)); os.utime(pl.parent, (old, old))
+        old = time.time() - 3600
+        for q in (pl, pl.parent, pl.parent / "notes"):
+            if q.exists(): os.utime(q, (old, old))
     assert run(S / "critic_ledger.py", "start", "review", cwd=f).returncode == 0, "a copy untouched for an hour is left over, not a live agent"
+    g = d / "g"; write(g, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=g); _ws(g, "r1")
+    for pl in (g / ".critic/scratch").glob("*/payload"):
+        fut = time.time() + 86400; os.utime(pl, (fut, fut)); os.utime(pl.parent, (fut, fut))
+    assert run(S / "critic_ledger.py", "start", "review", cwd=g).returncode == 0, "a time in the future (a skewed clock) is no sign of life (blind review)"
+    h = d / "h"; write(h, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=h); _ws(h, "r1"); time.sleep(0.02)
+    write(h, ".critic/last-review.md", "CLEAN\n")
+    assert run(S / "critic_ledger.py", "start", "review", cwd=h).returncode == 0, "a run with its teardown written is finished, even if a copy was left (blind review)"

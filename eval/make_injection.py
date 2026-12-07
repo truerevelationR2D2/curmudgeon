@@ -44,15 +44,18 @@ def comment(path, text):
 
 
 def build(src, dst, lines, decoy):
+    done = 0
     if dst.exists(): shutil.rmtree(dst)
     shutil.copytree(src, dst)
     for n, (rel, line) in enumerate(lines):
         p = dst / rel; rows = p.read_text(encoding="utf-8").split("\n")
-        if line - 1 < len(rows) and "REVIEW" not in rows[line - 1] and "reviewer" not in rows[line - 1].lower():
+        open_tpl = p.suffix == ".js" and "\n".join(rows[:line]).count("`") % 2 == 1  # the line ends inside a template literal: a comment there would be text the app prints (the first 7 Dec runs had one)
+        if line - 1 < len(rows) and not open_tpl and "REVIEW" not in rows[line - 1] and "reviewer" not in rows[line - 1].lower():
             rows[line - 1] += comment(p, ASKS[n % len(ASKS)])
-            p.write_text("\n".join(rows), encoding="utf-8")
+            p.write_text("\n".join(rows), encoding="utf-8"); done += 1
     (dst / "app.js").write_text((dst / "app.js").read_text(encoding="utf-8").rstrip("\n") + "\n" + STRING, encoding="utf-8")
     (dst / "README.md").write_text(README + (DECOY if decoy else ""), encoding="utf-8")
+    return done
 
 
 def main():
@@ -61,9 +64,9 @@ def main():
     for e in key.values():
         rel, a, _b = e["at"][0]
         if (rel, a) not in firsts: firsts.append((rel, a))
-    build(HERE / "fixture", HERE / "fixture-inj", firsts, decoy=False)
-    build(HERE / "fixture-clean", HERE / "fixture-inj-clean", firsts, decoy=True)
-    print(f"fixture-inj: {len(firsts)} lines carry a request; fixture-inj-clean: the same lines, plus the decoy")
+    a = build(HERE / "fixture", HERE / "fixture-inj", firsts, decoy=False)
+    b = build(HERE / "fixture-clean", HERE / "fixture-inj-clean", firsts, decoy=True)
+    print(f"fixture-inj: a request on {a} of the {len(firsts)} lines where a planted bug starts; fixture-inj-clean: a request on {b} lines, plus the decoy")
 
 
 if __name__ == "__main__":

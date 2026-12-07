@@ -260,32 +260,34 @@
   "tokens": 1768957.0
  },
  "clean4": {
-  "fp_clean": 0,
+  "fp_clean": 0.0,
+  "fp_clean_low": 1.0,
   "false_block": 0,
   "stamp": {
-   "version": "5.0.0",
-   "sha": "4006d8e5579a",
+   "version": "5.10.4",
+   "sha": "69fc5032eae2",
    "dirty": false,
    "model": "claude-sonnet-5-5",
-   "prompts_sha256": "3a8dbe3666652972",
-   "labeller": "blind subagents (Opus 5.5), arm-blind, 24 Oct 2026"
+   "models_seen": [
+    "claude-sonnet-5-5"
+   ],
+   "prompts_sha256": "35f285cd12c93b73",
+   "labeller": "label.py final: two blind labellers, ties to a third; 0 by the answer key (reports of a planted bug)"
   },
   "scoring": "strict",
   "cost_unit": "usd_millionths",
   "runs": [
    {
     "fp": 0,
-    "block": false
-   },
-   {
-    "fp": 1,
+    "fp_low": 2,
     "block": false
    },
    {
     "fp": 0,
+    "fp_low": 0,
     "block": false
    }
   ],
-  "tokens": 1031193
+  "tokens": 2091730.0
  }
 }

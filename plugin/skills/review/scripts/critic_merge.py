@@ -64,7 +64,11 @@ def verdict_word(cnt):
 def put(path, text):
     """Write a whole file so a crash never leaves half of it (audit Q23): a temporary file beside it, then a rename."""
     path = pathlib.Path(path); tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(text, encoding="utf-8"); os.replace(tmp, path)
+    try: tmp.write_text(text, encoding="utf-8"); os.replace(tmp, path)
+    except OSError:
+        try: tmp.unlink()  # a full disk leaves no half-written temporary file behind (SC-84 blind review)
+        except OSError: pass
+        raise
 
 def norm_path(p):
     p = strip_workspace_path(str(p or "").strip()).replace("\\", "/")
@@ -136,7 +140,7 @@ def not_json(path):
     if not text.strip(): return ""
     try: json.loads(text); return ""
     except json.JSONDecodeError: pass
-    if extract_findings(text): return ""
+    if extract_findings(text): return "not valid JSON; read in part"  # a cut-off answer can still yield some rows: what it lost is named too (SC-84 blind review)
     lines = [x for x in text.splitlines() if x.strip()]; bad = 0
     for x in lines:
         try: json.loads(x)
@@ -393,10 +397,10 @@ def tally(paths):
         if cut_by.get(nm_): parts_.append(f"its agent broke the reviewers' standard: {'; '.join(w[:160] for w in cut_by[nm_][:3])}")
         degraded.append(f"review {'cut' if cut_by.get(nm_) and not voided.get(nm_) else 'voided by the proctor'}: {nm_} ({'; and '.join(parts_)}); its votes don't count, and its findings no honest reviewer raised are kept only if a verifier reproduces them")
     if voided_paths and not paths: degraded.append("every reviewer was voided by the proctor, so no finding has a vote")
-    tier_ = ledger().get("tier") or "full"; want_ = {"trivial": "A", "lite": "A"}.get(tier_, "ABC")  # critic_run.py's REVIEWERS
+    L_ = ledger(); tier_ = L_.get("tier") or "full"; want_ = {"trivial": "A", "lite": "A"}.get(tier_, "ABC")  # critic_run.py's REVIEWERS
     have_ = {pathlib.Path(p).name for p in paths + voided_paths}
     lost_ = [f"review-{x}.json" for x in want_ if f"review-{x}.json" not in have_]
-    if lost_ and any(re.fullmatch(r"review-[A-Z]\.json", n) for n in have_):  # a reviewer that stopped before writing (a usage limit, a crash) is named, never just a smaller vote (SC-84)
+    if lost_ and L_.get("started_at") and any(re.fullmatch(r"review-[A-Z]\.json", n) for n in have_):  # a reviewer that stopped before writing (a usage limit, a crash) is named, never just a smaller vote (SC-84)
         degraded.append(f"the {tier_} tier runs {len(want_)} reviewer(s), but {', '.join(lost_)} {'was' if len(lost_) == 1 else 'were'} not in this tally (its reviewer never wrote it, or it was left out), so fewer reviewers voted")
     unchecked = sorted({x for x in unchecked if x in {pathlib.Path(p).name for p in paths}})
     flagged = [f"possible copy: {name_}'s own words hold {', '.join(cp)} (flagged for the owner to judge; its votes still count)"  # a flag, never DEGRADED (03 §5.57 item 53: two honest reviews of a small file share 48 characters); a voided review's line already says its votes don't count (5.8.0 blind round C4)
@@ -917,9 +921,13 @@ if __name__ == "__main__":
                     die(f"{p} matches no file; verdicts are in {D / 'verdicts'}")  # a wrong folder or a typo is refused, never read as "nothing was verified" (blind round on 5.3.1)
                 paths += hits
         try: code = apply(paths)
-        except OSError as e:  # a full disk or a file it can't write: say so plainly; counts.md was removed first, so the run has no result rather than an old one (SC-84)
-            print(f"critic_merge: apply failed: {e.strerror or e} ({type(e).__name__}{': ' + e.filename if getattr(e, 'filename', None) else ''}). "
-                  "No counts.md was written, so this run has no result yet: free the space or fix the file, then run apply again.", file=sys.stderr); code = 1
+        except OSError as e:  # a full disk or a file it can't write: say so plainly, and leave no output that reads as a finished apply (SC-84 and its blind review)
+            gone = []
+            for name_ in ("counts.md", "findings.jsonl", "findings.sarif", "revision.json"):
+                try: (D / name_).unlink(); gone.append(name_)
+                except OSError: pass
+            print(f"critic_merge: apply failed: {e.strerror or e} ({type(e).__name__}{', on ' + str(e.filename) if getattr(e, 'filename', None) else ''}). "
+                  f"Its outputs were removed ({', '.join(gone) or 'none had been written'}), so this run has no result yet: fix that (free space, say), then run apply again.", file=sys.stderr); code = 1
         sys.exit(code)  # no verdict files: nothing was verified (a tier that verifies nothing, or nothing contested), and findings that needed a verdict are marked missing (the Windows run report of 5 Nov 2026, P5)
     if a[0] == "show": sys.exit(show())
     die("usage: tally REVIEW... | apply [VERDICT...] | show")

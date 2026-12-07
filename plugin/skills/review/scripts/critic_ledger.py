@@ -166,19 +166,27 @@ def rel(p):
 def need(rest, n, usage):
     if len(rest) < n: die("usage: " + usage)
 
-LIVE_SECONDS = 600
+LIVE_SECONDS = 1800
 def live_agents(L):
-    """What shows the current run still has agents working: a private copy (.critic/scratch/<agent>/payload) changed in
-    the last LIVE_SECONDS, while the run has no counts.md of its own and isn't recorded as stopped. "" when none (SC-84)."""
+    """What shows the current run still has agents working: a private copy (.critic/scratch/<agent>/payload, which the
+    agent's stop hook deletes) whose folder, copy or notes changed in the last LIVE_SECONDS, while the run has neither a
+    counts.md nor a teardown of its own and isn't recorded as stopped. A time in the future (a skewed clock) counts as
+    no sign of life. "" when none (SC-84 and its blind review)."""
+    import critic_findings as cf_
     started = L.get("started_at") or 0
     if not started or any(a.get("run") == L.get("run") for a in L.get("aborted", [])): return ""
-    cm = D / "counts.md"
-    if cm.is_file() and not cm.is_symlink() and cm.stat().st_mtime >= started: return ""
+    try:
+        if cf_.ledger_shipped(ROOT): return ""  # a ledger that came with the code says nothing about this machine's runs
+    except Exception: pass
+    for done in (D / "counts.md", D / "last-review.md"):
+        if done.is_file() and not done.is_symlink() and done.stat().st_mtime >= started: return ""
     sc, now, busy = D / "scratch", time.time(), []
     if not sc.is_dir() or sc.is_symlink(): return ""
     for pl in sc.glob("*/payload"):
         try:
-            if pl.is_dir() and not pl.is_symlink() and now - max(pl.stat().st_mtime, pl.parent.stat().st_mtime) < LIVE_SECONDS: busy.append(pl.parent.name)
+            if not pl.is_dir() or pl.is_symlink(): continue
+            t = max(q.stat().st_mtime for q in (pl, pl.parent, pl.parent / "notes") if q.exists())
+            if -60 < now - t < LIVE_SECONDS: busy.append(pl.parent.name)
         except OSError: continue
     return f"{len(busy)} agent cop{'y' if len(busy) == 1 else 'ies'} changed in the last {LIVE_SECONDS // 60} minutes ({', '.join(sorted(busy)[:4])})" if busy else ""
 
@@ -286,6 +294,9 @@ def teardown_problems(L):
         if started and ty.is_file() and not ty.is_symlink() and ty.stat().st_mtime >= started:
             return ["this run was tallied but has no counts.md of its own (apply didn't finish): run critic_merge.py apply, then write the teardown from the new counts.md"]
         return []
+    ty = D / "tally.json"
+    if ty.is_file() and not ty.is_symlink() and ty.stat().st_mtime > cm.stat().st_mtime:  # tallied again after the last apply: counts.md is the earlier tally's (SC-84 blind review)
+        return ["the tally changed after counts.md was written: run critic_merge.py apply, then write the teardown from the new counts.md"]
     ctext = cm.read_text(encoding="utf-8", errors="replace"); m = COUNTS_RE.search(ctext)
     if not m: return []
     if not tr.is_file() or tr.is_symlink(): return ["there is no .critic/last-review.md: save the teardown before stamping"]
