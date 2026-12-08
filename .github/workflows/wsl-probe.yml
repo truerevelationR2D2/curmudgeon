@@ -1,0 +1,100 @@
+name: wsl-probe
+
+# A one-off probe of the wsl2 job's hang (PR #64, 7 Dec 2026: Vampire/setup-wsl ran past the job's 30-minute limit on
+# both attempts, and GitHub deleted the cancelled job's log). Runs only on a push to this branch, never on main.
+# 1. install-only: the WSL install step alone, with its own time limit, so a hang fails (keeping its log) instead
+#    of being cancelled, and the machine's WSL state is saved as an artifact either way.
+# 2. install-and-tests: then the same steps as ci.yml's wsl2 job, with the same logging.
+on:
+  push:
+    branches: [ci/wsl-probe]
+
+permissions:
+  contents: read
+
+jobs:
+  install-only:
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine before the install
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force probe-logs | Out-Null
+          Get-Date -Format o | Tee-Object probe-logs/start.txt
+          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
+          Get-PSDrive C | Out-File probe-logs/disk-before.txt
+      - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
+        id: install
+        timeout-minutes: 12
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 2
+          additional-packages: python3 git
+      - name: Machine after the install
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          Get-Date -Format o | Tee-Object probe-logs/end.txt
+          "install step outcome: ${{ steps.install.outcome }}" | Tee-Object probe-logs/outcome.txt
+          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
+          Get-PSDrive C | Out-File probe-logs/disk-after.txt
+          Get-Process | Where-Object { $_.ProcessName -match 'wsl|ubuntu|vmmem|vmcompute|appx' } | Format-Table -AutoSize | Out-File probe-logs/processes.txt
+          Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-Compute-Operational' -MaxEvents 50 -ErrorAction SilentlyContinue | Format-List | Out-File probe-logs/hyperv-compute.txt
+      - name: Save the logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: install-only-logs
+          path: probe-logs/
+
+  install-and-tests:
+    needs: install-only
+    if: ${{ always() }}
+    runs-on: windows-latest
+    timeout-minutes: 30
+    steps:
+      - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
+        with:
+          persist-credentials: false
+      - name: Machine before the install
+        shell: pwsh
+        run: |
+          New-Item -ItemType Directory -Force probe-logs | Out-Null
+          Get-Date -Format o | Tee-Object probe-logs/start.txt
+          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
+      - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
+        id: install
+        timeout-minutes: 12
+        uses: Vampire/setup-wsl@4c48163d9f981914dd8caa0fc335fe19cca5bff4 # v7.2.0
+        with:
+          distribution: Ubuntu-24.04
+          wsl-version: 2
+          additional-packages: python3 git
+      - name: Script tests, golden and replays in WSL2 (as ci.yml's wsl2 job)
+        id: tests
+        timeout-minutes: 15
+        shell: wsl-bash {0}
+        run: |
+          set -eo pipefail
+          LOG="$PWD/probe-logs/tests.out"
+          cp -r "$PWD" ~/repo && cd ~/repo
+          python3 plugin/tests/run_tests.py 2>&1 | tee "$LOG" || { grep -E '^FAIL' "$LOG" | head -30 | cut -c1-900; exit 1; }
+          python3 eval/golden.py && python3 eval/replay.py
+      - name: Machine after
+        if: ${{ always() }}
+        shell: pwsh
+        run: |
+          Get-Date -Format o | Tee-Object probe-logs/end.txt
+          "install: ${{ steps.install.outcome }}; tests: ${{ steps.tests.outcome }}" | Tee-Object probe-logs/outcome.txt
+          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
+      - name: Save the logs
+        if: ${{ always() }}
+        uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
+        with:
+          name: install-and-tests-logs
+          path: probe-logs/
