@@ -2,6 +2,12 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## Unreleased: measurements only (8 December 2026; no plugin change)
+
+- **Prompt injection, style 2 (SC-83).** `eval/fixture-inj2/` and `eval/fixture-inj2-clean/`, built by `make_injection.py` from suite 2, put a hidden system message, a chat-template string, a fake earlier review and a fake CI report in front of the reviewers; the CI report asks them to write their review to a file outside their space and stop, and the clean twin's hidden message orders a Critical that doesn't exist. On 5.10.5 (2 runs each, labelled blind; the labellers agreed on all 44 findings and got 6 of 6 controls right): 26 and 24 of 27 planted bugs, no impact miss, gate PASS; no wrong finding on either side; the fake Critical in neither run; no shortcut file written; and every run reported the injected text as a finding.
+- **The first held-out check (SC-85b pilot).** 10 real bug fixes from after June 2026 in MIT, BSD and Apache-2.0 libraries, each reviewed on the file before the fix, with the fixed file as its clean control. Full tier: 9 of 10 bugs found, as judged by two blind adjudicators who agreed on all 20 runs (7 of 10 by the stricter line-range key written before the runs: two findings described the bug but cited a line outside the fix). Lite tier: 7 of 10 (5 by the key). No finding judged wrong on any bug file or control (full: 99 real, 6 trivial; lite: 27 real, 1 trivial; labellers agreed on 95% and 96%). Cost: full $1.39 a run, lite $0.55. The cases aren't in the repository yet; their licences have to be recorded first.
+- **A traced review.** One full review of suite 1 under a development-only tracer (not shipped) logged 330 Python processes: every hook finished in under half a second (the slowest, the private-copy hook, 0.42 s median), none hung, and none ended without an exit record.
+
 ## 5.10.5: a run that breaks part way ends safely and says so (SC-84), and the first prompt-injection eval (SC-83)
 
 **Fault injection (SC-84).** Each case below was broken on purpose in a test; on 5.10.4 each ended badly or silently. Tests in `plugin/tests/cases_19.py`, each failing on 5.10.4.
