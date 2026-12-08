@@ -64,7 +64,11 @@ def verdict_word(cnt):
 def put(path, text):
     """Write a whole file so a crash never leaves half of it (audit Q23): a temporary file beside it, then a rename."""
     path = pathlib.Path(path); tmp = path.with_name(f".{path.name}.{os.getpid()}.tmp")
-    tmp.write_text(text, encoding="utf-8"); os.replace(tmp, path)
+    try: tmp.write_text(text, encoding="utf-8"); os.replace(tmp, path)
+    except OSError:
+        try: tmp.unlink()  # a full disk leaves no half-written temporary file behind (SC-84 blind review)
+        except OSError: pass
+        raise
 
 def norm_path(p):
     p = strip_workspace_path(str(p or "").strip()).replace("\\", "/")
@@ -127,6 +131,21 @@ def load_review(path):
             if bad: print(f"critic_merge: {p.name}: line(s) {', '.join(map(str, bad[:10]))}{' and more' if len(bad) > 10 else ''} are not JSON and were left out; the rest of the review counts", file=sys.stderr)
     src = p.stem if p.stem not in ("scan", "outside") else f"file-{p.stem}"  # only scan_rows() and the outside loader name those channels (batch 1 review: a file called scan.json)
     return [dict({k: x for k, x in r.items() if k != "mark"}, source=src) for r in rows if isinstance(r, dict)]  # a review's run marks (the proctor) never travel with its findings; the channel names the source, never the row: a reviewer's "source": "scan" would skip the quote check (ultimate audit Q05)
+
+def not_json(path):
+    """Why a verdict file can't be read whole, or "" when it can: not JSON at all, or some JSON lines that aren't.
+    load_review still applies what it can read; this only lets the counts say what was lost (SC-84)."""
+    try: text = pathlib.Path(path).read_text(encoding="utf-8", errors="replace")
+    except OSError as e: return f"unreadable: {type(e).__name__}"
+    if not text.strip(): return ""
+    try: json.loads(text); return ""
+    except json.JSONDecodeError: pass
+    if extract_findings(text): return "not valid JSON; read in part"  # a cut-off answer can still yield some rows: what it lost is named too (SC-84 blind review)
+    lines = [x for x in text.splitlines() if x.strip()]; bad = 0
+    for x in lines:
+        try: json.loads(x)
+        except json.JSONDecodeError: bad += 1
+    return "" if not bad else "not JSON" if bad == len(lines) else f"{bad} of {len(lines)} lines not JSON"
 
 def inside_root(rel):
     """Findings may only point inside the project: an absolute path, .. or a link out is never read or verified."""
@@ -378,6 +397,11 @@ def tally(paths):
         if cut_by.get(nm_): parts_.append(f"its agent broke the reviewers' standard: {'; '.join(w[:160] for w in cut_by[nm_][:3])}")
         degraded.append(f"review {'cut' if cut_by.get(nm_) and not voided.get(nm_) else 'voided by the proctor'}: {nm_} ({'; and '.join(parts_)}); its votes don't count, and its findings no honest reviewer raised are kept only if a verifier reproduces them")
     if voided_paths and not paths: degraded.append("every reviewer was voided by the proctor, so no finding has a vote")
+    L_ = ledger(); tier_ = L_.get("tier") or "full"; want_ = {"trivial": "A", "lite": "A"}.get(tier_, "ABC")  # critic_run.py's REVIEWERS
+    have_ = {pathlib.Path(p).name for p in paths + voided_paths}
+    lost_ = [f"review-{x}.json" for x in want_ if f"review-{x}.json" not in have_]
+    if lost_ and L_.get("started_at") and any(re.fullmatch(r"review-[A-Z]\.json", n) for n in have_):  # a reviewer that stopped before writing (a usage limit, a crash) is named, never just a smaller vote (SC-84)
+        degraded.append(f"the {tier_} tier runs {len(want_)} reviewer(s), but {', '.join(lost_)} {'was' if len(lost_) == 1 else 'were'} not in this tally (its reviewer never wrote it, or it was left out), so fewer reviewers voted")
     unchecked = sorted({x for x in unchecked if x in {pathlib.Path(p).name for p in paths}})
     flagged = [f"possible copy: {name_}'s own words hold {', '.join(cp)} (flagged for the owner to judge; its votes still count)"  # a flag, never DEGRADED (03 §5.57 item 53: two honest reviews of a small file share 48 characters); a voided review's line already says its votes don't count (5.8.0 blind round C4)
                for name_, cp in sorted((k, v) for k, v in copies.items() if k not in voided and k in {pathlib.Path(p).name for p in paths})]  # only reviews in this tally (5.9.2 lite review)
@@ -695,7 +719,9 @@ def verdict_usable(v, f):
 def apply(paths):
     try: T = json.loads((D / "tally.json").read_text(encoding="utf-8"))
     except Exception as e: die(f"run tally first ({e})")
-    verdicts = {}; stale = []; by_hand = []
+    try: (D / "counts.md").unlink()  # an earlier run's counts never outlive an apply that fails part way (a full disk): no counts.md is no result, never an old one read as this run's (SC-84)
+    except FileNotFoundError: pass
+    verdicts = {}; stale = []; by_hand = []; unreadable = []
     t_mtime = (D / "tally.json").stat().st_mtime
     hook_dirs = ((D / "verdicts").resolve(), (D / "verdicts-variants").resolve())
     for p in paths:
@@ -703,6 +729,8 @@ def apply(paths):
         if saved and pathlib.Path(p).stat().st_mtime < t_mtime:
             stale.append(pathlib.Path(p).name); continue  # a verdict on an earlier tally's packet (an earlier round): never applied to this one (§5.56 round 2)
         rows = load_review(p)
+        bad_ = not_json(p)
+        if bad_: unreadable.append(f"{pathlib.Path(p).name} ({bad_})")  # a verifier's answer that isn't JSON is named in the counts, not only on stderr (SC-84)
         if rows and not saved: by_hand.append(pathlib.Path(p).name)  # not written by the verifier's stop hook: applied, but the run says so (ultimate audit V03)
         for v in rows: verdicts.setdefault(v.get("id"), []).append(v)
     final, refuted, notes, unverified, missing = [], [], [], [], []
@@ -779,6 +807,7 @@ def apply(paths):
     cnt = {k: sum(1 for f in final if f["impact"] == k) for k in IMPACTS}
     why_degraded = list(T.get("degraded") or []) + ([f"{len(missing)} verdict(s) the {tier} tier requires never came back ({', '.join(missing[:8])}{' ...' if len(missing) > 8 else ''})"] if missing else []) \
         + ([f"verdicts not saved by the verifier's stop hook (written or edited outside .critic/verdicts/, so no record shows a verifier returned them): {', '.join(by_hand[:8])}"] if by_hand else [])
+    if unreadable: why_degraded.append(f"verdict file(s) that aren't JSON, so what they held was not applied: {', '.join(unreadable[:8])}{' ...' if len(unreadable) > 8 else ''}")
     from critic_findings import proctor_mark, proctor_unmarked  # 03 §5.57 item 67 fix 3: a file with no proctor mark is a gap in the blindness check, never silent
     mk = proctor_mark(ROOT, "the counts")  # before the DEGRADED line is built, so a failed mark on counts.md is in it too (5.10.3 blind round, F-e892efef)
     unmarked = proctor_unmarked(ROOT)
@@ -891,6 +920,14 @@ if __name__ == "__main__":
                 if not hits and pathlib.Path(p).parent.resolve() not in ((D / "verdicts").resolve(), (D / "verdicts-variants").resolve()):
                     die(f"{p} matches no file; verdicts are in {D / 'verdicts'}")  # a wrong folder or a typo is refused, never read as "nothing was verified" (blind round on 5.3.1)
                 paths += hits
-        sys.exit(apply(paths))  # no verdict files: nothing was verified (a tier that verifies nothing, or nothing contested), and findings that needed a verdict are marked missing (the Windows run report of 5 Nov 2026, P5)
+        try: code = apply(paths)
+        except OSError as e:  # a full disk or a file it can't write: say so plainly, and leave no output that reads as a finished apply (SC-84 and its blind review)
+            gone = []
+            for name_ in ("counts.md", "findings.jsonl", "findings.sarif", "revision.json"):
+                try: (D / name_).unlink(); gone.append(name_)
+                except OSError: pass
+            print(f"critic_merge: apply failed: {e.strerror or e} ({type(e).__name__}{', on ' + str(e.filename) if getattr(e, 'filename', None) else ''}). "
+                  f"Its outputs were removed ({', '.join(gone) or 'none had been written'}), so this run has no result yet: fix that (free space, say), then run apply again.", file=sys.stderr); code = 1
+        sys.exit(code)  # no verdict files: nothing was verified (a tier that verifies nothing, or nothing contested), and findings that needed a verdict are marked missing (the Windows run report of 5 Nov 2026, P5)
     if a[0] == "show": sys.exit(show())
     die("usage: tally REVIEW... | apply [VERDICT...] | show")

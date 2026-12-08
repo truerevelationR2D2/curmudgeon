@@ -166,6 +166,30 @@ def rel(p):
 def need(rest, n, usage):
     if len(rest) < n: die("usage: " + usage)
 
+LIVE_SECONDS = 1800
+def live_agents(L):
+    """What shows the current run still has agents working: a private copy (.critic/scratch/<agent>/payload, which the
+    agent's stop hook deletes) whose folder, copy or notes changed in the last LIVE_SECONDS, while the run has neither a
+    counts.md nor a teardown of its own and isn't recorded as stopped. A time in the future (a skewed clock) counts as
+    no sign of life. "" when none (SC-84 and its blind review)."""
+    import critic_findings as cf_
+    started = L.get("started_at") or 0
+    if not started or any(a.get("run") == L.get("run") for a in L.get("aborted", [])): return ""
+    try:
+        if cf_.ledger_shipped(ROOT): return ""  # a ledger that came with the code says nothing about this machine's runs
+    except Exception: pass
+    for done in (D / "counts.md", D / "last-review.md"):
+        if done.is_file() and not done.is_symlink() and done.stat().st_mtime >= started: return ""
+    sc, now, busy = D / "scratch", time.time(), []
+    if not sc.is_dir() or sc.is_symlink(): return ""
+    for pl in sc.glob("*/payload"):
+        try:
+            if not pl.is_dir() or pl.is_symlink(): continue
+            t = max(q.stat().st_mtime for q in (pl, pl.parent, pl.parent / "notes") if q.exists())
+            if -60 < now - t < LIVE_SECONDS: busy.append(pl.parent.name)
+        except OSError: continue
+    return f"{len(busy)} agent cop{'y' if len(busy) == 1 else 'ies'} changed in the last {LIVE_SECONDS // 60} minutes ({', '.join(sorted(busy)[:4])})" if busy else ""
+
 def archive_reviews(L, label):
     """A new run or round starts with no reviews: earlier ones move to .critic/history/<label>/reviews/, and
     started_at is reset, so the tally refuses any review file written before it."""
@@ -265,7 +289,14 @@ def teardown_problems(L):
     then exist and be written after it. [] when there is no counts.md for this run."""
     tr, cm = D / "last-review.md", D / "counts.md"
     started = L.get("started_at") or 0
-    if not cm.is_file() or cm.is_symlink() or cm.stat().st_mtime < started: return []
+    if not cm.is_file() or cm.is_symlink() or cm.stat().st_mtime < started:
+        ty = D / "tally.json"  # this run was tallied but never applied (apply failed: a full disk), so any counts.md is an earlier run's (SC-84)
+        if started and ty.is_file() and not ty.is_symlink() and ty.stat().st_mtime >= started:
+            return ["this run was tallied but has no counts.md of its own (apply didn't finish): run critic_merge.py apply, then write the teardown from the new counts.md"]
+        return []
+    ty = D / "tally.json"
+    if ty.is_file() and not ty.is_symlink() and ty.stat().st_mtime > cm.stat().st_mtime:  # tallied again after the last apply: counts.md is the earlier tally's (SC-84 blind review)
+        return ["the tally changed after counts.md was written: run critic_merge.py apply, then write the teardown from the new counts.md"]
     ctext = cm.read_text(encoding="utf-8", errors="replace"); m = COUNTS_RE.search(ctext)
     if not m: return []
     if not tr.is_file() or tr.is_symlink(): return ["there is no .critic/last-review.md: save the teardown before stamping"]
@@ -329,6 +360,10 @@ def main(a):
         if rest[0] not in ("review", "full", "audit"): die("start review|full|audit")
         tier = rest[rest.index("--tier") + 1] if "--tier" in rest and rest.index("--tier") + 1 < len(rest) else ""
         if tier and tier not in ("trivial", "lite", "full"): die("tier must be trivial, lite or full")
+        live = live_agents(L)
+        if live and "--replace" not in rest:  # a second session on one checkout would move the first run's reviews aside and delete its agents' copies mid-run (SC-84)
+            die(f"run {L['run']} is still in progress in this folder: {live}. Starting another would move its reviews aside and remove its agents' copies. "
+                f"Wait for it, stop it with `critic_ledger.py abort \"<why>\"`, or start anyway with --replace.")
         L["mode"], L["round"], L["tier"] = rest[0], 1, tier; L["run"] += 1
         key = rest[rest.index("--files-key") + 1] if "--files-key" in rest and rest.index("--files-key") + 1 < len(rest) else ""
         if tier and key and "--owner-tier" in rest and re.fullmatch(r"[0-9a-f]{16}", key):  # R4: the tier the owner chose for these files, so the next plan can mention it
