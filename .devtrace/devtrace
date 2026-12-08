@@ -1,0 +1,39 @@
+#!/bin/sh
+# devtrace: run a command with Curmudgeon's development tracer on (never shipped, never merged to main).
+# usage: devtrace run [--out DIR] [--hang SECONDS] [--every SECONDS] [--slow SECONDS] -- COMMAND [ARGS...]
+#        devtrace report DIR
+# Every Python process under COMMAND logs its start, end, subprocesses and (past --hang) its stacks; a sampler logs the
+# process tree and the machine every --every seconds and flags processes alive with no CPU. A report.md is written
+# when COMMAND ends. The command's own exit code is returned.
+here=$(cd "$(dirname "$0")" && pwd)
+cmd="$1"; shift
+case "$cmd" in
+  report) exec python3 "$here/report.py" "$@" ;;
+  run) ;;
+  *) echo "usage: devtrace run [--out DIR] [--hang S] [--every S] [--slow S] -- COMMAND ..." >&2; exit 2 ;;
+esac
+out="$PWD/devtrace-$(date +%Y%m%d-%H%M%S)"; hang=20; every=2; slow=5
+while [ $# -gt 0 ]; do
+  case "$1" in
+    --out) out="$2"; shift 2 ;;
+    --hang) hang="$2"; shift 2 ;;
+    --every) every="$2"; shift 2 ;;
+    --slow) slow="$2"; shift 2 ;;
+    --) shift; break ;;
+    *) break ;;
+  esac
+done
+mkdir -p "$out" && chmod 700 "$out"
+export DEVTRACE_DIR="$out" DEVTRACE_HANG="$hang" DEVTRACE_EVERY="$every"
+export PYTHONPATH="$here${PYTHONPATH:+:$PYTHONPATH}"
+echo "devtrace: tracing into $out" >&2
+date -u +%FT%TZ > "$out/started"
+"$@" &
+child=$!
+DEVTRACE_DIR="$out" PYTHONPATH= python3 -S "$here/sampler.py" "$child" &
+sampler=$!
+wait "$child"; rc=$?
+kill "$sampler" 2>/dev/null; wait "$sampler" 2>/dev/null
+echo "$rc" > "$out/exit"
+PYTHONPATH= python3 -S "$here/report.py" "$out" --slow "$slow" >&2
+exit "$rc"

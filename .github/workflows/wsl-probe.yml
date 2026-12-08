@@ -1,10 +1,13 @@
 name: wsl-probe
 
-# A one-off probe of the wsl2 job's hang (PR #64, 7 Dec 2026: Vampire/setup-wsl ran past the job's 30-minute limit on
-# both attempts, and GitHub deleted the cancelled job's log). Runs only on a push to this branch, never on main.
-# 1. install-only: the WSL install step alone, with its own time limit, so a hang fails (keeping its log) instead
-#    of being cancelled, and the machine's WSL state is saved as an artifact either way.
-# 2. install-and-tests: then the same steps as ci.yml's wsl2 job, with the same logging.
+# A development-only probe of the wsl2 job's hang (PR #64, 7 Dec 2026: Vampire/setup-wsl hung past the job's limit on
+# 3 of 8 installs that day, its step time limit didn't fire, and GitHub deleted each cancelled job's log). Runs only on
+# a push to this branch; never merged. The tracer in .devtrace/ lives on this branch only.
+#  - install-only (4 copies at once, to catch an intermittent hang): .devtrace/win-watch.ps1 runs beside the install,
+#    logging the WSL processes, services, disk and Hyper-V events every 10 s; past 10 minutes it stops the hung
+#    install so the step fails and the logs are saved, instead of the job being cancelled with its log deleted.
+#  - install-and-tests: the same, then ci.yml's WSL2 test run under .devtrace/devtrace, which logs every Python process,
+#    subprocess and stall, with stack dumps of anything running past 60 s.
 on:
   push:
     branches: [ci/wsl-probe]
@@ -16,18 +19,22 @@ jobs:
   install-only:
     runs-on: windows-latest
     timeout-minutes: 30
+    strategy:
+      fail-fast: false
+      matrix:
+        copy: [1, 2, 3, 4]
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Machine before the install
-        continue-on-error: true  # a diagnostic that fails must never skip the install it is there to watch
+      - name: Start the watcher
+        continue-on-error: true
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force probe-logs | Out-Null
-          Get-Date -Format o | Tee-Object probe-logs/start.txt
           $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
-          Get-PSDrive C | Out-File probe-logs/disk-before.txt
+          Start-Process pwsh -ArgumentList '-NoProfile', '-File', '.devtrace/win-watch.ps1', '-Out', 'probe-logs', '-Every', '10', '-KillAfter', '600' -WindowStyle Hidden
+          New-Item probe-logs/install.started | Out-Null
       - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
         id: install
         timeout-minutes: 12
@@ -36,40 +43,36 @@ jobs:
           distribution: Ubuntu-24.04
           wsl-version: 2
           additional-packages: python3 git
-      - name: Machine after the install
+      - name: After the install
         if: ${{ always() }}
         continue-on-error: true
         shell: pwsh
         run: |
-          Get-Date -Format o | Tee-Object probe-logs/end.txt
-          "install step outcome: ${{ steps.install.outcome }}" | Tee-Object probe-logs/outcome.txt
+          New-Item probe-logs/install.done -Force | Out-Null
+          "install: ${{ steps.install.outcome }}" | Tee-Object probe-logs/outcome.txt
           $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
-          Get-PSDrive C | Out-File probe-logs/disk-after.txt
-          Get-Process | Where-Object { $_.ProcessName -match 'wsl|ubuntu|vmmem|vmcompute|appx' } | Format-Table -AutoSize | Out-File probe-logs/processes.txt
-          Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-Compute-Operational' -MaxEvents 50 -ErrorAction SilentlyContinue | Format-List | Out-File probe-logs/hyperv-compute.txt
+          Start-Sleep -Seconds 12  # one more watcher sample after the install
       - name: Save the logs
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: install-only-logs
+          name: install-only-${{ matrix.copy }}
           path: probe-logs/
 
   install-and-tests:
-    needs: install-only
-    if: ${{ always() }}
     runs-on: windows-latest
-    timeout-minutes: 30
+    timeout-minutes: 40
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1 # v7.0.1
         with:
           persist-credentials: false
-      - name: Machine before the install
-        continue-on-error: true  # a diagnostic that fails must never skip the install it is there to watch
+      - name: Start the watcher
+        continue-on-error: true
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force probe-logs | Out-Null
-          Get-Date -Format o | Tee-Object probe-logs/start.txt
-          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
+          Start-Process pwsh -ArgumentList '-NoProfile', '-File', '.devtrace/win-watch.ps1', '-Out', 'probe-logs', '-Every', '10', '-KillAfter', '600' -WindowStyle Hidden
+          New-Item probe-logs/install.started | Out-Null
       - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
         id: install
         timeout-minutes: 12
@@ -78,27 +81,33 @@ jobs:
           distribution: Ubuntu-24.04
           wsl-version: 2
           additional-packages: python3 git
-      - name: Script tests, golden and replays in WSL2 (as ci.yml's wsl2 job)
+      - name: Mark the install done
+        if: ${{ always() }}
+        continue-on-error: true
+        shell: pwsh
+        run: New-Item probe-logs/install.done -Force | Out-Null
+      - name: Script tests, golden and replays in WSL2, traced
         id: tests
-        timeout-minutes: 15
+        timeout-minutes: 20
         shell: wsl-bash {0}
         run: |
           set -eo pipefail
-          LOG="$PWD/probe-logs/tests.out"
+          LOGS="$PWD/probe-logs"
           cp -r "$PWD" ~/repo && cd ~/repo
-          python3 plugin/tests/run_tests.py 2>&1 | tee "$LOG" || { grep -E '^FAIL' "$LOG" | head -30 | cut -c1-900; exit 1; }
+          sh .devtrace/devtrace run --out ~/devtrace-tests --hang 60 --every 5 --slow 20 -- python3 plugin/tests/run_tests.py 2>&1 | tee "$LOGS/tests.out"
+          rc=$(cat ~/devtrace-tests/exit); cp -r ~/devtrace-tests "$LOGS/" || true
+          [ "$rc" = 0 ] || { grep -E '^FAIL' "$LOGS/tests.out" | head -30 | cut -c1-900; exit 1; }
           python3 eval/golden.py && python3 eval/replay.py
-      - name: Machine after
+      - name: After
         if: ${{ always() }}
         continue-on-error: true
         shell: pwsh
         run: |
-          Get-Date -Format o | Tee-Object probe-logs/end.txt
           "install: ${{ steps.install.outcome }}; tests: ${{ steps.tests.outcome }}" | Tee-Object probe-logs/outcome.txt
-          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
+          Start-Sleep -Seconds 12
       - name: Save the logs
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
         with:
-          name: install-and-tests-logs
+          name: install-and-tests
           path: probe-logs/
