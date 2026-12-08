@@ -21,11 +21,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine before the install
+        continue-on-error: true  # a diagnostic that fails must never skip the install it is there to watch
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force probe-logs | Out-Null
           Get-Date -Format o | Tee-Object probe-logs/start.txt
-          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
+          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
           Get-PSDrive C | Out-File probe-logs/disk-before.txt
       - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
         id: install
@@ -37,11 +38,12 @@ jobs:
           additional-packages: python3 git
       - name: Machine after the install
         if: ${{ always() }}
+        continue-on-error: true
         shell: pwsh
         run: |
           Get-Date -Format o | Tee-Object probe-logs/end.txt
           "install step outcome: ${{ steps.install.outcome }}" | Tee-Object probe-logs/outcome.txt
-          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
+          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
           Get-PSDrive C | Out-File probe-logs/disk-after.txt
           Get-Process | Where-Object { $_.ProcessName -match 'wsl|ubuntu|vmmem|vmcompute|appx' } | Format-Table -AutoSize | Out-File probe-logs/processes.txt
           Get-WinEvent -LogName 'Microsoft-Windows-Hyper-V-Compute-Operational' -MaxEvents 50 -ErrorAction SilentlyContinue | Format-List | Out-File probe-logs/hyperv-compute.txt
@@ -62,11 +64,12 @@ jobs:
         with:
           persist-credentials: false
       - name: Machine before the install
+        continue-on-error: true  # a diagnostic that fails must never skip the install it is there to watch
         shell: pwsh
         run: |
           New-Item -ItemType Directory -Force probe-logs | Out-Null
           Get-Date -Format o | Tee-Object probe-logs/start.txt
-          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
+          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-before.txt
       - name: Install WSL (Vampire/setup-wsl, the same inputs as ci.yml)
         id: install
         timeout-minutes: 12
@@ -87,11 +90,12 @@ jobs:
           python3 eval/golden.py && python3 eval/replay.py
       - name: Machine after
         if: ${{ always() }}
+        continue-on-error: true
         shell: pwsh
         run: |
           Get-Date -Format o | Tee-Object probe-logs/end.txt
           "install: ${{ steps.install.outcome }}; tests: ${{ steps.tests.outcome }}" | Tee-Object probe-logs/outcome.txt
-          (wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
+          $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
       - name: Save the logs
         if: ${{ always() }}
         uses: actions/upload-artifact@b7c566a772e6b6bfb58ed0dc250532a479d7789f # v6.0.0
