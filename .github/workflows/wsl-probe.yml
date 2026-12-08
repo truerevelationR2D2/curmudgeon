@@ -50,6 +50,7 @@ jobs:
         run: |
           New-Item probe-logs/install.done -Force | Out-Null
           "install: ${{ steps.install.outcome }}" | Tee-Object probe-logs/outcome.txt
+          Get-Content probe-logs/watch.jsonl -ErrorAction SilentlyContinue | Select-String -Pattern '"ev":"(watchdog|kill)"' | ForEach-Object { $_.Line.Substring(0, [math]::Min(3000, $_.Line.Length)) }
           $(wsl --version 2>&1; wsl --status 2>&1; wsl -l -v 2>&1) | Out-File probe-logs/wsl-after.txt
           Start-Sleep -Seconds 12  # one more watcher sample after the install
       - name: Save the logs
@@ -96,6 +97,7 @@ jobs:
           cp -r "$PWD" ~/repo && cd ~/repo
           sh .devtrace/devtrace run --out ~/devtrace-tests --hang 60 --every 5 --slow 20 -- python3 plugin/tests/run_tests.py 2>&1 | tee "$LOGS/tests.out"
           rc=$(cat ~/devtrace-tests/exit); cp -r ~/devtrace-tests "$LOGS/" || true
+          echo "::group::devtrace report"; cat ~/devtrace-tests/report.md; echo "::endgroup::"  # in the job log too: artifacts can't always be fetched
           [ "$rc" = 0 ] || { grep -E '^FAIL' "$LOGS/tests.out" | head -30 | cut -c1-900; exit 1; }
           python3 eval/golden.py && python3 eval/replay.py
       - name: After
