@@ -27,6 +27,10 @@ python3 eval/deathmatch.py run --yes-spend --arms ... --tasks ...   # paid model
 
 Each `hoNN` task is the bug file; each `hoNN-clean` task is its clean control, scored as a clean twin.
 
+## Results
+
+The first run of all 25 cases, with the full and lite tiers and plain Claude, is written up in [`results-2026-12-08.md`](results-2026-12-08.md), with its labels and adjudications in `results-2026-12-08/`.
+
 ## The cases
 
 | Case | Library | Licence | The bug |

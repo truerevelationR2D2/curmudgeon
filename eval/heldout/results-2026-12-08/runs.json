@@ -1,0 +1,662 @@
+[
+ {
+  "arm": "curmudgeon",
+  "task": "ho11",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 2.668252199999999,
+  "wall_s": 489.2,
+  "tokens": 743074,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho12",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.8698177999999994,
+  "wall_s": 353.9,
+  "tokens": 662083,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho13",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 1.887769500000001,
+  "wall_s": 390.8,
+  "tokens": 688952,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho14",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 1.2852105000000005,
+  "wall_s": 260.0,
+  "tokens": 601469,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho15",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.9649974999999998,
+  "wall_s": 203.9,
+  "tokens": 520505,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho16",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.3031518,
+  "wall_s": 334.9,
+  "tokens": 810239,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho17",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 1.0637920999999997,
+  "wall_s": 228.2,
+  "tokens": 427387,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho18",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 2.1341432000000005,
+  "wall_s": 410.0,
+  "tokens": 789251,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho19",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.5750014,
+  "wall_s": 285.5,
+  "tokens": 589175,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho20",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.4252587,
+  "wall_s": 272.5,
+  "tokens": 656052,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho21",
+  "found": 2,
+  "plants": 2,
+  "cost_usd": 1.8692357999999998,
+  "wall_s": 372.1,
+  "tokens": 665740,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho22",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.4944390000000005,
+  "wall_s": 275.0,
+  "tokens": 522533,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho23",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 1.2745819000000003,
+  "wall_s": 241.5,
+  "tokens": 767908,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho24",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.1969780999999995,
+  "wall_s": 231.1,
+  "tokens": 417358,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon",
+  "task": "ho25",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 1.9012344000000008,
+  "wall_s": 375.3,
+  "tokens": 580842,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho11",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.8377853000000004,
+  "wall_s": 225.4,
+  "tokens": 553841,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho12",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.5625908999999999,
+  "wall_s": 166.1,
+  "tokens": 446131,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho13",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.6673881,
+  "wall_s": 226.3,
+  "tokens": 540476,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho14",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.4339345,
+  "wall_s": 128.9,
+  "tokens": 432426,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho15",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.39353560000000004,
+  "wall_s": 108.8,
+  "tokens": 437007,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho16",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.6687916,
+  "wall_s": 196.7,
+  "tokens": 561848,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho17",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.424049,
+  "wall_s": 126.1,
+  "tokens": 458795,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho18",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.6093130999999999,
+  "wall_s": 202.4,
+  "tokens": 365461,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho19",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.5364014,
+  "wall_s": 145.0,
+  "tokens": 447693,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho20",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.5667568000000001,
+  "wall_s": 142.8,
+  "tokens": 474122,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho21",
+  "found": 2,
+  "plants": 2,
+  "cost_usd": 0.7616541000000001,
+  "wall_s": 268.3,
+  "tokens": 1122051,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho22",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.5219419000000001,
+  "wall_s": 159.6,
+  "tokens": 431076,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho23",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.5931783,
+  "wall_s": 168.6,
+  "tokens": 1074524,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho24",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.46098179999999994,
+  "wall_s": 106.6,
+  "tokens": 445329,
+  "error": null
+ },
+ {
+  "arm": "curmudgeon-lite",
+  "task": "ho25",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.8035874999999998,
+  "wall_s": 265.5,
+  "tokens": 533776,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho01",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.2089302,
+  "wall_s": 50.4,
+  "tokens": 358314,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho01-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.21177179999999998,
+  "wall_s": 49.7,
+  "tokens": 424366,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho02",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.29386399999999996,
+  "wall_s": 101.3,
+  "tokens": 568202,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho02-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.2636465,
+  "wall_s": 92.0,
+  "tokens": 497755,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho03",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.28595360000000003,
+  "wall_s": 92.8,
+  "tokens": 500053,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho03-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.255048,
+  "wall_s": 81.1,
+  "tokens": 429010,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho04",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.1716452,
+  "wall_s": 45.8,
+  "tokens": 448348,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho04-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.15374670000000001,
+  "wall_s": 43.8,
+  "tokens": 335580,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho05",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.10285430000000001,
+  "wall_s": 23.1,
+  "tokens": 213957,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho05-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.11189030000000001,
+  "wall_s": 27.1,
+  "tokens": 215679,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho06",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.2199953,
+  "wall_s": 75.5,
+  "tokens": 360461,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho06-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.25677679999999997,
+  "wall_s": 88.6,
+  "tokens": 492049,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho07",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.157169,
+  "wall_s": 45.4,
+  "tokens": 223035,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho07-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.2056337,
+  "wall_s": 57.2,
+  "tokens": 632185,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho08",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.09311849999999999,
+  "wall_s": 21.1,
+  "tokens": 159516,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho08-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.11331469999999999,
+  "wall_s": 25.7,
+  "tokens": 267412,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho09",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.12437970000000001,
+  "wall_s": 30.8,
+  "tokens": 271361,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho09-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.1754461,
+  "wall_s": 54.0,
+  "tokens": 393269,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho10",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.1011768,
+  "wall_s": 28.2,
+  "tokens": 160296,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho10-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.0961783,
+  "wall_s": 24.1,
+  "tokens": 159799,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho11",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.46461060000000004,
+  "wall_s": 166.3,
+  "tokens": 778313,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho11-clean",
+  "found": null,
+  "plants": null,
+  "cost_usd": 0.5251627999999999,
+  "wall_s": 187.1,
+  "tokens": 861233,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho12",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.22096470000000001,
+  "wall_s": 52.2,
+  "tokens": 376875,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho13",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.2517535,
+  "wall_s": 78.7,
+  "tokens": 549610,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho14",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.165382,
+  "wall_s": 62.4,
+  "tokens": 169915,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho15",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.0841797,
+  "wall_s": 17.9,
+  "tokens": 157917,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho16",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.1229179,
+  "wall_s": 35.4,
+  "tokens": 163816,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho17",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.17178790000000002,
+  "wall_s": 56.1,
+  "tokens": 448152,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho18",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.41550310000000007,
+  "wall_s": 165.5,
+  "tokens": 618817,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho19",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.1936774,
+  "wall_s": 48.0,
+  "tokens": 364441,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho20",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.1591803,
+  "wall_s": 44.8,
+  "tokens": 333219,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho21",
+  "found": 2,
+  "plants": 2,
+  "cost_usd": 0.21561370000000002,
+  "wall_s": 78.7,
+  "tokens": 402590,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho22",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.3257639,
+  "wall_s": 111.7,
+  "tokens": 541183,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho23",
+  "found": 0,
+  "plants": 1,
+  "cost_usd": 0.17943530000000002,
+  "wall_s": 47.1,
+  "tokens": 286687,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho24",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.2062477,
+  "wall_s": 69.4,
+  "tokens": 350092,
+  "error": null
+ },
+ {
+  "arm": "plain-claude",
+  "task": "ho25",
+  "found": 1,
+  "plants": 1,
+  "cost_usd": 0.2880851,
+  "wall_s": 104.7,
+  "tokens": 632925,
+  "error": null
+ }
+]

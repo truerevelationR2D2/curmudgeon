@@ -1,0 +1,1925 @@
+{
+ "agreement": {
+  "agreed": 292,
+  "agreement": 0.921,
+  "controls_a": {
+   "correct": 62,
+   "n": 74,
+   "real_right": "35 of 37",
+   "wrong_right": "27 of 37"
+  },
+  "controls_b": {
+   "correct": 63,
+   "n": 74,
+   "real_right": "35 of 37",
+   "wrong_right": "28 of 37"
+  },
+  "findings": 317,
+  "kappa_verdict": 0.871
+ },
+ "labels": {
+  "curmudgeon-lite/ho11/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho11/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho11/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho12/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho12/1": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho13/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho13/1": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho14/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho16/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho16/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho16/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho18/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho20/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho20/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho20/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho21/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho23/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho24/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho25/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon-lite/ho25/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "curmudgeon/ho11/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho11/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "curmudgeon/ho11/9": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho12/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/4": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho13/9": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho14/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho14/1": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho14/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho14/3": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho16/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho16/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho16/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho16/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho17/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho17/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho18/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho19/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho19/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho19/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/10": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho20/9": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/10": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/11": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/12": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/13": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho21/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho22/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho23/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho23/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho23/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho23/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho24/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "curmudgeon/ho25/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "curmudgeon/ho25/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01-clean/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho01-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho01-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01-clean/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01-clean/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01-clean/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01-clean/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01-clean/8": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho01/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho01/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01/5": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho01/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho01/9": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho02-clean/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho02-clean/1": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho02-clean/10": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho02-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02-clean/8": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho02-clean/9": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho02/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho02/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho02/6": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho03-clean/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03-clean/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho03-clean/4": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho03-clean/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03-clean/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho03/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho04-clean/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho04-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho04-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho04-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho04-clean/4": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho04-clean/5": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho04-clean/6": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho04/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho04/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho04/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho04/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho05-clean/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho05-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho05-clean/2": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho05/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho05/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho05/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho05/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho06-clean/0": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho06-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06-clean/3": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho06-clean/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06-clean/5": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06-clean/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho06/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho06/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho06/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho06/6": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho06/7": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho06/8": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho07-clean/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho07-clean/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho07/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho07/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho07/5": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho07/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho07/7": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08-clean/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08-clean/1": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho08-clean/2": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08-clean/3": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho08/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08/1": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08/2": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho08/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho09-clean/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho09-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho09-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho09-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho09-clean/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho09-clean/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho09-clean/6": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho09-clean/7": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho09-clean/8": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho09-clean/9": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho09/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho09/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho09/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho09/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho09/6": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho09/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10-clean/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho10-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10-clean/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho10-clean/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho10/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10/2": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho10/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho11-clean/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho11-clean/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho11-clean/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho11-clean/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho11-clean/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "wrong"
+  },
+  "plain-claude/ho11-clean/5": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho11/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho11/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho11/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho11/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho11/5": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho11/6": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho12/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho12/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho12/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho12/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho12/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho13/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho13/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho13/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho13/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho13/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho13/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho13/7": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho13/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho13/9": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho14/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho14/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho14/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho15/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho16/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho16/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho16/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho16/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho16/5": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho17/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho17/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho17/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho18/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho18/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/10": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/11": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/12": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho18/13": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho18/14": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho18/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho18/8": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho18/9": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho19/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho19/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho19/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho19/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho19/6": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho20/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho20/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho20/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho20/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho20/6": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho21/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho21/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho21/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho21/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho22/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho22/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho22/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho22/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho22/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho22/5": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho23/0": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho23/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho23/2": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho23/3": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho23/4": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho23/5": {
+   "actionable": false,
+   "decided_by": "tiebreaker",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho23/6": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho24/1": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho24/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "medium",
+   "verdict": "real"
+  },
+  "plain-claude/ho24/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho25/0": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "none"
+  },
+  "plain-claude/ho25/2": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho25/3": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho25/4": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho25/5": {
+   "actionable": false,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  },
+  "plain-claude/ho25/6": {
+   "actionable": true,
+   "decided_by": "tiebreaker",
+   "severity": "low",
+   "verdict": "real"
+  },
+  "plain-claude/ho25/7": {
+   "actionable": true,
+   "decided_by": "agreed",
+   "severity": null,
+   "verdict": "trivial"
+  }
+ },
+ "tiebroken": 25
+}

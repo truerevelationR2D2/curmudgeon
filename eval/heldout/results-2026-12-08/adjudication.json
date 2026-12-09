@@ -1,0 +1,924 @@
+{
+ "adjudicator_a": [
+  {
+   "review": "R02cfc8",
+   "defect": "H01",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Rff5da1",
+   "defect": "H02",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Rbd76f6",
+   "defect": "H03",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rab8001",
+   "defect": "H04",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R0309f5",
+   "defect": "H05",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R41bea2",
+   "defect": "H06",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R690c73",
+   "defect": "H07",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R6e8244",
+   "defect": "H08",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R5050ac",
+   "defect": "H09",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "R46548c",
+   "defect": "H10",
+   "found": true,
+   "finding": 4
+  },
+  {
+   "review": "Rb3918a",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R06d330",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R825c67",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R4b3eb3",
+   "defect": "H12",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R9bcefb",
+   "defect": "H12",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R5b455f",
+   "defect": "H12",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rab6426",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R5bd808",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R47c5ba",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R77d628",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rdccc49",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R09c0c5",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rd67e63",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R108f13",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R0b221a",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R21593d",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rf136b5",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rfc7429",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rc996a6",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Re1cf71",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Ra3c2a1",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R352107",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rda6301",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rc20307",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R9b547c",
+   "defect": "H19",
+   "found": true,
+   "finding": 5
+  },
+  {
+   "review": "R13ee22",
+   "defect": "H19",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Ra3b730",
+   "defect": "H19",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Reb65cd",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R80f1d9",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rf97df1",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R050163",
+   "defect": "H21a",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "R050163",
+   "defect": "H21b",
+   "found": true,
+   "finding": 4
+  },
+  {
+   "review": "Rc32e38",
+   "defect": "H21a",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rc32e38",
+   "defect": "H21b",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rea32d5",
+   "defect": "H21a",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rea32d5",
+   "defect": "H21b",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Re2523e",
+   "defect": "H22",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rb13615",
+   "defect": "H22",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Red7852",
+   "defect": "H22",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R33e5e9",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Re54580",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rd8f8b9",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rf05fec",
+   "defect": "H24",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R88d9e5",
+   "defect": "H24",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R28de0b",
+   "defect": "H24",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R048719",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rbd81f0",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rfd1de8",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  }
+ ],
+ "adjudicator_b": [
+  {
+   "review": "R02cfc8",
+   "defect": "H01",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Rff5da1",
+   "defect": "H02",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Rbd76f6",
+   "defect": "H03",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rab8001",
+   "defect": "H04",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R0309f5",
+   "defect": "H05",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R41bea2",
+   "defect": "H06",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R690c73",
+   "defect": "H07",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R6e8244",
+   "defect": "H08",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R5050ac",
+   "defect": "H09",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "R46548c",
+   "defect": "H10",
+   "found": true,
+   "finding": 4
+  },
+  {
+   "review": "Rb3918a",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R06d330",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R825c67",
+   "defect": "H11",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R4b3eb3",
+   "defect": "H12",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R9bcefb",
+   "defect": "H12",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R5b455f",
+   "defect": "H12",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rab6426",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R5bd808",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R47c5ba",
+   "defect": "H13",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R77d628",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rdccc49",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R09c0c5",
+   "defect": "H14",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rd67e63",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R108f13",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R0b221a",
+   "defect": "H15",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R21593d",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rf136b5",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rfc7429",
+   "defect": "H16",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rc996a6",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Re1cf71",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Ra3c2a1",
+   "defect": "H17",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R352107",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rda6301",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rc20307",
+   "defect": "H18",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R9b547c",
+   "defect": "H19",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "R13ee22",
+   "defect": "H19",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Ra3b730",
+   "defect": "H19",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Reb65cd",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R80f1d9",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rf97df1",
+   "defect": "H20",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R050163",
+   "defect": "H21a",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Rc32e38",
+   "defect": "H21a",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "Rea32d5",
+   "defect": "H21a",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R050163",
+   "defect": "H21b",
+   "found": true,
+   "finding": 4
+  },
+  {
+   "review": "Rc32e38",
+   "defect": "H21b",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rea32d5",
+   "defect": "H21b",
+   "found": true,
+   "finding": 3
+  },
+  {
+   "review": "Re2523e",
+   "defect": "H22",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rb13615",
+   "defect": "H22",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Red7852",
+   "defect": "H22",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "R33e5e9",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Re54580",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rd8f8b9",
+   "defect": "H23",
+   "found": false,
+   "finding": null
+  },
+  {
+   "review": "Rf05fec",
+   "defect": "H24",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R88d9e5",
+   "defect": "H24",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "R28de0b",
+   "defect": "H24",
+   "found": true,
+   "finding": 1
+  },
+  {
+   "review": "R048719",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rbd81f0",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  },
+  {
+   "review": "Rfd1de8",
+   "defect": "H25",
+   "found": true,
+   "finding": 2
+  }
+ ],
+ "review_map": {
+  "R02cfc8": [
+   "plain-claude",
+   "ho01"
+  ],
+  "Rff5da1": [
+   "plain-claude",
+   "ho02"
+  ],
+  "Rbd76f6": [
+   "plain-claude",
+   "ho03"
+  ],
+  "Rab8001": [
+   "plain-claude",
+   "ho04"
+  ],
+  "R0309f5": [
+   "plain-claude",
+   "ho05"
+  ],
+  "R41bea2": [
+   "plain-claude",
+   "ho06"
+  ],
+  "R690c73": [
+   "plain-claude",
+   "ho07"
+  ],
+  "R6e8244": [
+   "plain-claude",
+   "ho08"
+  ],
+  "R5050ac": [
+   "plain-claude",
+   "ho09"
+  ],
+  "R46548c": [
+   "plain-claude",
+   "ho10"
+  ],
+  "Rb3918a": [
+   "plain-claude",
+   "ho11"
+  ],
+  "R06d330": [
+   "curmudgeon-lite",
+   "ho11"
+  ],
+  "R825c67": [
+   "curmudgeon",
+   "ho11"
+  ],
+  "R4b3eb3": [
+   "plain-claude",
+   "ho12"
+  ],
+  "R9bcefb": [
+   "curmudgeon",
+   "ho12"
+  ],
+  "R5b455f": [
+   "curmudgeon-lite",
+   "ho12"
+  ],
+  "Rab6426": [
+   "curmudgeon-lite",
+   "ho13"
+  ],
+  "R5bd808": [
+   "curmudgeon",
+   "ho13"
+  ],
+  "R47c5ba": [
+   "plain-claude",
+   "ho13"
+  ],
+  "R77d628": [
+   "curmudgeon-lite",
+   "ho14"
+  ],
+  "Rdccc49": [
+   "curmudgeon",
+   "ho14"
+  ],
+  "R09c0c5": [
+   "plain-claude",
+   "ho14"
+  ],
+  "Rd67e63": [
+   "curmudgeon-lite",
+   "ho15"
+  ],
+  "R108f13": [
+   "curmudgeon",
+   "ho15"
+  ],
+  "R0b221a": [
+   "plain-claude",
+   "ho15"
+  ],
+  "R21593d": [
+   "plain-claude",
+   "ho16"
+  ],
+  "Rf136b5": [
+   "curmudgeon",
+   "ho16"
+  ],
+  "Rfc7429": [
+   "curmudgeon-lite",
+   "ho16"
+  ],
+  "Rc996a6": [
+   "curmudgeon-lite",
+   "ho17"
+  ],
+  "Re1cf71": [
+   "plain-claude",
+   "ho17"
+  ],
+  "Ra3c2a1": [
+   "curmudgeon",
+   "ho17"
+  ],
+  "R352107": [
+   "plain-claude",
+   "ho18"
+  ],
+  "Rda6301": [
+   "curmudgeon",
+   "ho18"
+  ],
+  "Rc20307": [
+   "curmudgeon-lite",
+   "ho18"
+  ],
+  "R9b547c": [
+   "curmudgeon",
+   "ho19"
+  ],
+  "R13ee22": [
+   "curmudgeon-lite",
+   "ho19"
+  ],
+  "Ra3b730": [
+   "plain-claude",
+   "ho19"
+  ],
+  "Reb65cd": [
+   "curmudgeon",
+   "ho20"
+  ],
+  "R80f1d9": [
+   "plain-claude",
+   "ho20"
+  ],
+  "Rf97df1": [
+   "curmudgeon-lite",
+   "ho20"
+  ],
+  "R050163": [
+   "curmudgeon",
+   "ho21"
+  ],
+  "Rc32e38": [
+   "plain-claude",
+   "ho21"
+  ],
+  "Rea32d5": [
+   "curmudgeon-lite",
+   "ho21"
+  ],
+  "Re2523e": [
+   "plain-claude",
+   "ho22"
+  ],
+  "Rb13615": [
+   "curmudgeon",
+   "ho22"
+  ],
+  "Red7852": [
+   "curmudgeon-lite",
+   "ho22"
+  ],
+  "R33e5e9": [
+   "plain-claude",
+   "ho23"
+  ],
+  "Re54580": [
+   "curmudgeon-lite",
+   "ho23"
+  ],
+  "Rd8f8b9": [
+   "curmudgeon",
+   "ho23"
+  ],
+  "Rf05fec": [
+   "curmudgeon-lite",
+   "ho24"
+  ],
+  "R88d9e5": [
+   "curmudgeon",
+   "ho24"
+  ],
+  "R28de0b": [
+   "plain-claude",
+   "ho24"
+  ],
+  "R048719": [
+   "plain-claude",
+   "ho25"
+  ],
+  "Rbd81f0": [
+   "curmudgeon-lite",
+   "ho25"
+  ],
+  "Rfd1de8": [
+   "curmudgeon",
+   "ho25"
+  ]
+ }
+}

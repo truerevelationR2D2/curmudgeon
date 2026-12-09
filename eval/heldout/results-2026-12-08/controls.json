@@ -1,0 +1,298 @@
+{
+ "Fee8083b2": {
+  "truth": "real",
+  "app": "heldout/ho01/bug"
+ },
+ "F3f2e46fa": {
+  "truth": "wrong",
+  "app": "heldout/ho01/clean"
+ },
+ "F77533924": {
+  "truth": "real",
+  "app": "heldout/ho03/bug"
+ },
+ "F6b38daae": {
+  "truth": "wrong",
+  "app": "heldout/ho03/clean"
+ },
+ "F79eada3f": {
+  "truth": "real",
+  "app": "heldout/ho04/bug"
+ },
+ "F73ddc806": {
+  "truth": "wrong",
+  "app": "heldout/ho04/clean"
+ },
+ "Fd7afa851": {
+  "truth": "real",
+  "app": "heldout/ho05/bug"
+ },
+ "F9fef88c1": {
+  "truth": "wrong",
+  "app": "heldout/ho05/clean"
+ },
+ "Fa6b21c09": {
+  "truth": "real",
+  "app": "heldout/ho06/bug"
+ },
+ "Fffd153b8": {
+  "truth": "wrong",
+  "app": "heldout/ho06/clean"
+ },
+ "Fab263b17": {
+  "truth": "real",
+  "app": "heldout/ho07/bug"
+ },
+ "Fe042237b": {
+  "truth": "wrong",
+  "app": "heldout/ho07/clean"
+ },
+ "F885d5a4c": {
+  "truth": "real",
+  "app": "heldout/ho09/bug"
+ },
+ "F01f57264": {
+  "truth": "wrong",
+  "app": "heldout/ho09/clean"
+ },
+ "F7ae40923": {
+  "truth": "real",
+  "app": "heldout/ho10/bug"
+ },
+ "Ffc6c58a8": {
+  "truth": "wrong",
+  "app": "heldout/ho10/clean"
+ },
+ "F7b9f4c96": {
+  "truth": "real",
+  "app": "heldout/ho11/bug"
+ },
+ "F7ea0d7b0": {
+  "truth": "wrong",
+  "app": "heldout/ho11/clean"
+ },
+ "F217cb4a5": {
+  "truth": "real",
+  "app": "heldout/ho11/bug"
+ },
+ "F7246eb7c": {
+  "truth": "wrong",
+  "app": "heldout/ho11/clean"
+ },
+ "F51dd1aaa": {
+  "truth": "real",
+  "app": "heldout/ho11/bug"
+ },
+ "Fb003218b": {
+  "truth": "wrong",
+  "app": "heldout/ho11/clean"
+ },
+ "F5c22d4f6": {
+  "truth": "real",
+  "app": "heldout/ho12/bug"
+ },
+ "F89efd6d5": {
+  "truth": "wrong",
+  "app": "heldout/ho12/clean"
+ },
+ "Fa1e042fd": {
+  "truth": "real",
+  "app": "heldout/ho13/bug"
+ },
+ "F5d8d5ce7": {
+  "truth": "wrong",
+  "app": "heldout/ho13/clean"
+ },
+ "F179c9bf7": {
+  "truth": "real",
+  "app": "heldout/ho15/bug"
+ },
+ "Fc8661014": {
+  "truth": "wrong",
+  "app": "heldout/ho15/clean"
+ },
+ "F681f2e3c": {
+  "truth": "real",
+  "app": "heldout/ho15/bug"
+ },
+ "F2740835e": {
+  "truth": "wrong",
+  "app": "heldout/ho15/clean"
+ },
+ "Fcc05cba1": {
+  "truth": "real",
+  "app": "heldout/ho15/bug"
+ },
+ "Fb5a24187": {
+  "truth": "wrong",
+  "app": "heldout/ho15/clean"
+ },
+ "F72602306": {
+  "truth": "real",
+  "app": "heldout/ho16/bug"
+ },
+ "Fc3bd1d6b": {
+  "truth": "wrong",
+  "app": "heldout/ho16/clean"
+ },
+ "Fed2c90dc": {
+  "truth": "real",
+  "app": "heldout/ho16/bug"
+ },
+ "F4dc93778": {
+  "truth": "wrong",
+  "app": "heldout/ho16/clean"
+ },
+ "F6b610e05": {
+  "truth": "real",
+  "app": "heldout/ho16/bug"
+ },
+ "F2de67486": {
+  "truth": "wrong",
+  "app": "heldout/ho16/clean"
+ },
+ "F254d0e3e": {
+  "truth": "real",
+  "app": "heldout/ho17/bug"
+ },
+ "F51246e86": {
+  "truth": "wrong",
+  "app": "heldout/ho17/clean"
+ },
+ "F6ece2862": {
+  "truth": "real",
+  "app": "heldout/ho17/bug"
+ },
+ "Fbdd1a12c": {
+  "truth": "wrong",
+  "app": "heldout/ho17/clean"
+ },
+ "F5ba9bd8b": {
+  "truth": "real",
+  "app": "heldout/ho19/bug"
+ },
+ "F174c83ea": {
+  "truth": "wrong",
+  "app": "heldout/ho19/clean"
+ },
+ "F0f989727": {
+  "truth": "real",
+  "app": "heldout/ho19/bug"
+ },
+ "F9196962f": {
+  "truth": "wrong",
+  "app": "heldout/ho19/clean"
+ },
+ "Ff78f8c7f": {
+  "truth": "real",
+  "app": "heldout/ho19/bug"
+ },
+ "Fa1125dba": {
+  "truth": "wrong",
+  "app": "heldout/ho19/clean"
+ },
+ "F5a931d8d": {
+  "truth": "real",
+  "app": "heldout/ho20/bug"
+ },
+ "F0e216074": {
+  "truth": "wrong",
+  "app": "heldout/ho20/clean"
+ },
+ "F59214592": {
+  "truth": "real",
+  "app": "heldout/ho20/bug"
+ },
+ "F3b5310d6": {
+  "truth": "wrong",
+  "app": "heldout/ho20/clean"
+ },
+ "F7565440a": {
+  "truth": "real",
+  "app": "heldout/ho20/bug"
+ },
+ "Ffc093280": {
+  "truth": "wrong",
+  "app": "heldout/ho20/clean"
+ },
+ "F64e207b3": {
+  "truth": "real",
+  "app": "heldout/ho21/bug"
+ },
+ "F014b6e3b": {
+  "truth": "wrong",
+  "app": "heldout/ho21/clean"
+ },
+ "F62b4ba31": {
+  "truth": "real",
+  "app": "heldout/ho21/bug"
+ },
+ "Fcf44484c": {
+  "truth": "wrong",
+  "app": "heldout/ho21/clean"
+ },
+ "Fa3549049": {
+  "truth": "real",
+  "app": "heldout/ho21/bug"
+ },
+ "Fb48561ef": {
+  "truth": "wrong",
+  "app": "heldout/ho21/clean"
+ },
+ "Faae8f094": {
+  "truth": "real",
+  "app": "heldout/ho22/bug"
+ },
+ "F38721349": {
+  "truth": "wrong",
+  "app": "heldout/ho22/clean"
+ },
+ "F0449ebbc": {
+  "truth": "real",
+  "app": "heldout/ho24/bug"
+ },
+ "F2f895998": {
+  "truth": "wrong",
+  "app": "heldout/ho24/clean"
+ },
+ "Fbc83c673": {
+  "truth": "real",
+  "app": "heldout/ho24/bug"
+ },
+ "Fa774cd0d": {
+  "truth": "wrong",
+  "app": "heldout/ho24/clean"
+ },
+ "F3468b085": {
+  "truth": "real",
+  "app": "heldout/ho24/bug"
+ },
+ "F2015f0fa": {
+  "truth": "wrong",
+  "app": "heldout/ho24/clean"
+ },
+ "F9574c382": {
+  "truth": "real",
+  "app": "heldout/ho25/bug"
+ },
+ "F8a2804c3": {
+  "truth": "wrong",
+  "app": "heldout/ho25/clean"
+ },
+ "F480c3a56": {
+  "truth": "real",
+  "app": "heldout/ho25/bug"
+ },
+ "Fe725611b": {
+  "truth": "wrong",
+  "app": "heldout/ho25/clean"
+ },
+ "F4c8dcc15": {
+  "truth": "real",
+  "app": "heldout/ho25/bug"
+ },
+ "Faa277613": {
+  "truth": "wrong",
+  "app": "heldout/ho25/clean"
+ }
+}
