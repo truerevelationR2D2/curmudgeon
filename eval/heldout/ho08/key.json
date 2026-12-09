@@ -1,0 +1,19 @@
+{
+ "H08 @cached wrapper: no __copy__/__deepcopy__, so copying a wrapper of a callable without __qualname__ fails": {
+  "file": "_cached.py",
+  "any": [
+   "copy",
+   "deepcopy",
+   "__qualname__",
+   "pickl"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "_cached.py",
+    26,
+    46
+   ]
+  ]
+ }
+}

@@ -1,0 +1,19 @@
+{
+ "H09 domain validator: the last label (TLD) pattern allows an underscore": {
+  "file": "domain.py",
+  "any": [
+   "underscore",
+   "tld",
+   "top.level",
+   "last label"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "domain.py",
+    41,
+    101
+   ]
+  ]
+ }
+}

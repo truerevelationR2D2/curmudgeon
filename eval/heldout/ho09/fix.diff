@@ -1,0 +1,10 @@
+diff --git a/src/validators/domain.py b/src/validators/domain.py
+index 8109573..6a4771b 100644
+--- a/src/validators/domain.py
++++ b/src/validators/domain.py
+@@ -93,2 +93,3 @@ def domain(
+-            # First 61 characters of the gTLD
+-            + r"+[a-z0-9][a-z0-9-_]{0,61}"
++            # First 61 characters of the gTLD. An underscore belongs
++            # in a service label, not here.
++            + r"+[a-z0-9][a-z0-9-]{0,61}"

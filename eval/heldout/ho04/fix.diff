@@ -1,0 +1,31 @@
+diff --git a/tinydb/utils.py b/tinydb/utils.py
+index 39d4158..43cad4e 100644
+--- a/tinydb/utils.py
++++ b/tinydb/utils.py
+@@ -7 +7 @@ from collections.abc import Iterator
+-from typing import TypeVar, Generic, Union, Optional, TYPE_CHECKING
++from typing import TypeVar, Generic, Union, Optional, TYPE_CHECKING, cast
+@@ -15,0 +16,4 @@ __all__ = ('LRUCache', 'freeze', 'with_typehint')
++# Used internally by LRUCache to tell "key maps to None" apart from
++# "key isn't in the cache at all"
++_missing = object()
++
+@@ -81,2 +85,2 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+-        value = self.get(key)
+-        if value is None:
++        value = self.cache.get(key, _missing)
++        if value is _missing:
+@@ -85 +89,3 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+-        return value
++        self.cache.move_to_end(key, last=True)
++
++        return cast(V, value)
+@@ -91 +97 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+-        value = self.cache.get(key)
++        value = self.cache.get(key, _missing)
+@@ -93 +99 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+-        if value is not None:
++        if value is not _missing:
+@@ -96 +102 @@ class LRUCache(abc.MutableMapping, Generic[K, V]):
+-            return value
++            return cast(V, value)

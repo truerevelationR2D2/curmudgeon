@@ -1,0 +1,22 @@
+{
+ "H05 !!timestamp: Date.UTC maps years 0-99 to 1900-1999, so 0001-..0099 dates resolve wrongly or valid ones are rejected": {
+  "file": "timestamp.ts",
+  "any": [
+   "Date\\.UTC",
+   "1900",
+   "two.digit",
+   "years? 0",
+   "year.*99",
+   "0099",
+   "setUTCFullYear"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "timestamp.ts",
+    18,
+    69
+   ]
+  ]
+ }
+}

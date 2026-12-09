@@ -1,0 +1,20 @@
+{
+ "H04 LRUCache: a stored None is treated as missing (__getitem__ raises KeyError, get() skips recency)": {
+  "file": "utils.py",
+  "any": [
+   "None",
+   "missing",
+   "falsy",
+   "sentinel",
+   "KeyError"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "utils.py",
+    80,
+    98
+   ]
+  ]
+ }
+}

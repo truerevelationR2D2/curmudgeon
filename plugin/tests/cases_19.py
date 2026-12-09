@@ -111,3 +111,23 @@ def _(d):
     h = d / "h"; write(h, "src/app.js", APP); run(S / "critic_ledger.py", "start", "review", cwd=h); _ws(h, "r1"); time.sleep(0.02)
     write(h, ".critic/last-review.md", "CLEAN\n")
     assert run(S / "critic_ledger.py", "start", "review", cwd=h).returncode == 0, "a run with its teardown written is finished, even if a copy was left (blind review)"
+
+@test("SC-85b: every held-out case carries its source and licence, its bug and clean files, a key that points into the bug file, and a task for each file in the death match", repo=True)
+def _(d):
+    R = HERE.parent / "eval"; root = R / "heldout"
+    cases = sorted(x for x in root.iterdir() if x.is_dir()) if root.is_dir() else []
+    assert len(cases) >= 10, [c.name for c in cases]
+    tasks = {t["id"]: t for t in json.loads((R / "deathmatch.json").read_text(encoding="utf-8"))["tasks"]}
+    for c in cases:
+        src = (c / "SOURCE.md").read_text(encoding="utf-8")
+        assert re.search(r"https://github\.com/[\w.-]+/[\w.-]+/commit/[0-9a-f]{40}", src) and "**Licence:**" in src, c.name
+        assert (c / "LICENSE.upstream").read_text(encoding="utf-8").strip(), c.name
+        bug = list((c / "bug").iterdir()); clean = list((c / "clean").iterdir())
+        assert len(bug) == 1 and len(clean) == 1 and bug[0].name == clean[0].name and bug[0].read_bytes() != clean[0].read_bytes(), c.name
+        n = len(bug[0].read_text(encoding="utf-8").splitlines())
+        for k in json.loads((c / "key.json").read_text(encoding="utf-8")).values():
+            assert k["file"] == bug[0].name and k["at"] and k["any"], c.name
+            assert all(f == bug[0].name and 1 <= a <= b <= n for f, a, b in k["at"]), (c.name, k["at"])
+        t, tc = tasks.get(c.name), tasks.get(c.name + "-clean")
+        assert t and t["fixture"] == f"heldout/{c.name}/bug" and t["key"] == f"heldout/{c.name}/key.json", c.name
+        assert tc and tc["fixture"] == f"heldout/{c.name}/clean" and tc.get("clean"), c.name

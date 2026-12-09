@@ -1,0 +1,21 @@
+{
+ "H06 NO_PROXY: a wildcard entry '*' isn't honoured, so requests still go through the proxy": {
+  "file": "shouldBypassProxy.js",
+  "any": [
+   "'\\*'",
+   "\"\\*\"",
+   "`\\*`",
+   "wildcard",
+   "asterisk",
+   "all hosts"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "shouldBypassProxy.js",
+    274,
+    325
+   ]
+  ]
+ }
+}

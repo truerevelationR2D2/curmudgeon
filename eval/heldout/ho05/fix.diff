@@ -1,0 +1,29 @@
+diff --git a/src/tag/scalar/timestamp.ts b/src/tag/scalar/timestamp.ts
+index ce74123..6758be4 100644
+--- a/src/tag/scalar/timestamp.ts
++++ b/src/tag/scalar/timestamp.ts
+@@ -17,0 +18,18 @@ const YAML_TIMESTAMP_REGEXP = new RegExp(
++function makeUtcDate (
++  year: number,
++  month: number,
++  day: number,
++  hour = 0,
++  minute = 0,
++  second = 0,
++  fraction = 0
++) {
++  const date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction))
++
++  // Date.UTC() treats years 0..99 as 1900..1999. Restore the parsed YAML year
++  // before validating calendar normalization, e.g. reject 0001-02-29.
++  date.setUTCFullYear(year, month, day)
++
++  return date
++}
++
+@@ -29 +47 @@ function resolveYamlTimestamp (source: string) {
+-    const date = new Date(Date.UTC(year, month, day))
++    const date = makeUtcDate(year, month, day)
+@@ -51 +69 @@ function resolveYamlTimestamp (source: string) {
+-  const date = new Date(Date.UTC(year, month, day, hour, minute, second, fraction))
++  const date = makeUtcDate(year, month, day, hour, minute, second, fraction)

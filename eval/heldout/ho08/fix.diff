@@ -1,0 +1,14 @@
+diff --git a/src/cachetools/_cached.py b/src/cachetools/_cached.py
+index 4b8e2bb..85a2298 100644
+--- a/src/cachetools/_cached.py
++++ b/src/cachetools/_cached.py
+@@ -38 +38 @@ class _WrapperBase:
+-    # descriptor and pickle support as for functools.lru_cache (C version)
++    # descriptor, copy and pickle support as for functools.lru_cache (C version)
+@@ -41,0 +42,6 @@ class _WrapperBase:
++    def __copy__(self):
++        return self
++
++    def __deepcopy__(self, memo):
++        return self
++

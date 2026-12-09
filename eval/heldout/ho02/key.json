@@ -1,0 +1,21 @@
+{
+ "H02 yearday=366 in a leap year: leapdays=-1 applied to every day after 59 moves day 366 back to December 30": {
+  "file": "relativedelta.py",
+  "any": [
+   "366",
+   "yearday",
+   "leap",
+   "dec(ember)? 30",
+   "december 31",
+   "off.by.one"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "relativedelta.py",
+    103,
+    227
+   ]
+  ]
+ }
+}

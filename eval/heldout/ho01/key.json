@@ -1,0 +1,20 @@
+{
+ "H01 URL validator: the relative part allows only / or ? after an empty path, so a URL like http://host#frag (fragment after an empty path) is rejected": {
+  "file": "validate.py",
+  "any": [
+   "fragment",
+   "anchor",
+   "empty path",
+   "relative.?part",
+   "#\\w"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "validate.py",
+    104,
+    175
+   ]
+  ]
+ }
+}

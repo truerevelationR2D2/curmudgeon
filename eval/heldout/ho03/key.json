@@ -1,0 +1,22 @@
+{
+ "H03 intword(): rounded_value * power is computed in floating point for very large values, so the carry to the next power is skipped (10**24-1 -> 1000.0 sextillion)": {
+  "file": "number.py",
+  "any": [
+   "carry",
+   "float",
+   "precision",
+   "1000\\.0",
+   "next power",
+   "rounding",
+   "rounded_value"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "number.py",
+    223,
+    294
+   ]
+  ]
+ }
+}

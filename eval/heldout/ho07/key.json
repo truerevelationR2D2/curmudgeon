@@ -1,0 +1,24 @@
+{
+ "H07 timezone plugin: an invalid Day.js value (NaN timestamp) passed to tz() throws a RangeError instead of staying invalid": {
+  "file": "index.js",
+  "any": [
+   "invalid",
+   "NaN",
+   "RangeError",
+   "isValid"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "index.js",
+    95,
+    114
+   ],
+   [
+    "index.js",
+    134,
+    147
+   ]
+  ]
+ }
+}
