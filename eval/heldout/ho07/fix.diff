@@ -1,0 +1,12 @@
+diff --git a/src/plugin/timezone/index.js b/src/plugin/timezone/index.js
+index 44e78c1..b541416 100644
+--- a/src/plugin/timezone/index.js
++++ b/src/plugin/timezone/index.js
+@@ -95,0 +96 @@ export default (o, c, d) => {
++    if (!this.isValid()) return this
+@@ -142,0 +144,5 @@ export default (o, c, d) => {
++    if (Number.isNaN(localTs)) {
++      const ins = d(NaN)
++      ins.$x.$timezone = timezone
++      return ins
++    }

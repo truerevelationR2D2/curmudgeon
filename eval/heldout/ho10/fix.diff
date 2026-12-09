@@ -1,0 +1,7 @@
+diff --git a/source/utils/normalize.ts b/source/utils/normalize.ts
+index e05cbe4..c335dbb 100644
+--- a/source/utils/normalize.ts
++++ b/source/utils/normalize.ts
+@@ -6 +6 @@ export const normalizeRequestMethod = (input: string): string =>
+-	requestMethods.includes(input as RequestHttpMethod) ? input.toUpperCase() : input;
++	requestMethods.includes(input.toLowerCase() as RequestHttpMethod) ? input.toUpperCase() : input;

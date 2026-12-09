@@ -1,0 +1,7 @@
+diff --git a/src/marshmallow/validate.py b/src/marshmallow/validate.py
+index 3463a47..35c0e8b 100644
+--- a/src/marshmallow/validate.py
++++ b/src/marshmallow/validate.py
+@@ -160 +160 @@ class URL(Validator):
+-            relative_part = r"(?:/?|[/?]\S+)\Z"
++            relative_part = r"(?:/?|[/?#]\S+)\Z"

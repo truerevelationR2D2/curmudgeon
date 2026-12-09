@@ -1,0 +1,20 @@
+{
+ "H10 normalizeRequestMethod: a mixed-case standard method ('Post') isn't found in the lower-case list, so it isn't uppercased": {
+  "file": "normalize.ts",
+  "any": [
+   "lower.?case",
+   "upper.?case",
+   "mixed.?case",
+   "case.?(in)?sensitiv",
+   "toUpperCase"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "normalize.ts",
+    5,
+    6
+   ]
+  ]
+ }
+}

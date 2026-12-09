@@ -1,0 +1,9 @@
+diff --git a/lib/helpers/shouldBypassProxy.js b/lib/helpers/shouldBypassProxy.js
+index 072a85b..a1c3173 100644
+--- a/lib/helpers/shouldBypassProxy.js
++++ b/lib/helpers/shouldBypassProxy.js
+@@ -302,0 +303,4 @@ export default function shouldBypassProxy(location) {
++    if (entry === '*') {
++      return true;
++    }
++

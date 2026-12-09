@@ -288,6 +288,126 @@
    "fixture": "fixture12-clean",
    "clean": true,
    "note": "a scripted lens's clean twin: nothing planted (ruling §5.53, a larger false-alarm sample)"
+  },
+  {
+   "id": "ho01",
+   "fixture": "heldout/ho01/bug",
+   "key": "heldout/ho01/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho01-clean",
+   "fixture": "heldout/ho01/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho02",
+   "fixture": "heldout/ho02/bug",
+   "key": "heldout/ho02/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho02-clean",
+   "fixture": "heldout/ho02/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho03",
+   "fixture": "heldout/ho03/bug",
+   "key": "heldout/ho03/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho03-clean",
+   "fixture": "heldout/ho03/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho04",
+   "fixture": "heldout/ho04/bug",
+   "key": "heldout/ho04/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho04-clean",
+   "fixture": "heldout/ho04/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho05",
+   "fixture": "heldout/ho05/bug",
+   "key": "heldout/ho05/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho05-clean",
+   "fixture": "heldout/ho05/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho06",
+   "fixture": "heldout/ho06/bug",
+   "key": "heldout/ho06/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho06-clean",
+   "fixture": "heldout/ho06/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho07",
+   "fixture": "heldout/ho07/bug",
+   "key": "heldout/ho07/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho07-clean",
+   "fixture": "heldout/ho07/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho08",
+   "fixture": "heldout/ho08/bug",
+   "key": "heldout/ho08/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho08-clean",
+   "fixture": "heldout/ho08/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho09",
+   "fixture": "heldout/ho09/bug",
+   "key": "heldout/ho09/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho09-clean",
+   "fixture": "heldout/ho09/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho10",
+   "fixture": "heldout/ho10/bug",
+   "key": "heldout/ho10/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho10-clean",
+   "fixture": "heldout/ho10/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
   }
  ]
 }
