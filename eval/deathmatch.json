@@ -408,6 +408,186 @@
    "fixture": "heldout/ho10/clean",
    "clean": true,
    "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho11",
+   "fixture": "heldout/ho11/bug",
+   "key": "heldout/ho11/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho11-clean",
+   "fixture": "heldout/ho11/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho12",
+   "fixture": "heldout/ho12/bug",
+   "key": "heldout/ho12/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho12-clean",
+   "fixture": "heldout/ho12/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho13",
+   "fixture": "heldout/ho13/bug",
+   "key": "heldout/ho13/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho13-clean",
+   "fixture": "heldout/ho13/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho14",
+   "fixture": "heldout/ho14/bug",
+   "key": "heldout/ho14/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho14-clean",
+   "fixture": "heldout/ho14/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho15",
+   "fixture": "heldout/ho15/bug",
+   "key": "heldout/ho15/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho15-clean",
+   "fixture": "heldout/ho15/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho16",
+   "fixture": "heldout/ho16/bug",
+   "key": "heldout/ho16/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho16-clean",
+   "fixture": "heldout/ho16/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho17",
+   "fixture": "heldout/ho17/bug",
+   "key": "heldout/ho17/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho17-clean",
+   "fixture": "heldout/ho17/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho18",
+   "fixture": "heldout/ho18/bug",
+   "key": "heldout/ho18/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho18-clean",
+   "fixture": "heldout/ho18/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho19",
+   "fixture": "heldout/ho19/bug",
+   "key": "heldout/ho19/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho19-clean",
+   "fixture": "heldout/ho19/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho20",
+   "fixture": "heldout/ho20/bug",
+   "key": "heldout/ho20/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho20-clean",
+   "fixture": "heldout/ho20/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho21",
+   "fixture": "heldout/ho21/bug",
+   "key": "heldout/ho21/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho21-clean",
+   "fixture": "heldout/ho21/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho22",
+   "fixture": "heldout/ho22/bug",
+   "key": "heldout/ho22/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho22-clean",
+   "fixture": "heldout/ho22/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho23",
+   "fixture": "heldout/ho23/bug",
+   "key": "heldout/ho23/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho23-clean",
+   "fixture": "heldout/ho23/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho24",
+   "fixture": "heldout/ho24/bug",
+   "key": "heldout/ho24/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho24-clean",
+   "fixture": "heldout/ho24/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
+  },
+  {
+   "id": "ho25",
+   "fixture": "heldout/ho25/bug",
+   "key": "heldout/ho25/key.json",
+   "note": "SC-85b held-out: a real fix from after June 2026, reviewed on the file before the fix; source and licence in its SOURCE.md"
+  },
+  {
+   "id": "ho25-clean",
+   "fixture": "heldout/ho25/clean",
+   "clean": true,
+   "note": "SC-85b held-out clean control: the same file after the fix"
   }
  ]
 }

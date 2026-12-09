@@ -1,0 +1,9 @@
+diff --git a/tinydb/table.py b/tinydb/table.py
+index f4027bf..2d10283 100644
+--- a/tinydb/table.py
++++ b/tinydb/table.py
+@@ -111 +111,3 @@ class Table:
+-        if persist_empty:
++        # Only persist a brand-new empty table. Never clear existing documents
++        # when reopen/construct with persist_empty=True (see issue #636).
++        if persist_empty and not self._read_table():

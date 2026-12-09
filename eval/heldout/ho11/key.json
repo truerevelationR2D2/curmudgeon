@@ -1,0 +1,23 @@
+{
+ "H11 _abs_timedelta: for a negative delta it computes now - (now + delta), so a large negative delta (a far-future date) overflows the datetime range and raises OverflowError instead of returning abs(delta)": {
+  "file": "time.py",
+  "any": [
+   "overflow",
+   "far.?future",
+   "out of range",
+   "MINYEAR",
+   "MAXYEAR",
+   "now \\+ delta",
+   "year 1\\b",
+   "abs\\("
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "time.py",
+    55,
+    67
+   ]
+  ]
+ }
+}

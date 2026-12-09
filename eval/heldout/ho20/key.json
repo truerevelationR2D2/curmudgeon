@@ -1,0 +1,22 @@
+{
+ "H20 Bits.__init__ checks val > 2 ** len_, so a value of exactly 2 ** len_ (one bit too wide) is accepted": {
+  "file": "mathutils.py",
+  "any": [
+   "off.by.one",
+   ">=",
+   "2 \\*\\* len_",
+   "exactly",
+   "boundary",
+   "too (large|big|wide)",
+   "one (extra )?bit"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "mathutils.py",
+    140,
+    167
+   ]
+  ]
+ }
+}

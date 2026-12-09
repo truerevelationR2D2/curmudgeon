@@ -1,0 +1,18 @@
+{
+ "H25 deepMergeInternal deep-merges an array into an object (or an object into an array) because isMergeable is true for both, leaving stale array entries": {
+  "file": "merge.ts",
+  "any": [
+   "array",
+   "Array\\.isArray",
+   "stale"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "merge.ts",
+    266,
+    397
+   ]
+  ]
+ }
+}

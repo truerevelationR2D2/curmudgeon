@@ -1,0 +1,21 @@
+{
+ "H18 the ulid regex accepts any Crockford base32 first character, but a ULID's first character must be 0-7 (48-bit timestamp), so overflowing IDs pass": {
+  "file": "regexes.ts",
+  "any": [
+   "ulid",
+   "first (char|character|digit)",
+   "\\[0-7\\]",
+   "48.?bit",
+   "timestamp",
+   "7ZZZ"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "regexes.ts",
+    10,
+    10
+   ]
+  ]
+ }
+}

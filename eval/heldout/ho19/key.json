@@ -1,0 +1,21 @@
+{
+ "H19 _validate_iat/_validate_nbf/_validate_exp catch only ValueError around int(), so a non-numeric claim (a list, dict or None) raises TypeError (or OverflowError) instead of a PyJWT error": {
+  "file": "api_jwt.py",
+  "any": [
+   "TypeError",
+   "OverflowError",
+   "non.?numeric",
+   "not a number",
+   "int\\(",
+   "list|dict|None"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "api_jwt.py",
+    470,
+    513
+   ]
+  ]
+ }
+}

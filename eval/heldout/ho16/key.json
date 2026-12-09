@@ -1,0 +1,21 @@
+{
+ "H16 synchronous request interceptors: when one throws, onRejected is called and its result ignored, and the loop breaks and still dispatches the request, so the error is swallowed (and a missing onRejected or onFulfilled throws a TypeError)": {
+  "file": "Axios.js",
+  "any": [
+   "onRejected",
+   "swallow",
+   "still (dispatch|sen|proceed|made)",
+   "proceeds?",
+   "error is (ignored|lost|discarded|swallowed)",
+   "onFulfilled.{0,40}(undefined|null|missing|not a function)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "Axios.js",
+    82,
+    233
+   ]
+  ]
+ }
+}

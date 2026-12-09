@@ -1,0 +1,20 @@
+{
+ "H17 getSession keeps a session in its cache after the server sends GOAWAY (no goaway handler), so later requests reuse a session that will refuse new streams": {
+  "file": "Http2Sessions.js",
+  "any": [
+   "goaway",
+   "reus",
+   "stale session",
+   "closed session",
+   "no longer (usable|accept)"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "Http2Sessions.js",
+    16,
+    118
+   ]
+  ]
+ }
+}

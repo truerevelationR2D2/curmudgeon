@@ -1,0 +1,23 @@
+{
+ "H23 get_real_name uses the first dot, so for a.b.c it returns b instead of c": {
+  "file": "sql.py",
+  "any": [
+   "a\\.b\\.c",
+   "three",
+   "more than two",
+   "multiple dots",
+   "first dot",
+   "last dot",
+   "dotted",
+   "schema\\.table"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "sql.py",
+    19,
+    23
+   ]
+  ]
+ }
+}

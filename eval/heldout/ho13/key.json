@@ -1,0 +1,26 @@
+{
+ "H13 is_sequence() treats anything with __iter__ as a sequence, so Query.any/all match a string (or bytes) field character by character": {
+  "file": "queries.py",
+  "any": [
+   "\\bstr\\b",
+   "string",
+   "bytes",
+   "__iter__",
+   "character",
+   "\\bchars?\\b"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "queries.py",
+    28,
+    29
+   ],
+   [
+    "queries.py",
+    405,
+    471
+   ]
+  ]
+ }
+}

@@ -41,3 +41,18 @@ Each `hoNN` task is the bug file; each `hoNN-clean` task is its clean control, s
 | ho08 | cachetools | MIT | Copying an `@cached` wrapper of a callable without `__qualname__` fails. |
 | ho09 | validators | MIT | The domain validator allows an underscore in the top-level domain. |
 | ho10 | ky | MIT | A mixed-case standard method (`'Post'`) is not uppercased. |
+| ho11 | humanize | MIT | `naturaltime`/`precisedelta` raise OverflowError for a far-future date. |
+| ho12 | tinydb | MIT | `persist_empty=True` wipes an existing table's documents. |
+| ho13 | tinydb | MIT | `Query.any`/`all` treat a string field as a sequence of characters. |
+| ho14 | js-yaml | MIT | Empty merge sources never count against `maxTotalMergeKeys`. |
+| ho15 | axios | MIT | A negative progress value isn't clamped to 0. |
+| ho16 | axios | MIT | A throwing synchronous interceptor's error is swallowed and the request still goes out. |
+| ho17 | axios | MIT | An HTTP/2 session is reused after the server sends GOAWAY. |
+| ho18 | zod | MIT | The ULID pattern allows a first character above 7. |
+| ho19 | pyjwt | MIT | A non-numeric `exp`/`nbf`/`iat` claim raises TypeError, not a PyJWT error. |
+| ho20 | boltons | BSD-3-Clause | `Bits` accepts a value one bit too wide (off by one). |
+| ho21 | boltons | BSD-3-Clause | `JSONLIterator`: a negative `rel_seek` seeks past the end, and a missing final newline loops at EOF (two keyed defects). |
+| ho22 | cachetools | MIT | Growing an existing key evicts for its full size, not the difference. |
+| ho23 | sqlparse | BSD-3-Clause | `get_real_name` returns the wrong part for `a.b.c`. |
+| ho24 | sqlparse | BSD-3-Clause | A lowercase `as` in `CREATE TABLE ... AS SELECT` is missed. |
+| ho25 | ky | MIT | Merging deep-merges an array into an object, leaving stale entries. |

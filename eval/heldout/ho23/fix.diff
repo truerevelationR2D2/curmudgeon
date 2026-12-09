@@ -1,0 +1,12 @@
+diff --git a/sqlparse/sql.py b/sqlparse/sql.py
+index 5489f05..ec44a6d 100644
+--- a/sqlparse/sql.py
++++ b/sqlparse/sql.py
+@@ -21,2 +21,5 @@ class NameAliasMixin:
+-        # a.b
+-        dot_idx, _ = self.token_next_by(m=(T.Punctuation, '.'))
++        # a.b.c -> real name is the component after the *last* dot
++        dot_idx = None
++        for idx, tok in enumerate(self.tokens):
++            if tok.match(T.Punctuation, '.'):
++                dot_idx = idx

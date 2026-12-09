@@ -1,0 +1,20 @@
+{
+ "H15 progressEventReducer clamps loaded only to total, never to 0, so a negative loaded value is reported as progress": {
+  "file": "progressEventReducer.js",
+  "any": [
+   "negative",
+   "< ?0\\b",
+   "clamp",
+   "Math\\.max",
+   "below zero"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "progressEventReducer.js",
+    5,
+    35
+   ]
+  ]
+ }
+}

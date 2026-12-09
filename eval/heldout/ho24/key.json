@@ -1,0 +1,20 @@
+{
+ "H24 group_functions compares the token value to 'AS' case-sensitively, so a lowercase 'as' in CREATE TABLE ... AS SELECT is missed": {
+  "file": "grouping.py",
+  "any": [
+   "lower.?case",
+   "upper\\(\\)",
+   "case.?(in)?sensitiv",
+   "'AS'",
+   "\"AS\""
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "grouping.py",
+    375,
+    399
+   ]
+  ]
+ }
+}
