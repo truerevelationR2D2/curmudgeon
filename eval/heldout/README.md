@@ -16,7 +16,7 @@ This code is third-party. It is kept byte for byte as review evidence. It is not
 | `SOURCE.md` | The upstream repository, commit, licence, and which key was written before any run. |
 | `LICENSE.upstream` | The library's licence file at the fix commit, verbatim. |
 
-**Keys.** A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For every later case, `key.json` was written before any run on it. Reports give the key's count and a blind adjudication.
+A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For every later case, `key.json` was written before any run on it. Reports give the key's count and a blind adjudication.
 
 ## Running them
 

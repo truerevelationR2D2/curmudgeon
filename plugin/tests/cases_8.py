@@ -751,7 +751,7 @@ def _(d):
     names = {"Curmudgeon 5.2.4, full": "curmudgeon", "Curmudgeon 5.2.4, lite": "curmudgeon-lite", "Claude Code's built-in `/code-review`": "cc-code-review",
              "Anthropic's code-review plugin, given its PR facts and told to follow its steps": "code-review-best", "Anthropic's code-review plugin, as it runs": "code-review"}
     for readme in (HERE.parent / "README.md", HERE.parent / "plugin" / "README.md"):
-        text = readme.read_text(encoding="utf-8"); text = text[text.index("**Against Anthropic's review options, version 5.2.4**"):text.index("**Planted-bug tests, version 5.2.1**")]; seen = set()
+        text = readme.read_text(encoding="utf-8"); text = text[text.index("### Against Anthropic's review options, version 5.2.4"):text.index("### Planted-bug tests, version 5.2.1")]; seen = set()
         for line in text.splitlines():
             cells = [c.strip() for c in line.strip("|").split("|")]
             if not cells or cells[0] not in names: continue

@@ -167,7 +167,7 @@ def _(d):
     run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "full", cwd=d)
     run(S / "critic_scan.py", ".", "--root", ".", "--only", ".critic/scan-only.txt", cwd=d)
     b = {x: (d / f".critic/briefs/brief-{x}.md").read_text(encoding="utf-8") for x in "ABC"}
-    assert all("<!-- run mark cm-" in b[x] for x in "ABC") and len({re.search(r"cm-[0-9a-f]+", b[x]).group(0) for x in "ABC"}) == 3, "each brief its own mark"
+    assert all("<!-- run mark cm-" in b[x] for x in "ABC") and len({re.search(r"run mark (cm-[0-9a-f]{24})", b[x]).group(1) for x in "ABC"}) == 3, "each brief its own mark"
     scan_md = (d / ".critic/scan/report.md").read_text(encoding="utf-8"); assert "run mark cm-" in scan_md
     write(d, ".critic/reviews/review-B.json", json.dumps([TAX9]))
     code = (d / "src/app.js").read_text(encoding="utf-8")
