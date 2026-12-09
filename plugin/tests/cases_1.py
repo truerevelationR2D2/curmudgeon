@@ -1168,8 +1168,8 @@ def _(d):
     assert "| reviewer | 1 | 2 | 6 | 1,000 | 1,000 | 700 |" in out and "verifier | 1 (1 unavailable)" in out, out
     hooks = json.loads((H / "hooks.json").read_text(encoding="utf-8"))["hooks"]
     n_hooks = len({(ev, re.search(r"hooks/(\w+\.py)", hook_cmd(h)).group(1)) for ev, groups in hooks.items() for g in groups for h in g["hooks"]})  # each hook once, however many interpreters list it
-    readme = (HERE / "README.md").read_text(encoding="utf-8"); block = readme.split("- **Hooks:**", 1)[1].split("\n## ", 1)[0]
-    assert len([l for l in block.splitlines() if l.startswith("  - ")]) == n_hooks, f"the README lists a different number of hooks than hooks.json registers ({n_hooks})"
+    readme = (HERE / "README.md").read_text(encoding="utf-8"); block = readme.split("\n### Hooks\n", 1)[1].split("\n## ", 1)[0]
+    assert len([l for l in block.splitlines() if l.startswith("- ")]) == n_hooks, f"the README lists a different number of hooks than hooks.json registers ({n_hooks})"
 
 @test("5.0 SC-15 and SC-71: the funnel names where each missed plant was lost, and the gate's self-test still fails a refute-everything verifier")
 def _(d):
