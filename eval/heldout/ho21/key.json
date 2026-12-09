@@ -1,0 +1,40 @@
+{
+ "H21a JSONLIterator: a negative rel_seek is turned into 1.0 - rel_seek (over 1.0) instead of 1.0 + rel_seek, so seeking from the end goes past EOF": {
+  "file": "jsonutils.py",
+  "any": [
+   "rel_seek",
+   "negative",
+   "1\\.0 - rel_seek",
+   "sign"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "jsonutils.py",
+    146,
+    169
+   ]
+  ]
+ },
+ "H21b _align_to_newline loops forever (or raises ValueError) when no newline remains before EOF: an empty read is never treated as the end": {
+  "file": "jsonutils.py",
+  "any": [
+   "EOF",
+   "end of (the )?file",
+   "infinite",
+   "never (terminat|end|stop)",
+   "hang",
+   "loops? forever",
+   "ValueError",
+   "no newline"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "jsonutils.py",
+    176,
+    188
+   ]
+  ]
+ }
+}

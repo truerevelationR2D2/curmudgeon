@@ -1,0 +1,18 @@
+{
+ "findings": 317,
+ "agreed": 292,
+ "agreement": 0.921,
+ "kappa_verdict": 0.871,
+ "controls_a": {
+  "n": 74,
+  "correct": 62,
+  "real_right": "35 of 37",
+  "wrong_right": "27 of 37"
+ },
+ "controls_b": {
+  "n": 74,
+  "correct": 63,
+  "real_right": "35 of 37",
+  "wrong_right": "28 of 37"
+ }
+}

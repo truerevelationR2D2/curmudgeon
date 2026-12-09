@@ -1,0 +1,26 @@
+diff --git a/src/parser/constructor.ts b/src/parser/constructor.ts
+index f821c29..9a60d0e 100644
+--- a/src/parser/constructor.ts
++++ b/src/parser/constructor.ts
+@@ -239,0 +240,6 @@ function isMappingTag (tag: AnyTag): tag is MappingTagDefinition<any, any> {
++function chargeMergeKey (state: ConstructorState) {
++  if (state.maxTotalMergeKeys !== -1 && ++state.totalMergeKeys > state.maxTotalMergeKeys) {
++    throwError(state, `merge keys exceeded maxTotalMergeKeys (${state.maxTotalMergeKeys})`)
++  }
++}
++
+@@ -242,0 +249,2 @@ function mergeKeys (state: ConstructorState, frame: MappingFrame, source: unknow
++  let counted = false
++
+@@ -244,3 +252,2 @@ function mergeKeys (state: ConstructorState, frame: MappingFrame, source: unknow
+-    if (state.maxTotalMergeKeys !== -1 && ++state.totalMergeKeys > state.maxTotalMergeKeys) {
+-      throwError(state, `merge keys exceeded maxTotalMergeKeys (${state.maxTotalMergeKeys})`)
+-    }
++    counted = true
++    chargeMergeKey(state)
+@@ -253,0 +261,5 @@ function mergeKeys (state: ConstructorState, frame: MappingFrame, source: unknow
++
++  // A source that folds no keys still costs work to process, so charge one unit
++  // for it. Otherwise a sequence of empty mappings, re-merged through an alias,
++  // does O(sources) work per merge while never touching the key counter.
++  if (!counted) chargeMergeKey(state)

@@ -1,0 +1,7 @@
+diff --git a/sqlparse/engine/grouping.py b/sqlparse/engine/grouping.py
+index e04c2a9..a830091 100644
+--- a/sqlparse/engine/grouping.py
++++ b/sqlparse/engine/grouping.py
+@@ -384 +384 @@ def group_functions(tlist):
+-        if tmp_token.value == 'AS':
++        if tmp_token.value.upper() == 'AS':

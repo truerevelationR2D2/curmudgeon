@@ -1,0 +1,7 @@
+diff --git a/lib/helpers/progressEventReducer.js b/lib/helpers/progressEventReducer.js
+index e2c15c0..703fd13 100644
+--- a/lib/helpers/progressEventReducer.js
++++ b/lib/helpers/progressEventReducer.js
+@@ -15 +15 @@ export const progressEventReducer = (listener, isDownloadStream, freq = 3) => {
+-    const loaded = total != null ? Math.min(rawLoaded, total) : rawLoaded;
++    const loaded = Math.max(0, total != null ? Math.min(rawLoaded, total) : rawLoaded);

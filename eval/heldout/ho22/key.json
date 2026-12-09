@@ -1,0 +1,22 @@
+{
+ "H22 Cache.__setitem__ evicts for the full new size when an existing key grows, not the size difference, so it evicts more items than needed": {
+  "file": "__init__.py",
+  "any": [
+   "evict",
+   "popitem",
+   "grow",
+   "diffsize",
+   "over.?evict",
+   "full (new )?size",
+   "difference"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "__init__.py",
+    75,
+    91
+   ]
+  ]
+ }
+}

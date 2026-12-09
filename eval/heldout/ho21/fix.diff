@@ -1,0 +1,19 @@
+diff --git a/boltons/jsonutils.py b/boltons/jsonutils.py
+index bf61b03..4d40377 100644
+--- a/boltons/jsonutils.py
++++ b/boltons/jsonutils.py
+@@ -159 +159 @@ class JSONLIterator:
+-            rel_seek = 1.0 - rel_seek
++            rel_seek = 1.0 + rel_seek
+@@ -182,0 +183,5 @@ class JSONLIterator:
++            if not cur:
++                # no newline until EOF; a partial trailing line was
++                # never yieldable from a mid-line seek anyway
++                fo.seek(0, os.SEEK_END)
++                return
+@@ -184,4 +189 @@ class JSONLIterator:
+-        try:
+-            newline_offset = cur.index('\n') + total_read - bsize
+-        except ValueError:
+-            raise  # TODO: seek to end?
++        newline_offset = cur.index('\n') + total_read - bsize

@@ -1,0 +1,9 @@
+diff --git a/lib/helpers/Http2Sessions.js b/lib/helpers/Http2Sessions.js
+index a95c8ea..b8a353e 100644
+--- a/lib/helpers/Http2Sessions.js
++++ b/lib/helpers/Http2Sessions.js
+@@ -96 +96 @@ class Http2Sessions {
+-          if (!--streamsCount) {
++          if (!--streamsCount && !removed) {
+@@ -109,0 +110 @@ class Http2Sessions {
++    session.once('goaway', removeSession);

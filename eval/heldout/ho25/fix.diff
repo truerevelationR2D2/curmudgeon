@@ -1,0 +1,7 @@
+diff --git a/source/utils/merge.ts b/source/utils/merge.ts
+index 291bbbc..87af0bc 100644
+--- a/source/utils/merge.ts
++++ b/source/utils/merge.ts
+@@ -350 +350 @@ const deepMergeInternal = <T>(isRoot: boolean, ...sources: Array<Partial<T> | un
+-				if (!isReplace && isMergeable(returnValue[key]) && isMergeable(value)) {
++				if (!isReplace && isMergeable(returnValue[key]) && isMergeable(value) && Array.isArray(returnValue[key]) === Array.isArray(value)) {

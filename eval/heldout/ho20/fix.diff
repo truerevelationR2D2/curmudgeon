@@ -1,0 +1,7 @@
+diff --git a/boltons/mathutils.py b/boltons/mathutils.py
+index 1367a54..ae3ecd9 100644
+--- a/boltons/mathutils.py
++++ b/boltons/mathutils.py
+@@ -164 +164 @@ class Bits:
+-        if val > 2 ** len_:
++        if val >= 2 ** len_:

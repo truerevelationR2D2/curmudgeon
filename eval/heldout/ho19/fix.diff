@@ -1,0 +1,13 @@
+diff --git a/jwt/api_jwt.py b/jwt/api_jwt.py
+index 051ed34..9fae8d8 100644
+--- a/jwt/api_jwt.py
++++ b/jwt/api_jwt.py
+@@ -478 +478 @@ class PyJWT:
+-        except ValueError:
++        except (ValueError, TypeError, OverflowError):
+@@ -493 +493 @@ class PyJWT:
+-        except ValueError:
++        except (ValueError, TypeError, OverflowError):
+@@ -507 +507 @@ class PyJWT:
+-        except ValueError:
++        except (ValueError, TypeError, OverflowError):

@@ -1,0 +1,22 @@
+{
+ "H12 Table(persist_empty=True) writes an empty table over an existing one, wiping its stored documents when a table is reopened": {
+  "file": "table.py",
+  "any": [
+   "persist_empty",
+   "wipe",
+   "clear",
+   "erase",
+   "overwrit",
+   "existing (data|documents|table|rows)",
+   "data loss"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "table.py",
+    94,
+    112
+   ]
+  ]
+ }
+}

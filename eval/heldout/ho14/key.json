@@ -1,0 +1,23 @@
+{
+ "H14 mergeKeys charges maxTotalMergeKeys only per folded key, so empty merge sources (re-merged through aliases) cost work without ever counting against the limit": {
+  "file": "constructor.ts",
+  "any": [
+   "maxTotalMergeKeys",
+   "totalMergeKeys",
+   "empty (mapping|source|merge|object)",
+   "no keys",
+   "denial",
+   "\\bDoS\\b",
+   "amplif",
+   "billion laughs"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "constructor.ts",
+    242,
+    254
+   ]
+  ]
+ }
+}

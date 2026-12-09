@@ -1,0 +1,10 @@
+diff --git a/src/humanize/time.py b/src/humanize/time.py
+index 7c4a28e..f8e0a58 100644
+--- a/src/humanize/time.py
++++ b/src/humanize/time.py
+@@ -64,4 +64 @@ def _abs_timedelta(delta: dt.timedelta) -> dt.timedelta:
+-    if delta.days < 0:
+-        now = _now()
+-        return now - (now + delta)
+-    return delta
++    return abs(delta)

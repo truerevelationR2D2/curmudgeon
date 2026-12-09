@@ -1,0 +1,20 @@
+diff --git a/src/cachetools/__init__.py b/src/cachetools/__init__.py
+index 2031731..cbf9fe1 100644
+--- a/src/cachetools/__init__.py
++++ b/src/cachetools/__init__.py
+@@ -82,2 +82,3 @@ class Cache(collections.abc.MutableMapping):
+-        if key not in self.__data or self.__size[key] < size:
+-            while self.__currsize + size > maxsize:
++        if key not in self.__data:
++            diffsize = size
++            while self.__currsize + diffsize > maxsize:
+@@ -85,2 +85,0 @@ class Cache(collections.abc.MutableMapping):
+-        if key in self.__data:
+-            diffsize = size - self.__size[key]
+@@ -88 +87,5 @@ class Cache(collections.abc.MutableMapping):
+-            diffsize = size
++            diffsize = size - self.__size[key]
++            while self.__currsize + diffsize > maxsize:
++                self.popitem()
++                if key not in self.__data:
++                    diffsize = size

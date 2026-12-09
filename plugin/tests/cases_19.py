@@ -115,7 +115,7 @@ def _(d):
 @test("SC-85b: every held-out case carries its source and licence, its bug and clean files, a key that points into the bug file, and a task for each file in the death match", repo=True)
 def _(d):
     R = HERE.parent / "eval"; root = R / "heldout"
-    cases = sorted(x for x in root.iterdir() if x.is_dir()) if root.is_dir() else []
+    cases = sorted(x for x in root.iterdir() if x.is_dir() and re.fullmatch(r"ho\d+", x.name)) if root.is_dir() else []
     assert len(cases) >= 10, [c.name for c in cases]
     tasks = {t["id"]: t for t in json.loads((R / "deathmatch.json").read_text(encoding="utf-8"))["tasks"]}
     for c in cases:
