@@ -8,6 +8,10 @@ def _(d):
         r = run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", t, "--max-effort", cwd=d)
         assert r.returncode != 0 and "on top of the full tier" in (r.stdout + r.stderr), (r.stdout + r.stderr)[-400:]
         assert not (d / ".critic/plan.json").exists() and not (d / ".critic/effort.json").exists(), "refused before writing anything"
+    for bad in (["--tier=lite"], ["--tier=full"], ["--tier"]):  # blind review: the one-word form and a missing value are refused too, never read past
+        r = run(S / "critic_run.py", "begin", "--files", "src/app.js", "--max-effort", *bad, cwd=d)
+        assert r.returncode != 0 and ("two words" in (r.stdout + r.stderr) or "needs a value" in (r.stdout + r.stderr)), (bad, (r.stdout + r.stderr)[-400:])
+        assert not (d / ".critic/plan.json").exists() and not (d / ".critic/effort.json").exists(), (bad, "refused before writing anything")
     p = run(S / "critic_run.py", "plan", "--files", "src/app.js", "--tier", "lite", "--max-effort", cwd=d)
     assert p.returncode != 0 and "on top of the full tier" in (p.stdout + p.stderr), "the plan refuses it the same way"
 

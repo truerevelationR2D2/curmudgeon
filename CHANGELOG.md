@@ -7,6 +7,7 @@ Every release of Curmudgeon, newest first. The repository's history starts at 4.
 - `/curmudgeon:review deep max [what]`, or `critic_run.py begin --tier full --max-effort`, runs the full tier with every reviewer at maximum reasoning effort. It's off by default, the skill never turns it on by itself, and with a lighter tier it's refused. With no `--tier` it means full. `critic_run.py next` then says to start each reviewer with the Agent tool's `effort` parameter set to `max` (Claude Code 2.1.292 or later), and counts.md's Reviewers line says it was asked for. It's asked for per run: a later plain run doesn't inherit it.
 - Why it's an option and not the default: on the 25 held-out cases, a lite reviewer at maximum effort found 18 of 26 defects, against 14 and 15 for lite, with no wrong finding, at about five times the cost and seven times the time. The full tier already finds 19 at a lower cost. Write-ups: the README's Maximum effort section.
 - Tests in `plugin/tests/cases_20.py`, each failing on 5.10.5.
+- One blind reviewer (lite tier) found one Low: `--tier=lite` (one word) with `--max-effort` wasn't read, so the run went to full at maximum effort. With `--max-effort`, the one-word form and a `--tier` with no value are now refused before anything is written, with a test. Not re-reviewed (round 1 of 3).
 
 ## Unreleased: measurements and documentation (8 December 2026; no change to how a review runs)
 

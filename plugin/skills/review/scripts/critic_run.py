@@ -180,7 +180,11 @@ def max_effort_tier(rest, audit=False):
     arguments without it (with --tier full added when it was missing) and whether it was asked for."""
     if "--max-effort" not in rest: return rest, False
     rest = [x for x in rest if x != "--max-effort"]
-    tier = rest[rest.index("--tier") + 1] if "--tier" in rest and rest.index("--tier") + 1 < len(rest) else ""
+    eq = [x for x in rest if x.startswith("--tier=")]
+    if eq: sys.exit(f"critic_run: write the tier as two words with --max-effort (--tier full), not {eq[0]}")  # never read past, so a lighter tier asked that way can't run full at maximum effort (blind review)
+    if "--tier" in rest and (rest.index("--tier") + 1 >= len(rest) or rest[rest.index("--tier") + 1].startswith("-")):
+        sys.exit("critic_run: --tier needs a value (full, with --max-effort)")
+    tier = rest[rest.index("--tier") + 1] if "--tier" in rest else ""
     if tier and tier != "full": sys.exit(f"critic_run: --max-effort is an option on top of the full tier, not {tier}: drop --tier {tier}, or use --tier full")
     if not tier and not audit: rest = rest + ["--tier", "full"]
     return rest, True
