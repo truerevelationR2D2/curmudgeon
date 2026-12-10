@@ -2,6 +2,12 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.6: a maximum-effort option on top of the full tier (03 §5.57 item 81)
+
+- `/curmudgeon:review deep max [what]`, or `critic_run.py begin --tier full --max-effort`, runs the full tier with every reviewer at maximum reasoning effort. It's off by default, the skill never turns it on by itself, and with a lighter tier it's refused. With no `--tier` it means full. `critic_run.py next` then says to start each reviewer with the Agent tool's `effort` parameter set to `max` (Claude Code 2.1.292 or later), and counts.md's Reviewers line says it was asked for. It's asked for per run: a later plain run doesn't inherit it.
+- Why it's an option and not the default: on the 25 held-out cases, a lite reviewer at maximum effort found 18 of 26 defects, against 14 and 15 for lite, with no wrong finding, at about five times the cost and seven times the time. The full tier already finds 19 at a lower cost. Write-ups: the README's Maximum effort section.
+- Tests in `plugin/tests/cases_20.py`, each failing on 5.10.5.
+
 ## Unreleased: measurements and documentation (8 December 2026; no change to how a review runs)
 
 - The documentation was rewritten for plain reading: the README, CONTRIBUTING, PRIVACY.md, the eval README, the rules README and the docs pages. Facts and figures are unchanged, except for corrections: PRIVACY.md now says the security database's settings and your approvals live in `~/.curmudgeon` and survive an uninstall, and the eval README describes the answer keys' `at` places instead of the old `lines`.
