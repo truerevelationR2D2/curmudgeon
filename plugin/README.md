@@ -41,6 +41,7 @@ You need Python 3.9 or later. The browser checks also need Playwright with Chrom
 | `/curmudgeon:review [what]` | Reviews and changes nothing. Writes `.critic/last-review.md`. |
 | `/curmudgeon:review fix [what]` | Reviews, then fixes. Each fix must pass a re-check before it counts. |
 | `/curmudgeon:review deep [what]` | Forces the full three-reviewer run, whatever the size of the change. |
+| `/curmudgeon:review deep max [what]` | The full run with its reviewers at maximum reasoning effort. Off unless you ask; it costs several times as much and takes much longer. See [Maximum effort](#maximum-effort-off-by-default). |
 | `/curmudgeon:review quiet [what]` | The same review with a shorter teardown: Critical and High in full, Medium and Low one line each. Every count stays exact. |
 | `/curmudgeon:review audit [what]` | Audits someone else's system: the full review, changing nothing, with rules of engagement (active tests only on what `.critic/scope.json` lists), stated-versus-inferred requirements, and findings that give difficulty, an exploit scenario and short- and long-term fixes. |
 | `/curmudgeon:review security [what]` | The security scan: the blind panel the size of the change calls for, focused on security only, with the security checks, the browser integrity check and, if you switch it on, the local security database. See [Security scan](#security-scan). |
@@ -75,6 +76,12 @@ A script sets the tier from what changed:
 - trivial (two files or fewer, under 20 changed lines, nothing sensitive): one reviewer, and only contested findings are verified;
 - lite, the default for everything else: one reviewer, and Critical and High findings are verified;
 - full, only when you ask (`deep`, audit mode, or `--tier full`): three blind reviewers, every finding verified, and the variant hunt.
+
+#### Maximum effort (off by default)
+
+`/curmudgeon:review deep max [what]` runs the full tier with each reviewer at maximum reasoning effort (`critic_run.py begin --tier full --max-effort`). It's only an option on top of full: asked for with a lighter tier, it's refused. It's there for the times you want the most thorough pass and the cost and time don't matter, such as a release gate on code that handles money or credentials.
+
+It's off by default because of what it was measured to cost. On 9 and 10 December 2026, a lite reviewer at maximum effort found 18 of the 26 held-out defects, against 14 and 15 for lite in two runs, with no wrong finding and no false alarm on the clean twins. It cost about five times as much ($3.15 a run against $0.59) and took about seven times as long (21 minutes against 3). The plain full tier found 19 for $1.59, so for everyday reviews full is the cheaper way to the same recall. Maximum effort on top of full hasn't been measured; expect several times full's cost and time. It needs Claude Code 2.1.292 or later, which lets a subagent be started at a set effort. On an older version the teardown says the reviewers ran at their usual effort. The counts say when it was asked for.
 
 When a change touches sensitive code (auth, secrets, payments, CI and the like) or is large (more than 10 files or 400 lines), the plan suggests full in one line and says why. It doesn't switch by itself. The same script lists what calls the changed code. On 12 November 2026, lite on 5.6.0 found 85 of 98 planted bugs over 12 runs with no false alarms (111 of 111 findings real), at a median $0.69 a run (`eval/lite-2026-11-12.md`).
 

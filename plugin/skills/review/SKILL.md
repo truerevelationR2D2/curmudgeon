@@ -2,7 +2,7 @@
 name: review
 description: This skill should be used when the user says "/curmudgeon:review", "curmudgeon this", "tear this apart", "review my work", "how did I do", or asks for a merciless review of code, an interface, a document or a plan, or before shipping. It sizes the review to the risk, runs free scripted checks, one to three blind reviewers whose votes are counted by a script, and blind per-finding verification, then writes an evidence-backed teardown. It changes files only when the user asks for fixes ("curmudgeon and fix", "/curmudgeon:review fix").
 metadata:
-  version: "5.10.5"
+  version: "5.10.6"
 ---
 
 # Curmudgeon
@@ -21,6 +21,7 @@ Browser checks need Playwright. If a page was asked for and the scan reports `no
 | `/curmudgeon:review [payload]`, "/curmudgeon:review", "curmudgeon this", "tear this apart", "review my work", "how did I do" | **Review mode**: steps 0–6. No file is changed |
 | `/curmudgeon:review fix [payload]`, "curmudgeon and fix", "review and fix it" | **Full mode**: steps 0–8. Changing files needs the word *fix* or an explicit request |
 | `/curmudgeon:review deep [payload]` | Forces the full tier (three reviewers) whatever the size |
+| `/curmudgeon:review deep max [payload]`, "maximum effort" | The full tier with every reviewer at maximum reasoning effort: `critic_run.py begin --tier full --max-effort`. Off unless the user asks for it by name; never suggest or turn it on yourself, since it costs several times as much and takes much longer (README, Maximum effort). `next` then says to start each reviewer with the Agent tool's `effort` parameter set to `max` |
 | `/curmudgeon:review quiet [payload]` | Same review, shorter teardown: Critical and High in full, Medium and Low one line each, every count exact (`references/output-contract.md`, quiet mode) |
 | `/curmudgeon:review audit [payload]` | **Audit mode**, for someone else's system: the full tier, audit not repair (no file is changed even if asked to fix; offer fixes as text), `critic_run.py begin --audit` (rules of engagement, and a warning when the repository ships `.mcp.json`), active checks only within `.critic/scope.json`, approved by the owner and, for each live host, with their consent recorded for that run (`critic_ledger.py consent live HOST`), and findings with `difficulty`, `exploit_scenario`, `fix_short` and `fix_long` (`references/finding-record.md`) |
 | `/curmudgeon:review security [payload]` | **Security scan mode**: steps 0–6 with `critic_run.py begin --security`. The tier's panel (one or three reviewers), briefs focused on security, the scan with `--focus security`, and the feed step `begin` prints (`references/modules/security-feed.md`). No file in the project is changed |

@@ -4,10 +4,12 @@ scripted step itself, and prints what the lead must do next: which agents to sta
 in critic_merge.py and the ledger; the models still write the reviews, the dedup groups and the verdicts.
 
 usage:
-  critic_run.py begin [--audit | --fix] [--security] [--tier trivial|lite|full] [--base GIT_REF] [--files PATH ...] [--intent TEXT]
+  critic_run.py begin [--audit | --fix] [--security] [--tier trivial|lite|full] [--max-effort] [--base GIT_REF] [--files PATH ...] [--intent TEXT]
         start a run (critic_ledger.py start) and map the change (critic_map.py); prints the reviewers to start. --fix
         records a full-mode run (review and fix), so the stop gate holds open Critical and High findings to it.
         --security is the security scan mode (5.2): the tier's panel, security lenses and focus only, and the feed step
+        --max-effort (off by default, full tier only; 03 §5.57 item 81) asks for the reviewers to run at maximum reasoning
+        effort: about five times the reviewers' cost and time for a few more bugs found (README, "Maximum effort")
   critic_run.py plan [same arguments as begin]
         map the change and propose the job plan, starting nothing: with the user present, show it and take their answer,
         then begin (run report N8: begin starts the run, so a plan changed after it threw that run's work away)
@@ -172,6 +174,28 @@ def early(force=False):
     if not mark.is_symlink(): mark.write_text(str(mtime(rp)) + "\n", encoding="utf-8")
     return True
 
+def max_effort_tier(rest, audit=False):
+    """--max-effort (03 §5.57 item 81) is an option on top of the full tier, off by default: with no --tier it means full,
+    and with another tier it is refused, so nobody pays maximum effort for a one-reviewer run by mistake. Returns the
+    arguments without it (with --tier full added when it was missing) and whether it was asked for."""
+    if "--max-effort" not in rest: return rest, False
+    rest = [x for x in rest if x != "--max-effort"]
+    eq = [x for x in rest if x.startswith("--tier=")]
+    if eq: sys.exit(f"critic_run: write the tier as two words with --max-effort (--tier full), not {eq[0]}")  # never read past, so a lighter tier asked that way can't run full at maximum effort (blind review)
+    if "--tier" in rest and (rest.index("--tier") + 1 >= len(rest) or rest[rest.index("--tier") + 1].startswith("-")):
+        sys.exit("critic_run: --tier needs a value (full, with --max-effort)")
+    tier = rest[rest.index("--tier") + 1] if "--tier" in rest else ""
+    if tier and tier != "full": sys.exit(f"critic_run: --max-effort is an option on top of the full tier, not {tier}: drop --tier {tier}, or use --tier full")
+    if not tier and not audit: rest = rest + ["--tier", "full"]
+    return rest, True
+
+def reviewer_effort():
+    """'max' when this run's owner asked for maximum effort (critic_run.py begin --max-effort), else ''."""
+    ef = D / "effort.json"
+    if ef.is_symlink() or not ef.is_file(): return ""
+    try: return "max" if json.loads(ef.read_text(encoding="utf-8")).get("reviewer_effort") == "max" else ""
+    except (OSError, ValueError, AttributeError): return ""
+
 def say_next(st, tier, items):
     rel = lambda p: p.relative_to(ROOT).as_posix()
     if st == "scan":
@@ -185,7 +209,9 @@ def say_next(st, tier, items):
               f"then write the briefs: {py_cmd(HERE / 'critic_brief.py')} --letters {letters}; run the scan again: {scan_cmd()}; then critic_run.py next starts the reviewers.")
     elif st == "reviewing":
         print(f"next: start {len(items)} curmudgeon:curmudgeon-reviewer agent(s) by name (never a fork), blind, one per letter: "
-              + ", ".join(p.stem[-1] for p in items) + ". Give each the text of its brief, unchanged, as its prompt: " + ", ".join(f".critic/briefs/brief-{p.stem[-1]}.md" for p in items) + ". Each writes " + ", ".join(rel(p) for p in items) + ".")
+              + ", ".join(p.stem[-1] for p in items) + ". Give each the text of its brief, unchanged, as its prompt: " + ", ".join(f".critic/briefs/brief-{p.stem[-1]}.md" for p in items) + ". Each writes " + ", ".join(rel(p) for p in items) + "."
+              + (" The owner asked for maximum effort: start each reviewer with the Agent tool's effort parameter set to \"max\" (Claude Code 2.1.292 or later; "
+                 "if the tool has no effort parameter, say so in the teardown's Not checked line and run them as usual)." if reviewer_effort() == "max" else ""))
     elif st == "dedup": print(f"next: start curmudgeon:curmudgeon-dedup on {rel(items[0])}; it writes .critic/groups.json. Then run critic_run.py next.")
     elif st == "verify":
         batches = verifier_batches(items, tier)
@@ -277,7 +303,7 @@ def main(a):
         from critic_findings import refuse_linked_state; refuse_linked_state(ROOT)
     if cmd == "plan":  # run report N8: the plan before anything starts, so the owner's answer can still change it
         security = "--security" in rest; audit = "--audit" in rest
-        rest = [x for x in rest if x not in ("--audit", "--fix", "--security")]
+        rest, _max = max_effort_tier([x for x in rest if x not in ("--audit", "--fix", "--security")], audit)
         D.mkdir(parents=True, exist_ok=True); fp = D / "focus.json"
         touched = [fp] + [D / x for x in ("change-map.json", "change-map.md", "plan.json")]
         if any(p.is_symlink() for p in touched): sys.exit("critic_run: a .critic file plan would write is a link; refusing")
@@ -300,7 +326,7 @@ def main(a):
     if cmd == "begin":
         audit = "--audit" in rest; fix = "--fix" in rest and not audit; security = "--security" in rest
         replace = "--replace" in rest
-        rest = [x for x in rest if x not in ("--audit", "--fix", "--security", "--replace")]
+        rest, max_effort = max_effort_tier([x for x in rest if x not in ("--audit", "--fix", "--security", "--replace")], audit)
         if not replace:  # before anything is written: a second session on one checkout stops here, not half way (SC-84)
             import critic_ledger as _cl
             live = _cl.live_agents(ledger())
@@ -310,6 +336,10 @@ def main(a):
         if fp.is_symlink(): sys.exit("critic_run: .critic/focus.json is a link; refusing")
         if security: fp.write_text(json.dumps({"focus": "security"}) + "\n", encoding="utf-8")
         elif fp.exists(): fp.unlink()  # a plain run never inherits an earlier run's focus
+        ef = D / "effort.json"
+        if ef.is_symlink(): sys.exit("critic_run: .critic/effort.json is a link; refusing")
+        if max_effort: ef.write_text(json.dumps({"reviewer_effort": "max"}) + "\n", encoding="utf-8")
+        elif ef.exists(): ef.unlink()  # nor an earlier run's maximum effort: the option is asked for per run
         tier = rest[rest.index("--tier") + 1] if "--tier" in rest and rest.index("--tier") + 1 < len(rest) else ""
         asked_tier = "audit" if audit else (tier or "")  # the change map names the owner's choice only when they made one (5.4.0 blind round)
         if audit:

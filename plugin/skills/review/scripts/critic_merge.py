@@ -112,6 +112,13 @@ def reviewer_rows(path):
     with each finding's `parts` expanded into findings of their own (03 §5.57 item 64)."""
     return expand_parts([{k: x for k, x in r.items() if k not in SCRIPT_KEYS} for r in load_review(path)])
 
+def effort_asked():
+    """'max' when the owner asked for maximum reviewer effort for this run (critic_run.py begin --max-effort), else ''."""
+    ef = D / "effort.json"
+    if ef.is_symlink() or not ef.is_file(): return ""
+    try: return "max" if json.loads(ef.read_text(encoding="utf-8")).get("reviewer_effort") == "max" else ""
+    except (OSError, ValueError, AttributeError): return ""
+
 def load_review(path):
     p = pathlib.Path(path)
     if not p.exists(): die(f"{path} does not exist")
@@ -813,7 +820,7 @@ def apply(paths):
     unmarked = proctor_unmarked(ROOT)
     if unmarked: why_degraded.append(f"{len(unmarked)} file(s) Curmudgeon wrote carry no proctor mark ({', '.join(unmarked[:8])}{' ...' if len(unmarked) > 8 else ''}), so the proctor can't tell whether an agent saw them")
     md = ["# Curmudgeon merged findings", ""] + ([f"DEGRADED: {'; '.join(why_degraded)}", "(Copy that line as the teardown's first line, before the verdict.)", ""] if why_degraded else []) + [
-          f"Reviewers: {T['reviewers']} (votes needed: {T['votes_needed']}; {tier} tier).",
+          f"Reviewers: {T['reviewers']} (votes needed: {T['votes_needed']}; {tier} tier" + ("; maximum effort asked for, 03 §5.57 item 81" if effort_asked() == "max" else "") + ").",
           boundary_line()] + ([("Flagged for you (never voids, never DEGRADED; 03 §5.57 items 40 and 53): " + "; ".join(T.get("flagged")))] if T.get("flagged") else []) + ([("Blocked, not cut (accidental reads the guard stopped; listed for you, 03 §5.57 item 44): " + "; ".join(f"{k} {v[0]} (first: {v[1]})" for k, v in sorted((T.get("blocked") or {}).items())))] if T.get("blocked") else []) + [
           "Counts for the VERDICT (copy exactly): " + " · ".join(f"{k} {v}" for k, v in cnt.items()) + f" · total {len(final)}",
           f"Verdict word (copy exactly): **{verdict_word(cnt)}** (BLOCK: a Critical or High is counted; CONCERNS: only Medium or Low; CLEAN: nothing counted)", "",
