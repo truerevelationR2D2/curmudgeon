@@ -15,6 +15,15 @@ Thanks for helping the grump get sharper. These house rules keep it honest.
    - secrets are always redacted in reports, and restore copies stay private and git-ignored;
    - the mutation runner always puts the original files back.
 
+## Repository guidance
+
+`AGENTS.md` files provide directory-scoped context for contributors and coding
+agents. `project-context.yaml` records the detected stack and validation
+commands. The navigation aids in `indexes/` and reusable scaffolds in
+`templates/` should be updated when major repository responsibilities or
+conventions change. Templates are parameterized source files; no renderer is
+bundled.
+
 ## Before you open a pull request
 
 ```

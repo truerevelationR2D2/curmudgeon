@@ -1,0 +1,33 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-11T15:33:48Z",
+  "nodes": [
+    {"id": "marketplace", "name": "Marketplace metadata", "type": "config", "path": ".claude-plugin/marketplace.json"},
+    {"id": "plugin-manifest", "name": "Plugin metadata", "type": "config", "path": "plugin/.claude-plugin/"},
+    {"id": "skills", "name": "User-facing skills", "type": "prompt", "path": "plugin/skills/"},
+    {"id": "agents", "name": "Review agents", "type": "prompt", "path": "plugin/agents/"},
+    {"id": "hooks", "name": "Runtime hooks", "type": "python", "path": "plugin/hooks/"},
+    {"id": "review-scripts", "name": "Review and scan scripts", "type": "python", "path": "plugin/skills/review/scripts/"},
+    {"id": "script-tests", "name": "Script regression tests", "type": "python", "path": "plugin/tests/"},
+    {"id": "plugin-evals", "name": "Plugin behavior evals", "type": "yaml", "path": "plugin/evals/"},
+    {"id": "benchmark", "name": "Development evaluation kit", "type": "python", "path": "eval/"},
+    {"id": "docs", "name": "Project documentation", "type": "markdown", "path": "docs/"}
+  ],
+  "edges": [
+    {"source": "marketplace", "target": "plugin-manifest", "type": "references"},
+    {"source": "plugin-manifest", "target": "skills", "type": "packages"},
+    {"source": "plugin-manifest", "target": "agents", "type": "packages"},
+    {"source": "plugin-manifest", "target": "hooks", "type": "packages"},
+    {"source": "skills", "target": "review-scripts", "type": "invokes"},
+    {"source": "hooks", "target": "review-scripts", "type": "supports"},
+    {"source": "script-tests", "target": "review-scripts", "type": "tests"},
+    {"source": "benchmark", "target": "review-scripts", "type": "measures"},
+    {"source": "plugin-evals", "target": "skills", "type": "tests"},
+    {"source": "docs", "target": "skills", "type": "documents"}
+  ],
+  "metrics": {
+    "totalNodes": 10,
+    "totalEdges": 10,
+    "circularDependencies": []
+  }
+}

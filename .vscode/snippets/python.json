@@ -1,0 +1,12 @@
+{
+  "Curmudgeon script test case": {
+    "scope": "python",
+    "prefix": "curmudgeon-case",
+    "body": [
+      "@test(\"${1:behavior under test}\")",
+      "def _(${2:d}):",
+      "    ${3:assert result == expected}"
+    ],
+    "description": "Add a focused case to plugin/tests/cases_N.py"
+  }
+}

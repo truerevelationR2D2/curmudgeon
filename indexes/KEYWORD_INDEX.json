@@ -1,0 +1,24 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-11T15:33:48Z",
+  "keywords": {
+    "review": ["README.md", "plugin/skills/review/SKILL.md"],
+    "fix": ["plugin/skills/fix/SKILL.md"],
+    "verification": ["plugin/skills/review/references/finding-record.md", "plugin/skills/review/scripts/critic_merge.py"],
+    "hooks": ["plugin/hooks/", "plugin/hooks/AGENTS.md"],
+    "security": ["plugin/skills/review/scripts/scan_secrets.py", "plugin/skills/review/references/modules/security-feed.md"],
+    "testing": ["plugin/tests/", "plugin/tests/run_tests.py", "CONTRIBUTING.md"],
+    "regression": ["plugin/tests/cases_20.py", "plugin/tests/AGENTS.md"],
+    "rules": ["plugin/skills/review/rules/README.md", "plugin/skills/review/rules/core-extra.json"],
+    "evaluation": ["eval/README.md", "eval/AGENTS.md", "eval/score.py"],
+    "golden": ["eval/golden.py"],
+    "replay": ["eval/replay.py"],
+    "privacy": ["plugin/skills/review/references/modules/live-sites.md", "plugin/skills/review/references/modules/security-feed.md"],
+    "plugin validation": ["CONTRIBUTING.md", "project-context.yaml"],
+    "AGENTS": ["AGENTS.md", "plugin/AGENTS.md"],
+    "project context": ["project-context.yaml"],
+    "templates": ["templates/README.md", "templates/index.json"],
+    "AI indexes": ["indexes/SEMANTIC_INDEX.md", "indexes/QUICK_REF.md"]
+  },
+  "totalKeywords": 17
+}

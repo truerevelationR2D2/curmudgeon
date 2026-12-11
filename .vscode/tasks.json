@@ -1,0 +1,44 @@
+{
+  "version": "2.0.0",
+  "tasks": [
+    {
+      "label": "Curmudgeon: script tests",
+      "type": "process",
+      "command": "python",
+      "args": ["plugin/tests/run_tests.py"],
+      "problemMatcher": [],
+      "group": {
+        "kind": "test",
+        "isDefault": true
+      }
+    },
+    {
+      "label": "Curmudgeon: golden checks",
+      "type": "process",
+      "command": "python",
+      "args": ["eval/golden.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Curmudgeon: replay checks",
+      "type": "process",
+      "command": "python",
+      "args": ["eval/replay.py"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Curmudgeon: gate self-test",
+      "type": "process",
+      "command": "python",
+      "args": ["eval/score.py", "--selftest"],
+      "problemMatcher": []
+    },
+    {
+      "label": "Curmudgeon: validate plugin",
+      "type": "process",
+      "command": "claude",
+      "args": ["plugin", "validate", "--strict", "plugin"],
+      "problemMatcher": []
+    }
+  ]
+}

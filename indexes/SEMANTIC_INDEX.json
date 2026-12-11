@@ -1,0 +1,119 @@
+{
+  "version": "1.0.0",
+  "generated": "2026-12-11T15:33:48Z",
+  "items": [
+    {
+      "path": "README.md",
+      "type": "project",
+      "name": "Curmudgeon",
+      "category": "overview",
+      "description": "Evidence-first Claude Code review plugin with blind review, script-counted findings, and independent verification.",
+      "keywords": ["review", "evidence", "Claude Code", "plugin", "verification"],
+      "related": ["CONTRIBUTING.md", "plugin/skills/review/SKILL.md"]
+    },
+    {
+      "path": "CONTRIBUTING.md",
+      "type": "guide",
+      "name": "Contributing",
+      "category": "development",
+      "description": "Contribution invariants, regression testing, scanner rules, and validation commands.",
+      "keywords": ["contribute", "tests", "scanner", "validation", "evaluation"],
+      "related": ["plugin/tests/AGENTS.md", "eval/AGENTS.md"]
+    },
+    {
+      "path": "plugin/skills/review/SKILL.md",
+      "type": "skill",
+      "name": "review",
+      "category": "review",
+      "description": "Coordinates review sizing, scripted checks, blind reviewers, verification, and reporting.",
+      "keywords": ["review", "scan", "blind", "findings", "verify"],
+      "related": ["plugin/skills/review/scripts/critic_run.py", "plugin/skills/review/references/finding-record.md"]
+    },
+    {
+      "path": "plugin/skills/fix/SKILL.md",
+      "type": "skill",
+      "name": "fix",
+      "category": "review",
+      "description": "Applies user-requested, finding-scoped fixes with restore points and verification.",
+      "keywords": ["fix", "restore", "patch", "verification"],
+      "related": ["plugin/skills/review/SKILL.md"]
+    },
+    {
+      "path": "plugin/skills/gate/SKILL.md",
+      "type": "skill",
+      "name": "gate",
+      "category": "workflow",
+      "description": "Controls the optional project stop gate and asynchronous checks.",
+      "keywords": ["gate", "stop", "async", "project state"],
+      "related": ["plugin/hooks/stop_gate.py"]
+    },
+    {
+      "path": "plugin/skills/check-updates/SKILL.md",
+      "type": "skill",
+      "name": "check-updates",
+      "category": "maintenance",
+      "description": "Checks the public repository for a newer plugin version without installing it.",
+      "keywords": ["updates", "version", "GitHub", "network"],
+      "related": ["plugin/skills/review/scripts/check_updates.py"]
+    },
+    {
+      "path": "plugin/skills/review/rules/README.md",
+      "type": "rules",
+      "name": "review-rule-format",
+      "category": "scanning",
+      "description": "Documents JSON rule data for project-specific or built-in static checks.",
+      "keywords": ["rules", "JSON", "regex", "scanner", "checks"],
+      "related": ["plugin/skills/review/rules/core-extra.json"]
+    },
+    {
+      "path": "plugin/tests/run_tests.py",
+      "type": "tests",
+      "name": "script-test-runner",
+      "category": "testing",
+      "description": "Runs the custom offline script tests and associated evaluation self-checks.",
+      "keywords": ["tests", "regression", "offline", "Python"],
+      "related": ["plugin/tests/cases_20.py", "eval/golden.py", "eval/replay.py"]
+    },
+    {
+      "path": "eval/README.md",
+      "type": "evaluation",
+      "name": "evaluation-kit",
+      "category": "benchmark",
+      "description": "Describes planted-defect fixtures, clean twins, decoys, answer keys, and offline scoring.",
+      "keywords": ["eval", "benchmark", "fixtures", "answer keys", "precision"],
+      "related": ["eval/golden.py", "eval/score.py", "eval/AGENTS.md"]
+    },
+    {
+      "path": "AGENTS.md",
+      "type": "guidance",
+      "name": "repository-agent-guidance",
+      "category": "repository-context",
+      "description": "Project-wide invariants, validation commands, and repository map for coding agents.",
+      "keywords": ["AGENTS", "conventions", "tests", "privacy"],
+      "related": ["CONTRIBUTING.md", "project-context.yaml"]
+    },
+    {
+      "path": "project-context.yaml",
+      "type": "configuration",
+      "name": "project-context",
+      "category": "repository-context",
+      "description": "Detected project stack, source areas, supported platforms, and validation commands.",
+      "keywords": ["stack", "Python", "platforms", "validation"],
+      "related": ["AGENTS.md", "indexes/TECH_INDEX.md"]
+    },
+    {
+      "path": "templates/README.md",
+      "type": "templates",
+      "name": "template-catalog",
+      "category": "scaffolding",
+      "description": "Catalog of parameterized Python, test, rule, and documentation templates.",
+      "keywords": ["templates", "Handlebars", "scaffolding", "code generation"],
+      "related": ["templates/index.json", "templates/schemas/template-manifest.schema.json"]
+    }
+  ],
+  "metadata": {
+    "itemCount": 12,
+    "languages": ["Python", "Shell", "Markdown", "JSON", "YAML"],
+    "embeddingsIncluded": false
+  }
+}
