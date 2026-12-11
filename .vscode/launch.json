@@ -1,0 +1,21 @@
+{
+  "version": "0.2.0",
+  "configurations": [
+    {
+      "name": "Curmudgeon: script tests",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/plugin/tests/run_tests.py",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    },
+    {
+      "name": "Curmudgeon: golden checks",
+      "type": "debugpy",
+      "request": "launch",
+      "program": "${workspaceFolder}/eval/golden.py",
+      "console": "integratedTerminal",
+      "justMyCode": false
+    }
+  ]
+}

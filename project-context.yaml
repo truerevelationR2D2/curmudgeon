@@ -1,0 +1,43 @@
+project:
+  name: Curmudgeon
+  type: Claude Code plugin
+  purpose: Evidence-first code, interface, document, and plan review
+
+runtime:
+  languages:
+    - Python
+    - POSIX shell
+    - Markdown
+    - JSON
+    - YAML
+  python: ">=3.9"
+  platforms:
+    - Windows
+    - macOS
+    - Linux
+    - WSL2
+
+architecture:
+  distributable: plugin/
+  hooks: plugin/hooks/
+  skills: plugin/skills/
+  review_scripts: plugin/skills/review/scripts/
+  tests: plugin/tests/
+  development_benchmarks: eval/
+  documentation: docs/
+
+validation:
+  focused: python plugin/tests/run_tests.py
+  golden: python eval/golden.py
+  replay: python eval/replay.py
+  gate_selftest: python eval/score.py --selftest
+  plugin_root: claude plugin validate --strict .
+  plugin_directory: claude plugin validate --strict plugin
+  plugin_directory_profile: claude plugin validate --strict --profile directory plugin
+
+constraints:
+  - "Review runs are read-only unless fixes are explicitly requested."
+  - "Network access and project-data transmission are opt-in."
+  - "Never include evaluation answer keys or benchmark labels in reviewer input."
+  - "Counting, vote merging, and impact decisions are implemented in scripts."
+  - "Every behavior fix adds a regression test to the highest-numbered cases_N.py."

@@ -1,0 +1,48 @@
+{
+  "$schema": "schemas/template-manifest.schema.json",
+  "version": "1.0.0",
+  "templates": [
+    {
+      "id": "python-module",
+      "category": "code",
+      "path": "code/python-module.py.hbs",
+      "description": "Small Python module with a documented function.",
+      "variables": ["MODULE_DESCRIPTION", "FUNCTION_NAME", "PARAMETERS", "RETURN_TYPE", "FUNCTION_DESCRIPTION", "IMPLEMENTATION"]
+    },
+    {
+      "id": "script-test-case",
+      "category": "test",
+      "path": "tests/script-test-case.py.hbs",
+      "description": "Focused test case for the repository's custom script-test harness.",
+      "variables": ["TEST_NAME", "ARRANGE", "ACT", "ASSERT"]
+    },
+    {
+      "id": "review-rule",
+      "category": "rule",
+      "path": "rules/review-rule.json.hbs",
+      "description": "JSON rule data for the review scanner.",
+      "variables": ["RULE_ID", "SEVERITY", "AREA", "REGEX_PATTERN", "MESSAGE", "FILE_GLOBS_JSON"]
+    },
+    {
+      "id": "requirements",
+      "category": "documentation",
+      "path": "specifications/requirements.md.hbs",
+      "description": "EARS-style requirements with acceptance checks.",
+      "variables": ["FEATURE_NAME", "DATE", "REQUIREMENT_ID", "TRIGGER", "EXPECTED_BEHAVIOR", "ACCEPTANCE_TEST"]
+    },
+    {
+      "id": "design",
+      "category": "documentation",
+      "path": "specifications/design.md.hbs",
+      "description": "Concise design record for a change.",
+      "variables": ["FEATURE_NAME", "DATE", "CONTEXT", "DECISION", "COMPONENTS", "DATA_FLOW", "ERROR_HANDLING", "TEST_STRATEGY"]
+    },
+    {
+      "id": "tasks",
+      "category": "documentation",
+      "path": "specifications/tasks.md.hbs",
+      "description": "Implementation checklist with dependencies and outcomes.",
+      "variables": ["FEATURE_NAME", "DATE", "TASK_ID", "TASK_DESCRIPTION", "DEPENDENCIES", "EXPECTED_OUTCOME"]
+    }
+  ]
+}
