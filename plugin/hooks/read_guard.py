@@ -8,7 +8,8 @@ can only find code. This guard holds the agent to it:
   Bash         must start with `cd <its workspace> && `. As a backstop, every path-like word (wildcards expanded,
                links followed) is resolved from the copy and judged like a Read, so ../../reviews, node_modules/.. or
                the project's own path are refused when they lead into .critic/ or above it; so are $OLDPWD, `cd -`,
-               popd and $CLAUDE_PROJECT_DIR. With no workspace, Bash is refused and the agent reviews by reading.
+               popd and $CLAUDE_PROJECT_DIR. A cd may go only inside the copy or the agent's own notes folder (a link made there that leads out
+               does not count), and `cd -P` is refused. With no workspace, Bash is refused and the agent reviews by reading.
   Read         checked by the real file (links followed, case ignored): nothing in the project's .critic/ except what
                the role needs (another agent's scratch folder and copy included).
   Grep, Glob   the same for the folder searched; a Grep rooted at or above .critic/ is refused, with the workspace
@@ -567,7 +568,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
     def walk(words, cands):
         """Judge the words (§5.56 rounds 1-2). A shell's folder can't be known for sure from the text (a cd in a
         subshell, a cd that fails, a cd spelled some way not listed here), so every path is judged from every folder
-        the shell might be in: the copy, and every cd destination named so far. A cd may move within the copy, never
+        the shell might be in: the copy, and every cd destination named so far. A cd may move within the copy or the agent's own notes folder, never
         out of it; a path that leads above the copy (to the agent's own scratch folder or higher) is refused."""
         cmd_pos = True; cmd = None; targets = set(); text_words = set(); noop = set()  # shell_vars is shared: bash -c '...' sees the outer command's variables (round 3 review)
         sure = not any(x in ("(", ")", "|", "|&", "||", "&") or "$(" in x or "`" in x for x in words)  # no subshell or pipe: a cd joined by && really happened if the command goes on
