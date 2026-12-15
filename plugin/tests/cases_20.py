@@ -65,3 +65,18 @@ def _(d):
         out = _rg(p, "Bash", command=cmd); assert "deny" in out and "physical" in out, (cmd, out)
     out = _rg(p, "Bash", command=f"cd {ws} && set -e && python3 -c 1"); assert "deny" not in out and "cut" not in out, out  # an ordinary set is fine
     assert C.listed(p, "r1", "cut") == [], "a refused cd is blocked, never cut"
+
+@test("PR 70: one root AGENTS.md carries every design invariant and the test-file rule; none ships inside plugin/; CONTRIBUTING names the real newest test part", repo=True)
+def _(d):
+    root = REPO / "AGENTS.md"
+    assert root.is_file(), "a root AGENTS.md exists"
+    t = root.read_text(encoding="utf-8").lower()
+    for need in ("blind", "never by a model", "cited line", "never raise", "decoys and clean twins", "leaves the machine",
+                 "redacted", "never hide a finding", "without asking", "compare, never copy", "fails on the old code", "highest-numbered"):
+        assert need in t, f"AGENTS.md is missing the rule: {need}"
+    stray = [str(x.relative_to(REPO)) for x in (REPO / "plugin").rglob("AGENTS.md")]
+    assert not stray, f"agent-guidance files must not ship inside plugin/: {stray}"
+    parts = sorted(int(m.group(1)) for x in (HERE / "tests").glob("cases_*.py") if (m := re.fullmatch(r"cases_(\d+)\.py", x.name)))
+    newest = f"cases_{parts[-1]}.py"
+    c = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert f"`{newest}` as of" in c, f"CONTRIBUTING.md must name the newest test part, {newest}"
