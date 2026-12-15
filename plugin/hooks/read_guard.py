@@ -376,7 +376,11 @@ def bash_problem(cmd, rec, root, critic, role, me):
     pay = pathlib.Path(payload); ws_ = fold(payload); own = fold(pay.parent)
     inside = lambda q: fold(q) == ws_ or fold(q).startswith(ws_ + os.sep)
     notes_ = fold(pay.parent / "notes")
-    in_notes = lambda q: fold(q) == notes_ or fold(q).startswith(notes_ + os.sep)  # the agent's own notes folder, where the reviewer prompt tells it to keep probes
+    real_notes = fold(pathlib.Path(os.path.realpath(pay.parent / "notes")))
+    def in_notes(q):  # the agent's own notes folder, where the reviewer prompt tells it to keep probes; a link made there that leads out of it does not count
+        if not (fold(q) == notes_ or fold(q).startswith(notes_ + os.sep)): return False
+        r = fold(pathlib.Path(os.path.realpath(q)))
+        return r == real_notes or r.startswith(real_notes + os.sep)
     try: real_ws = fold(pay.resolve())
     except (OSError, RuntimeError): real_ws = ws_
     PROCS = {"ps", "pgrep", "pstree", "top", "htop", "lsof", "pidof", "fuser"}
@@ -605,6 +609,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
                     if x in SEP: break  # a bare cd goes home; the next command is never its folder
                     args.append(x)
                 arg = next((x for x in args if not x.startswith("-")), "~")
+                if any(re.fullmatch(r"-[LPe@]*P[LPe@]*", x) for x in args): return f"cd -P ({arg}) follows links out of your copy: use a plain cd inside {payload}, or your notes folder", cands  # -P walks node_modules and any link physically, so the destination the guard judges is not where the shell lands
                 skip = next((i + 1 + k for k, x in enumerate(args) if x == arg), None)  # the destination was judged here, from the folders before the cd
                 new = []
                 for c in cands:
