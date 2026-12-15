@@ -44,3 +44,18 @@ def _(d):
         r = run(S / "critic_merge.py", "apply", str(hook_verdicts(p, [])), cwd=p); assert r.returncode == 0, r.stderr[-400:]
         line = next(l for l in (p / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("Reviewers:"))
         assert ("maximum effort asked for" in line) is asked, line
+
+@test("PR 70: one root AGENTS.md carries every design invariant and the test-file rule; none ships inside plugin/; CONTRIBUTING names the real newest test part", repo=True)
+def _(d):
+    root = REPO / "AGENTS.md"
+    assert root.is_file(), "a root AGENTS.md exists"
+    t = root.read_text(encoding="utf-8").lower()
+    for need in ("blind", "never by a model", "cited line", "never raise", "decoys and clean twins", "leaves the machine",
+                 "redacted", "never hide a finding", "without asking", "compare, never copy", "fails on the old code", "highest-numbered"):
+        assert need in t, f"AGENTS.md is missing the rule: {need}"
+    stray = [str(x.relative_to(REPO)) for x in (REPO / "plugin").rglob("AGENTS.md")]
+    assert not stray, f"agent-guidance files must not ship inside plugin/: {stray}"
+    parts = sorted(int(m.group(1)) for x in (HERE / "tests").glob("cases_*.py") if (m := re.fullmatch(r"cases_(\d+)\.py", x.name)))
+    newest = f"cases_{parts[-1]}.py"
+    c = (REPO / "CONTRIBUTING.md").read_text(encoding="utf-8")
+    assert f"`{newest}` as of" in c, f"CONTRIBUTING.md must name the newest test part, {newest}"
