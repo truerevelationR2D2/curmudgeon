@@ -8,7 +8,8 @@ can only find code. This guard holds the agent to it:
   Bash         must start with `cd <its workspace> && `. As a backstop, every path-like word (wildcards expanded,
                links followed) is resolved from the copy and judged like a Read, so ../../reviews, node_modules/.. or
                the project's own path are refused when they lead into .critic/ or above it; so are $OLDPWD, `cd -`,
-               popd and $CLAUDE_PROJECT_DIR. With no workspace, Bash is refused and the agent reviews by reading.
+               popd and $CLAUDE_PROJECT_DIR. A cd may go only inside the copy or the agent's own notes folder (a link made there that leads out
+               does not count), and `cd -P` is refused. With no workspace, Bash is refused and the agent reviews by reading.
   Read         checked by the real file (links followed, case ignored): nothing in the project's .critic/ except what
                the role needs (another agent's scratch folder and copy included).
   Grep, Glob   the same for the folder searched; a Grep rooted at or above .critic/ is refused, with the workspace
@@ -375,6 +376,12 @@ def bash_problem(cmd, rec, root, critic, role, me):
     LEAD = {"builtin", "command", "time", "eval", "exec", "nohup", "env", "if", "while", "until", "!", "then", "do", "else", "elif", "sudo"}  # a command still follows these
     pay = pathlib.Path(payload); ws_ = fold(payload); own = fold(pay.parent)
     inside = lambda q: fold(q) == ws_ or fold(q).startswith(ws_ + os.sep)
+    notes_ = fold(pay.parent / "notes")
+    real_notes = fold(pathlib.Path(os.path.realpath(pay.parent / "notes")))
+    def in_notes(q):  # the agent's own notes folder, where the reviewer prompt tells it to keep probes; a link made there that leads out of it does not count
+        if not (fold(q) == notes_ or fold(q).startswith(notes_ + os.sep)): return False
+        r = fold(pathlib.Path(os.path.realpath(q)))
+        return r == real_notes or r.startswith(real_notes + os.sep)
     try: real_ws = fold(pay.resolve())
     except (OSError, RuntimeError): real_ws = ws_
     PROCS = {"ps", "pgrep", "pstree", "top", "htop", "lsof", "pidof", "fuser"}
@@ -527,7 +534,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
             if code and starts_from(cmd, raw=True): return f"{n} with code that lists folders from a path it builds out of character codes or escapes (chr(47), '\\x2f'): reviewers and verifiers work on code in their copy (03 §5.57 item 18)"  # the raw text: the words lose their backslashes before they are split
             if any(reaches(c) for c in code): return f"{n} with code that names the project's .critic/ or Curmudgeon's own records: reviewers and verifiers work on code in their copy (audit Q01)"
         return None
-    real_root = fold(pathlib.Path(root).resolve()); real_notes = fold((pay.parent / "notes").resolve())
+    real_root = fold(pathlib.Path(root).resolve())  # real_notes is set above, where in_notes uses it
     def write_targets(cmd_, args, base):
         """Indices (into the words) of the operands this command writes: for cp, mv, ln and install only the destination."""
         RED = (">", ">>", "&>", "1>", "2>", ">|", "<", "<<", "<<-", "<<<")
@@ -561,7 +568,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
     def walk(words, cands):
         """Judge the words (§5.56 rounds 1-2). A shell's folder can't be known for sure from the text (a cd in a
         subshell, a cd that fails, a cd spelled some way not listed here), so every path is judged from every folder
-        the shell might be in: the copy, and every cd destination named so far. A cd may move within the copy, never
+        the shell might be in: the copy, and every cd destination named so far. A cd may move within the copy or the agent's own notes folder, never
         out of it; a path that leads above the copy (to the agent's own scratch folder or higher) is refused."""
         cmd_pos = True; cmd = None; targets = set(); text_words = set(); noop = set()  # shell_vars is shared: bash -c '...' sees the outer command's variables (round 3 review)
         sure = not any(x in ("(", ")", "|", "|&", "||", "&") or "$(" in x or "`" in x for x in words)  # no subshell or pipe: a cd joined by && really happened if the command goes on
@@ -597,17 +604,25 @@ def bash_problem(cmd, rec, root, critic, role, me):
                     return f"{w}: a write through a link (node_modules, .venv) changes the real project; write in your notes folder instead", cands
                 if any(into_project(p_, c) for p_ in pieces for c in cands):
                     return f"{w}: a write into the real project, outside your copy; write in your copy or your notes folder", cands
+            if (cmd_pos or w != bare) and bare == "set":
+                sargs = []
+                for x in words[i + 1:i + 5]:
+                    if x in SEP: break
+                    sargs.append(x)
+                if any(re.fullmatch(r"-[A-Za-z]*P[A-Za-z]*", x) for x in sargs) or any(a == "-o" and b == "physical" for a, b in zip(sargs, sargs[1:])):
+                    return f"set -P / set -o physical makes a later cd follow links out of your copy: leave the shell's physical mode off, inside {payload}", cands  # the same hole as cd -P, set once for the whole command
             if (cmd_pos or w != bare) and bare in ("cd", "pushd", "chdir"):
                 args = []
                 for x in words[i + 1:i + 4]:
                     if x in SEP: break  # a bare cd goes home; the next command is never its folder
                     args.append(x)
                 arg = next((x for x in args if not x.startswith("-")), "~")
+                if any(re.fullmatch(r"-[LPe@]*P[LPe@]*", x) for x in args): return f"cd -P ({arg}) follows links out of your copy: use a plain cd inside {payload}, or your notes folder", cands  # -P walks node_modules and any link physically, so the destination the guard judges is not where the shell lands
                 skip = next((i + 1 + k for k, x in enumerate(args) if x == arg), None)  # the destination was judged here, from the folders before the cd
                 new = []
                 for c in cands:
                     dest = pathlib.Path(os.path.normpath(os.path.join(str(c), os.path.expanduser(arg))))  # by the path's words, not its links: node_modules is a link to the project's own
-                    if not inside(dest): return f"a cd out of your workspace ({arg}): work inside {payload}", cands
+                    if not inside(dest) and not in_notes(dest): return f"a cd out of your workspace ({arg}): work inside {payload}, or your notes folder", cands
                     new.append(dest)
                 follows = next((x for x in words[i + 1:] if x in SEP), None)
                 if sure and follows == "&&" and all(x.is_dir() for x in new): cands = list(dict.fromkeys(new))  # cd X && ...: X exists, so the rest runs in X (a failed cd stops the chain)

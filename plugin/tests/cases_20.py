@@ -45,6 +45,27 @@ def _(d):
         line = next(l for l in (p / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("Reviewers:"))
         assert ("maximum effort asked for" in line) is asked, line
 
+@test("reviewer notes: a reviewer may cd into its own notes folder to run a probe it wrote there; a cd anywhere else outside its copy is still refused")
+def _(d):
+    p = _proj11(d); C = _c11(); rec = _ws(p, "r1"); ws = rec["payload"]
+    for cmd in (f"cd {ws} && cd ../notes && python3 -c 1", f"cd {ws} && cd ../notes/pkg && ls", f"cd {ws} && mkdir -p ../notes/pkg && cd ../notes && python3 -c 1"):
+        out = _rg(p, "Bash", command=cmd); assert "deny" not in out and "cut" not in out, (cmd, out)
+    for cmd in (f"cd {ws} && cd ../../.. && ls", f"cd {ws} && cd ../notes/.. && ls", f"cd {ws} && cd ../notes/../.. && ls", f"cd {ws} && cd {p}/.critic && ls"):
+        out = _rg(p, "Bash", command=cmd); assert "deny" in out and "cd out of your workspace" in out, (cmd, out)
+    for cmd in (f"cd {ws} && cd ../notes-x && ls", f"cd {ws} && cd ../notes2 && ls"):  # a folder that only starts with "notes" is not the notes folder
+        out = _rg(p, "Bash", command=cmd); assert "deny" in out and "cd out of your workspace" in out, (cmd, out)
+    notes = pathlib.Path(ws).parent / "notes"; notes.mkdir(exist_ok=True)
+    try: os.symlink(p / ".critic", notes / "l")  # a link made in notes that leads into .critic/
+    except OSError: raise Skip("no symlinks here (Windows without the right): the link cases cannot be set up")
+    out = _rg(p, "Bash", command=f"cd {ws} && cd ../notes/l && cat ledger.json"); assert "deny" in out and "cd out of your workspace" in out, out
+    nm = pathlib.Path(ws) / "node_modules"
+    if not nm.exists(): os.symlink(p, nm)  # the copy's node_modules is a link to the project's own
+    out = _rg(p, "Bash", command=f"cd {ws} && cd -P node_modules/.. && cat .critic/reviews/review-A.json"); assert "deny" in out and "cd -P" in out, out
+    for cmd in (f"cd {ws} && set -P && cd node_modules/.. && cat .critic/ledger.json", f"cd {ws} && set -o physical && cd node_modules/.. && ls", f"cd {ws} && set -eP && cd node_modules/.. && ls"):  # the shell's own physical mode does what cd -P does
+        out = _rg(p, "Bash", command=cmd); assert "deny" in out and "physical" in out, (cmd, out)
+    out = _rg(p, "Bash", command=f"cd {ws} && set -e && python3 -c 1"); assert "deny" not in out and "cut" not in out, out  # an ordinary set is fine
+    assert C.listed(p, "r1", "cut") == [], "a refused cd is blocked, never cut"
+
 @test("PR 70: one root AGENTS.md carries every design invariant and the test-file rule; none ships inside plugin/; CONTRIBUTING names the real newest test part", repo=True)
 def _(d):
     root = REPO / "AGENTS.md"
