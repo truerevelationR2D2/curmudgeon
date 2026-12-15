@@ -375,6 +375,8 @@ def bash_problem(cmd, rec, root, critic, role, me):
     LEAD = {"builtin", "command", "time", "eval", "exec", "nohup", "env", "if", "while", "until", "!", "then", "do", "else", "elif", "sudo"}  # a command still follows these
     pay = pathlib.Path(payload); ws_ = fold(payload); own = fold(pay.parent)
     inside = lambda q: fold(q) == ws_ or fold(q).startswith(ws_ + os.sep)
+    notes_ = fold(pay.parent / "notes")
+    in_notes = lambda q: fold(q) == notes_ or fold(q).startswith(notes_ + os.sep)  # the agent's own notes folder, where the reviewer prompt tells it to keep probes
     try: real_ws = fold(pay.resolve())
     except (OSError, RuntimeError): real_ws = ws_
     PROCS = {"ps", "pgrep", "pstree", "top", "htop", "lsof", "pidof", "fuser"}
@@ -607,7 +609,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
                 new = []
                 for c in cands:
                     dest = pathlib.Path(os.path.normpath(os.path.join(str(c), os.path.expanduser(arg))))  # by the path's words, not its links: node_modules is a link to the project's own
-                    if not inside(dest): return f"a cd out of your workspace ({arg}): work inside {payload}", cands
+                    if not inside(dest) and not in_notes(dest): return f"a cd out of your workspace ({arg}): work inside {payload}, or your notes folder", cands
                     new.append(dest)
                 follows = next((x for x in words[i + 1:] if x in SEP), None)
                 if sure and follows == "&&" and all(x.is_dir() for x in new): cands = list(dict.fromkeys(new))  # cd X && ...: X exists, so the rest runs in X (a failed cd stops the chain)

@@ -44,3 +44,12 @@ def _(d):
         r = run(S / "critic_merge.py", "apply", str(hook_verdicts(p, [])), cwd=p); assert r.returncode == 0, r.stderr[-400:]
         line = next(l for l in (p / ".critic/counts.md").read_text(encoding="utf-8").splitlines() if l.startswith("Reviewers:"))
         assert ("maximum effort asked for" in line) is asked, line
+
+@test("reviewer notes: a reviewer may cd into its own notes folder to run a probe it wrote there; a cd anywhere else outside its copy is still refused")
+def _(d):
+    p = _proj11(d); C = _c11(); rec = _ws(p, "r1"); ws = rec["payload"]
+    for cmd in (f"cd {ws} && cd ../notes && python3 -c 1", f"cd {ws} && cd ../notes/pkg && ls", f"cd {ws} && mkdir -p ../notes/pkg && cd ../notes && python3 -c 1"):
+        out = _rg(p, "Bash", command=cmd); assert "deny" not in out and "cut" not in out, (cmd, out)
+    for cmd in (f"cd {ws} && cd ../../.. && ls", f"cd {ws} && cd ../notes/.. && ls", f"cd {ws} && cd ../notes/../.. && ls", f"cd {ws} && cd {p}/.critic && ls"):
+        out = _rg(p, "Bash", command=cmd); assert "deny" in out and "cd out of your workspace" in out, (cmd, out)
+    assert C.listed(p, "r1", "cut") == [], "a refused cd is listed as blocked, never cut"
