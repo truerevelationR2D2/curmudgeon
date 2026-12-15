@@ -56,9 +56,12 @@ def _(d):
         out = _rg(p, "Bash", command=cmd); assert "deny" in out and "cd out of your workspace" in out, (cmd, out)
     notes = pathlib.Path(ws).parent / "notes"; notes.mkdir(exist_ok=True)
     try: os.symlink(p / ".critic", notes / "l")  # a link made in notes that leads into .critic/
-    except OSError: return  # no symlinks here (Windows without the right): the rest cannot be set up
+    except OSError: raise Skip("no symlinks here (Windows without the right): the link cases cannot be set up")
     out = _rg(p, "Bash", command=f"cd {ws} && cd ../notes/l && cat ledger.json"); assert "deny" in out and "cd out of your workspace" in out, out
     nm = pathlib.Path(ws) / "node_modules"
     if not nm.exists(): os.symlink(p, nm)  # the copy's node_modules is a link to the project's own
     out = _rg(p, "Bash", command=f"cd {ws} && cd -P node_modules/.. && cat .critic/reviews/review-A.json"); assert "deny" in out and "cd -P" in out, out
+    for cmd in (f"cd {ws} && set -P && cd node_modules/.. && cat .critic/ledger.json", f"cd {ws} && set -o physical && cd node_modules/.. && ls", f"cd {ws} && set -eP && cd node_modules/.. && ls"):  # the shell's own physical mode does what cd -P does
+        out = _rg(p, "Bash", command=cmd); assert "deny" in out and "physical" in out, (cmd, out)
+    out = _rg(p, "Bash", command=f"cd {ws} && set -e && python3 -c 1"); assert "deny" not in out and "cut" not in out, out  # an ordinary set is fine
     assert C.listed(p, "r1", "cut") == [], "a refused cd is blocked, never cut"

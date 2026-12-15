@@ -534,7 +534,7 @@ def bash_problem(cmd, rec, root, critic, role, me):
             if code and starts_from(cmd, raw=True): return f"{n} with code that lists folders from a path it builds out of character codes or escapes (chr(47), '\\x2f'): reviewers and verifiers work on code in their copy (03 §5.57 item 18)"  # the raw text: the words lose their backslashes before they are split
             if any(reaches(c) for c in code): return f"{n} with code that names the project's .critic/ or Curmudgeon's own records: reviewers and verifiers work on code in their copy (audit Q01)"
         return None
-    real_root = fold(pathlib.Path(root).resolve()); real_notes = fold((pay.parent / "notes").resolve())
+    real_root = fold(pathlib.Path(root).resolve())  # real_notes is set above, where in_notes uses it
     def write_targets(cmd_, args, base):
         """Indices (into the words) of the operands this command writes: for cp, mv, ln and install only the destination."""
         RED = (">", ">>", "&>", "1>", "2>", ">|", "<", "<<", "<<-", "<<<")
@@ -604,6 +604,13 @@ def bash_problem(cmd, rec, root, critic, role, me):
                     return f"{w}: a write through a link (node_modules, .venv) changes the real project; write in your notes folder instead", cands
                 if any(into_project(p_, c) for p_ in pieces for c in cands):
                     return f"{w}: a write into the real project, outside your copy; write in your copy or your notes folder", cands
+            if (cmd_pos or w != bare) and bare == "set":
+                sargs = []
+                for x in words[i + 1:i + 5]:
+                    if x in SEP: break
+                    sargs.append(x)
+                if any(re.fullmatch(r"-[A-Za-z]*P[A-Za-z]*", x) for x in sargs) or any(a == "-o" and b == "physical" for a, b in zip(sargs, sargs[1:])):
+                    return f"set -P / set -o physical makes a later cd follow links out of your copy: leave the shell's physical mode off, inside {payload}", cands  # the same hole as cd -P, set once for the whole command
             if (cmd_pos or w != bare) and bare in ("cd", "pushd", "chdir"):
                 args = []
                 for x in words[i + 1:i + 4]:
