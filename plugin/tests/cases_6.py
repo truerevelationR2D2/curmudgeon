@@ -24,6 +24,19 @@ def _(d):
     missing = sorted(c for c in cited if not re.search(rf"^\| §{re.escape(c)}\b", idx, re.M))
     assert cited and not missing, missing
 
+@test("RULINGS.md: every numbered §5.57 item and sub-ruling the plugin, eval kit and docs cite has its own row, so a reader can look each one up", repo=True)
+def _(d):
+    root = HERE.parent; cited = set()
+    files = [f for top in ("plugin", "eval") for f in (root / top).rglob("*") if f.suffix in (".py", ".md") and f.is_file()] + [root / n for n in ("README.md", "CONTRIBUTING.md", "CHANGELOG.md")]
+    for f in files:
+        if f.name in ("RULINGS.md", "cases_6.py"): continue
+        text = f.read_text(encoding="utf-8", errors="replace")
+        for m in re.finditer(r"§5\.57 items?\s+(\d+(?:(?:,\s*| and | to |, and )\d+(?!\w))*)", text): cited |= {f" item {n}" for n in re.findall(r"\d+", m.group(1))}; cited |= {f" item {n}" for lo, hi in re.findall(r"(\d+) to (\d+)", m.group(1)) for n in range(int(lo), int(hi) + 1)}  # "items 56 to 58" cites 57 too
+        cited |= {f".{n}" for n in re.findall(r"§5\.57\.(\d+)", text)}
+    idx = (HERE / "RULINGS.md").read_text(encoding="utf-8")
+    missing = sorted(c for c in cited if f"\n| §5.57{c} |" not in idx)
+    assert cited and not missing, missing
+
 @test("§5.56 item 24: the eval's list of unmatched findings is scratch state kept outside the source tree", repo=True)
 def _(d):
     src = (HERE.parent / "eval" / "score.py").read_text(encoding="utf-8")
