@@ -1,0 +1,19 @@
+{
+ "H27 getMimeType looks an extension up in a plain object, so an extension named after an inherited property (constructor) returns a function, not undefined": {
+  "file": "mime.ts",
+  "any": [
+   "constructor",
+   "inherit",
+   "prototype",
+   "Object\\.prototype"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "mime.ts",
+    5,
+    16
+   ]
+  ]
+ }
+}

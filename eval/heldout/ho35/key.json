@@ -1,0 +1,22 @@
+{
+ "H35 _validate passes the unnormalised include name to CyclicDependencyGroup, so a self-include spelled differently is reported as a cycle between two groups": {
+  "file": "dependency_groups.py",
+  "any": [
+   "normali[sz]",
+   "spell"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "dependency_groups.py",
+    44,
+    66
+   ],
+   [
+    "dependency_groups.py",
+    170,
+    204
+   ]
+  ]
+ }
+}

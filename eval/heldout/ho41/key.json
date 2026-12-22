@@ -1,0 +1,18 @@
+{
+ "H41 escape_string returns str(s), which calls an overridden __str__ on a str subclass, so dumps writes that text and not the string's characters": {
+  "file": "_utils.py",
+  "any": [
+   "__str__",
+   "subclass",
+   "StrEnum"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "_utils.py",
+    144,
+    157
+   ]
+  ]
+ }
+}

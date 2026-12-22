@@ -1,0 +1,19 @@
+{
+ "H39 ListConfig.index asserts on negative or out-of-range bounds instead of normalising them the way list.index does": {
+  "file": "listconfig.py",
+  "any": [
+   "negative",
+   "assert",
+   "bounds",
+   "out.?of.?range"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "listconfig.py",
+    376,
+    397
+   ]
+  ]
+ }
+}

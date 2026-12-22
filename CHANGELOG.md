@@ -2,6 +2,10 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## Unreleased: 16 more held-out cases (21 December 2026; no change to how a review runs)
+
+- `eval/heldout/` grew from 25 cases to 41 (03 §5.57 item 89). ho26 to ho41 are real fixes made in November and December 2026 in hono, valibot, fastify, qs, tinydb, packaging, h3, immer, omegaconf, Python-Markdown and tomlkit, all MIT, BSD or Apache-2.0, each with its source and licence recorded. Their keys were written after the 21 December runs on them, and the folder's README says so.
+
 ## 5.10.6: a maximum-effort option on top of the full tier (03 §5.57 item 81)
 
 - `/curmudgeon:review deep max [what]`, or `critic_run.py begin --tier full --max-effort`, runs the full tier with every reviewer at maximum reasoning effort. It's off by default, the skill never turns it on by itself, and with a lighter tier it's refused. With no `--tier` it means full. `critic_run.py next` then says to start each reviewer with the Agent tool's `effort` parameter set to `max` (Claude Code 2.1.292 or later), and counts.md's Reviewers line says it was asked for. It's asked for per run: a later plain run doesn't inherit it.

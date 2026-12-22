@@ -1,0 +1,18 @@
+{
+ "H31 normalizeSchema treats a body content schema of false as missing and throws, though false is a valid JSON Schema": {
+  "file": "schemas.js",
+  "any": [
+   "false",
+   "boolean schema",
+   "falsy"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "schemas.js",
+    59,
+    92
+   ]
+  ]
+ }
+}

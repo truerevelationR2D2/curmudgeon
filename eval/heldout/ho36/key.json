@@ -1,0 +1,21 @@
+{
+ "H36 isCacheMatch parses If-Modified-Since with new Date(), so a value that is not a valid HTTP-date is honoured instead of ignored": {
+  "file": "cache.ts",
+  "any": [
+   "(in|not a |non-?)valid",
+   "non-?HTTP",
+   "parseHTTPDate",
+   "new Date",
+   "ISO",
+   "not HTTP.?dates?"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "cache.ts",
+    29,
+    49
+   ]
+  ]
+ }
+}

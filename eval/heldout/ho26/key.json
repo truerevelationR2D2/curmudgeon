@@ -1,0 +1,16 @@
+{
+ "H26 writeSSE checks event and id for line breaks but not retry, so a retry value with a newline injects extra SSE fields": {
+  "file": "sse.ts",
+  "any": [
+   "retry"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "sse.ts",
+    18,
+    45
+   ]
+  ]
+ }
+}
