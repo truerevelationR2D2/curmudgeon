@@ -37,7 +37,7 @@ def log(kind, what, answer):
         if D.is_symlink() or d.is_symlink() or not D.is_dir(): return
         d.mkdir(exist_ok=True); f = d / "requests.jsonl"
         if f.is_symlink(): return
-        with open(f, "a", encoding="utf-8") as fh: fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "what": critic_findings.redact_secrets(what)[:300], "answer": answer}) + "\n")
+        with open(f, "a", encoding="utf-8") as fh: fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "what": critic_findings.redact_secrets(what)[:300], "answer": critic_findings.redact_secrets(str(answer))[:300]}) + "\n")
     except OSError: pass
 
 def bases():

@@ -259,8 +259,9 @@ def _(d):
     token = "gh" + "p_" + "a1B2" * 9
     for grep in (f"--grep=API_TOKEN={value}", "--grep=" + "x" * 270 + " " + token):  # the second one is cut in the middle of the token: mask first, then cut
         run(S / "critic_proctor.py", "ask", "git", "log", grep, cwd=pathlib.Path(ws), env={"CRITIC_ROOT": ""})
+    run(S / "critic_proctor.py", "ask", "git", f"API_TOKEN={value}", cwd=pathlib.Path(ws), env={"CRITIC_ROOT": ""})  # refused: the reason repeats the request
     log = (p / ".critic/proctor/requests.jsonl").read_text(encoding="utf-8")
-    assert log.count("--grep") == 2 and value not in log and token[:8] not in log and "[redacted]" in log, log[-700:]
+    assert log.count("--grep") == 2 and "refused" in log and value not in log and token[:8] not in log and "[redacted]" in log, log[-700:]
 
 @test("5.5.0 blind round on the proctor: two voided reviews' same finding is one finding; a fresh reviewer's clean record replaces a voided one's; a voided-only packet asks for a run; the scan marks every file it writes and every row")
 def _(d):

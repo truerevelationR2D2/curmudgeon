@@ -31,7 +31,7 @@ def _(d):
     for f in files:
         if f.name in ("RULINGS.md", "cases_6.py"): continue
         text = f.read_text(encoding="utf-8", errors="replace")
-        for m in re.finditer(r"§5\.57 items?\s+(\d+(?:(?:,\s*| and | to |, and )\d+(?!\w))*)", text): cited |= {f" item {n}" for n in re.findall(r"\d+", m.group(1))}
+        for m in re.finditer(r"§5\.57 items?\s+(\d+(?:(?:,\s*| and | to |, and )\d+(?!\w))*)", text): cited |= {f" item {n}" for n in re.findall(r"\d+", m.group(1))}; cited |= {f" item {n}" for lo, hi in re.findall(r"(\d+) to (\d+)", m.group(1)) for n in range(int(lo), int(hi) + 1)}  # "items 56 to 58" cites 57 too
         cited |= {f".{n}" for n in re.findall(r"§5\.57\.(\d+)", text)}
     idx = (HERE / "RULINGS.md").read_text(encoding="utf-8")
     missing = sorted(c for c in cited if f"\n| §5.57{c} |" not in idx)
