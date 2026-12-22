@@ -22,6 +22,7 @@ import json, os, pathlib, re, sys, time
 sys.path.insert(0, str(pathlib.Path(__file__).resolve().parent))
 import utf8io  # UTF-8 output on Windows too (03 §5.57 item 20)
 import safegit
+import critic_findings  # redact_secrets: the request log is masked like the run log (PRIVACY.md)
 
 ROOT = pathlib.Path(__import__("projroot").project_of(os.getcwd())).resolve(); D = ROOT / ".critic"  # never CRITIC_ROOT: the reviewer it polices could set that (5.5.0 blind round)
 MAX = 200 * 1024
@@ -36,7 +37,7 @@ def log(kind, what, answer):
         if D.is_symlink() or d.is_symlink() or not D.is_dir(): return
         d.mkdir(exist_ok=True); f = d / "requests.jsonl"
         if f.is_symlink(): return
-        with open(f, "a", encoding="utf-8") as fh: fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "what": what[:300], "answer": answer}) + "\n")
+        with open(f, "a", encoding="utf-8") as fh: fh.write(json.dumps({"at": time.strftime("%Y-%m-%d %H:%M:%S"), "kind": kind, "what": critic_findings.redact_secrets(what)[:300], "answer": answer}) + "\n")
     except OSError: pass
 
 def bases():
