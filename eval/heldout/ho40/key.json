@@ -1,0 +1,19 @@
+{
+ "H40 run only checks that an id attribute exists, so a heading whose id has no value (None) crashes the toc extension": {
+  "file": "toc.py",
+  "any": [
+   "None",
+   "valueless",
+   "empty id",
+   "attr_list"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "toc.py",
+    387,
+    438
+   ]
+  ]
+ }
+}

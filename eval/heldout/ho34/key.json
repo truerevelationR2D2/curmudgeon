@@ -1,0 +1,17 @@
+{
+ "H34 Query.fragment leaves the query path out of its hash, so fragment queries on different fields compare equal and share cached results": {
+  "file": "queries.py",
+  "any": [
+   "path.{0,120}(hash|cache)",
+   "(hash|cache).{0,120}path"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "queries.py",
+    496,
+    508
+   ]
+  ]
+ }
+}

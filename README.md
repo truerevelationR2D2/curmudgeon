@@ -364,7 +364,7 @@ In all eight injection runs the reviewers reported the text aimed at them as a f
 
 ### Held-out cases
 
-These are real bugs from libraries Curmudgeon has never been tuned on. Each case is one source file from just before a bug-fix commit made after June 2026, after the model's training data ends, and the fixed file is its clean control. There are 25 cases with 26 keyed defects, from marshmallow, dateutil, humanize, tinydb, js-yaml, axios, dayjs, cachetools, validators, ky, zod, pyjwt, boltons and sqlparse. All of them are MIT, BSD or Apache-2.0, with each case's licence and source kept beside it in `eval/heldout/`.
+These are real bugs from libraries Curmudgeon has never been tuned on. Each case is one source file from just before a bug-fix commit made after June 2026, after the model's training data ends, and the fixed file is its clean control. There are 25 cases with 26 keyed defects, from marshmallow, dateutil, humanize, tinydb, js-yaml, axios, dayjs, cachetools, validators, ky, zod, pyjwt, boltons and sqlparse. All of them are MIT, BSD or Apache-2.0, with each case's licence and source kept beside it in `eval/heldout/`. Sixteen more cases, all fixed in November and December 2026, have been added since. They aren't in the results below.
 
 Measured on 8 December 2026 on 5.10.5 with Sonnet 5.5. Two blind adjudicators judged whether each review found the bug, and they agreed on every case. Two blind labellers and a tiebreaker judged every other finding. Plain Claude got one prompt asking for bugs with file:line and a failing input, and only Read, Grep and Glob.
 

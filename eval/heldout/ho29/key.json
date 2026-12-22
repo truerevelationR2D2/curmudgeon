@@ -1,0 +1,19 @@
+{
+ "H29 replaceUrlParam can turn a path into a network path (//host) when a parameter is empty or starts with a slash, so the request goes to another host": {
+  "file": "utils.ts",
+  "any": [
+   "network.?path",
+   "protocol.?relative",
+   "(another|other|different|attacker'?s?|external|change the|new) (host|origin|server)",
+   "host"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "utils.ts",
+    18,
+    24
+   ]
+  ]
+ }
+}

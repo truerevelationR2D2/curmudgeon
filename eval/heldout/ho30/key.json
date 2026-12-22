@@ -1,0 +1,19 @@
+{
+ "H30 stringify wraps a string in quotes without escaping it, so two different inputs can share one cache key": {
+  "file": "_LruCache.ts",
+  "any": [
+   "escap",
+   "quot",
+   "delimit",
+   "separator"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "_LruCache.ts",
+    36,
+    60
+   ]
+  ]
+ }
+}

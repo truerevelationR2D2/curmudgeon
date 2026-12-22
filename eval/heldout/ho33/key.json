@@ -1,0 +1,19 @@
+{
+ "H33 stringify with arrayFormat comma joins an array holding only an empty string to '' and then turns it into null": {
+  "file": "stringify.js",
+  "any": [
+   "empty string",
+   "\\[''\\]",
+   "\\[\"\"\\]",
+   "\\|\\| null"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "stringify.js",
+    76,
+    217
+   ]
+  ]
+ }
+}
