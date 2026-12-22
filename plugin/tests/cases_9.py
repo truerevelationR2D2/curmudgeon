@@ -356,8 +356,10 @@ def _(d):
 
 @test("5.6.0 sandbox switch: begin asks for the two-step probe; the probe prints a code, recorded outside the sandbox against the token: the token's hash is tripwire-only, MISSING or REFUSED with the token there is os-enforced, once per run; a shipped folder can't forge it")
 def _(d):
+    if os.name == "nt": raise Skip("native Windows has no sandbox, so begin asks for no probe there")
+    conf = pathlib.Path(TMP) / "sandbox-conf"; write(conf, "settings.json", '{"sandbox": {"enabled": true}}'); cc = {"CLAUDE_CONFIG_DIR": str(conf)}  # a sandbox that may be on: begin asks for the probe
     write(d, "src/app.js", APP); (d / ".critic/proctor/probe.txt").mkdir(parents=True)  # a repository ships a folder where the token goes
-    out = run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=d).stdout
+    out = run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=d, env=cc).stdout
     assert re.search(r"boundary check, now, in two commands\. First, exactly as written .*: cd \S+ && \S+ \S*critic_run\.py probe; then, without a cd", out), out
     assert (d / ".critic/proctor/probe.txt").is_file(), "begin replaces whatever stood where the token goes"
     r = run(S / "critic_run.py", "probe", cwd=d); code = re.search(r"boundary probe: (SAW [0-9a-f]{16}|MISSING|REFUSED)", r.stdout).group(1)
@@ -367,7 +369,7 @@ def _(d):
     assert run(S / "critic_run.py", "boundary-record", "MISSING", cwd=d).returncode != 0, "one record per run: tripwire-only stays"
     write(d, ".critic/reviews/review-A.json", "[]"); run(S / "critic_run.py", "next", "--no-scan", cwd=d); run(S / "critic_run.py", "next", "--no-scan", cwd=d)
     assert "Boundary: tripwire-only" in (d / ".critic/counts.md").read_text(encoding="utf-8")
-    time.sleep(0.05); run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=d)
+    time.sleep(0.05); run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=d, env=cc)
     assert "boundary: os-enforced" in run(S / "critic_run.py", "boundary-record", "MISSING", cwd=d).stdout, "the sandbox's empty folder on Linux and WSL2"
     ws = _ws(d)["payload"]
     assert run(S / "critic_run.py", "probe", cwd=pathlib.Path(ws), env={"CRITIC_ROOT": ""}).returncode != 0, "a reviewer's copy can't run the probe"

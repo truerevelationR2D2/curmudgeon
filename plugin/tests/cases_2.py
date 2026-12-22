@@ -380,13 +380,13 @@ def _(d):
     assert "five solutions, ranked best to worst" in guide and guide.count("\n1. **Remove the need.**") == 1 and "5. **Accept, document and watch.**" in guide
     assert "WHACK-A-MOLE" in (HERE / "skills/fix/SKILL.md").read_text(encoding="utf-8") and "escalation.md" in (HERE / "skills/fix/SKILL.md").read_text(encoding="utf-8")
 
-@test("5.0 SC-30 and SC-32: briefs share one byte-identical prefix and differ only in letter and order; begin prints the scan to run in the background")
+@test("5.0 SC-30 and SC-32: briefs share one byte-identical prefix and differ only in letter and order; begin runs the scan and prints the command a page needs")
 def _(d):
     for n in "abcdef": write(d, f"src/{n}.js", "export const x = 1;\n")
     write(d, ".critic/scan/report.md", "SCAN-SECRET"); write(d, ".critic/reviews/review-B.json", '[{"title": "OTHER-REVIEW"}]')
     run(S / "critic_ledger.py", "decision", "Prices are in cents", cwd=d)
     out = run(S / "critic_run.py", "begin", "--files", *[f"src/{n}.js" for n in "abcdef"], "--tier", "full", cwd=d).stdout
-    assert "run_in_background" in out and re.search(r"critic_scan\.py \S+ --root \S+ --only \S*\.critic/scan-only\.txt", out) and ".critic/briefs/brief-B.md" in out, out
+    assert "the scripted checks are done" in out and re.search(r"critic_scan\.py \S+ --root \S+ --only \S*\.critic/scan-only\.txt", out) and ".critic/briefs/brief-B.md" in out, out
     assert sorted((d / ".critic/scan-only.txt").read_text(encoding="utf-8").split()) == [f"src/{n}.js" for n in "abcdef"]
     b = {x: (d / f".critic/briefs/brief-{x}.md").read_text(encoding="utf-8") for x in "ABC"}
     pre = {x: b[x].split("\n---\n")[0] for x in "ABC"}

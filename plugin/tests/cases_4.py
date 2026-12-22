@@ -20,6 +20,7 @@ def _tally3(d, a, b, c, *extra):
 def _(d):
     write(d, "src/a.js", "function go(input) {\n  return eval(input);\n}\n")
     run(S / "critic_run.py", "begin", "--files", "src/a.js", "--tier", "lite", cwd=d)
+    (d / ".critic/scan/report.json").unlink()  # as when begin stopped waiting for the checks
     write(d, ".critic/reviews/review-A.json", "[]")
     out = run(S / "critic_run.py", "next", cwd=d).stdout
     assert "have not written a report" in out and not (d / ".critic/tally.json").exists(), "the tally waits for this run's scan: " + out
@@ -34,6 +35,7 @@ def _(d):
     assert "Critical 0 · High 1 · Medium 0 · Low 0 · total 1" in (d / ".critic/counts.md").read_text(encoding="utf-8"), (d / ".critic/counts.md").read_text(encoding="utf-8")
     e = d / "noscan"; write(e, "src/a.js", "function go(input) {\n  return eval(input);\n}\n")
     run(S / "critic_run.py", "begin", "--files", "src/a.js", "--tier", "lite", cwd=e); write(e, ".critic/reviews/review-A.json", "[]")
+    (e / ".critic/scan/report.json").unlink()  # as when the checks can't run
     run(S / "critic_run.py", "next", "--no-scan", cwd=e)
     c = (e / ".critic/counts.md").read_text(encoding="utf-8")
     assert c.splitlines()[2].startswith("DEGRADED: the scripted checks did not run"), c
@@ -291,6 +293,7 @@ def _(d):
 @test("§5.56 round 2: waiting for a scan names the command to run, the outside brief allows a two-line quote for a short line, and a variant verdict is judged against its own packet")
 def _(d):
     write(d, "src/app.js", APP); run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=d); write(d, ".critic/reviews/review-A.json", "[]")
+    (d / ".critic/scan/report.json").unlink()  # as when begin stopped waiting for the checks
     out = run(S / "critic_run.py", "next", cwd=d).stdout
     assert re.search(r"critic_scan\.py \S+ --root \S+", out), out
     assert "under 12 characters, quote it together with the next line" in (S / "critic_outside.py").read_text(encoding="utf-8")
@@ -346,6 +349,7 @@ def _(d):
     assert "amount not validated before write" in titles, titles
     e = d / "scan"; write(e, "src/app.js", APP); write(e, "legacy/old.js", "function f(code) {\n  return eval(code);\n}\n")
     run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "lite", cwd=e); write(e, ".critic/reviews/review-A.json", "[]")
+    (e / ".critic/scan/report.json").unlink()  # as when begin stopped waiting for the checks
     out = run(S / "critic_run.py", "next", cwd=e).stdout
     assert re.search(r"--only \S*\.critic/scan-only\.txt", out), out
     g = d / "late"; write(g, "src/app.js", APP); run(S / "critic_run.py", "begin", "--files", "src/app.js", "--tier", "full", cwd=g); run(S / "critic_scan.py", ".", "--root", ".", cwd=g)

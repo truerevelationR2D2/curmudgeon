@@ -2021,7 +2021,7 @@ def _(d):
     brief = (d / ".critic/briefs/brief-A.md").read_text(encoding="utf-8")
     assert not re.search(r"(?<![/\w.~-])python3 ", (out + brief).replace(exe, "")), ("no bare python3 in what the lead or a reviewer is told to run", out[-600:])
     assert f"{exe} " in out and f"{exe} " in brief, (exe, out[-600:])
-    m = re.search(r"while the reviewers work: (.+?) \(add --page", out)
+    m = re.search(r"unless a page needs the browser checks: (.+?) --page <page>", out)
     assert m, out
     sh = shutil.which("sh")
     if not sh: raise Skip("needs sh (Git Bash on Windows)")
@@ -2081,7 +2081,7 @@ def _(d):
     r = subprocess.run([sys.executable, str(S / "critic_run.py"), "status"], cwd=inside, capture_output=True, text=True, encoding="utf-8", env=e, timeout=120)
     assert "no run is active" not in r.stdout and r.returncode == 0, ("self-review: a script started in .critic/briefs sees the project's run", r.stdout[-300:], r.stderr[-300:])
     assert not (inside / ".critic").exists(), ("nothing makes a .critic inside .critic/briefs", sorted(p.name for p in inside.iterdir()))
-    m = re.search(r"while the reviewers work: (.+?) \(add --page", out); assert m, out
+    m = re.search(r"unless a page needs the browser checks: (.+?) --page <page>", out); assert m, out
     sh = shutil.which("sh")
     if not sh: raise Skip("needs sh (Git Bash on Windows)")
     shutil.rmtree(d / ".critic/scan", ignore_errors=True)

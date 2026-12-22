@@ -634,6 +634,7 @@ def _(d):
 def _(d):
     write(d, "a.js", T('const k = "@LIVE@";\neval(x);\n'))
     assert run(S / "critic_run.py", "begin", "--tier", "lite", "--files", "a.js", cwd=d).returncode == 0
+    (d / ".critic/scan/report.json").unlink()  # as when begin stopped waiting for the checks
     assert "has not written" in run(S / "critic_run.py", "early", cwd=d).stdout
     run(S / "critic_scan.py", ".", "--root", ".", cwd=d)
     out = run(S / "critic_run.py", "next", cwd=d).stdout

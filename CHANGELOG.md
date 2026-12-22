@@ -2,6 +2,15 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.7: a cheaper lead, with the evidence rules unchanged (03 §5.57 item 89)
+
+The session that runs a review (the lead) re-reads its whole conversation on every request, so each step it no longer takes saves money. Three steps are gone. What the reviewers and verifiers see, how votes are counted and what is verified are as before.
+- **`begin` and `plan` no longer stop on a folder with no changes.** With no `--files` and nothing changed in git (or no repository), the whole folder is the payload: what git tracks, or every text file where there is no repository. Before, `begin` stopped with "nothing changed" and had to be run again with `--files`. Past 60 files or 8,000 lines it stops, gives the size and asks for `--files`.
+- **`begin` runs the scripted checks itself** and prints their FAIL rows (it takes `--page` too). They took 0.7 to 0.8 seconds on the test apps. If they need more than 60 seconds, it stops them and prints the background command, as before.
+- **The boundary probe is skipped where the answer is known.** On native Windows, or when no Claude Code settings file here mentions a sandbox, `begin` records `tripwire-only`, with the reason. Any mention, a settings file that can't be read, or `boundary require` still gets the probe, and `os-enforced` is still recorded only from a probe.
+- **The dedup agent starts only when it could merge something.** One reviewer's findings are never merged with each other, so in a lite run with no scanner row and no outside answer it could change nothing. In 145 saved lite runs it had started 104 times and couldn't have changed the count in any of them.
+- Tests in `plugin/tests/cases_21.py`, each failing on 5.10.6.
+
 ## 5.10.6: a maximum-effort option on top of the full tier (03 §5.57 item 81)
 
 - `/curmudgeon:review deep max [what]`, or `critic_run.py begin --tier full --max-effort`, runs the full tier with every reviewer at maximum reasoning effort. It's off by default, the skill never turns it on by itself, and with a lighter tier it's refused. With no `--tier` it means full. `critic_run.py next` then says to start each reviewer with the Agent tool's `effort` parameter set to `max` (Claude Code 2.1.292 or later), and counts.md's Reviewers line says it was asked for. It's asked for per run: a later plain run doesn't inherit it.

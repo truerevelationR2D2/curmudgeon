@@ -531,6 +531,11 @@ def tally(paths):
         r, _, f = mem[0]
         by_file.setdefault(f["file"] or "(no file)", []).append({"id": r, "also": [x for x, _, _ in mem[1:]], "line": f["line"], "title": f["title"], "quote": f.get("quote", "")[:200]})
     cands = sum(len(v) for v in by_file.values()) if len(parts) > 1 else 0
+    # One source's findings are never merged with each other (split_same_reviewer, §5.56), so when every finding left came
+    # from one source (a single reviewer, with no scanner row and no outside answer) no grouping can change the count:
+    # the dedup agent has nothing to do and isn't started (03 §5.57 item 89).
+    can_merge = cands > 0 and len({ri for mem in parts for _, ri, _ in mem}) > 1
+    out["dedup_can_merge"] = can_merge
     (D).mkdir(parents=True, exist_ok=True)
     from critic_findings import proctor_mark  # the proctor (03 §5.57 item 35): a reviewer's tool output showing one of these marks read the file
     dmk = proctor_mark(ROOT, "the dedup candidates")
@@ -618,7 +623,7 @@ def tally(paths):
           f"noted as like past dismissals {sum(1 for f in out['kept'] + out['contested'] if f.get('memory_note'))}")
     print(f"verification packets: {len(list(vd.glob('*.json')))} in {vd.relative_to(ROOT)}")
     if out["outside"]: print("outside reviewer: {raised} raised, {accepted} passed the contract and quote checks ({lines_corrected} at a corrected line), {matched_ours} matched ours, {only_outside} only theirs (all sent to verification)".format(**out["outside"]))
-    if groups is None and cands: print(f"dedup: {cands} finding(s) listed in .critic/dedup-candidates.json; have a dedup agent group them, then rerun tally with --groups")
+    if groups is None and can_merge: print(f"dedup: {cands} finding(s) listed in .critic/dedup-candidates.json; have a dedup agent group them, then rerun tally with --groups")
     return 0
 
 VERIFIER_LOG = []

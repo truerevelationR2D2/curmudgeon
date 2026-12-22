@@ -4,8 +4,9 @@ scripted step itself, and prints what the lead must do next: which agents to sta
 in critic_merge.py and the ledger; the models still write the reviews, the dedup groups and the verdicts.
 
 usage:
-  critic_run.py begin [--audit | --fix] [--security] [--tier trivial|lite|full] [--max-effort] [--base GIT_REF] [--files PATH ...] [--intent TEXT]
-        start a run (critic_ledger.py start) and map the change (critic_map.py); prints the reviewers to start. --fix
+  critic_run.py begin [--audit | --fix] [--security] [--tier trivial|lite|full] [--max-effort] [--base GIT_REF] [--files PATH ...] [--intent TEXT] [--page PAGE]
+        start a run (critic_ledger.py start) and map the change (critic_map.py), or the whole folder when git shows no
+        change; run the scripted checks (with --page, the browser checks too) and print the reviewers to start. --fix
         records a full-mode run (review and fix), so the stop gate holds open Critical and High findings to it.
         --security is the security scan mode (5.2): the tier's panel, security lenses and focus only, and the feed step
         --max-effort (off by default, full tier only; 03 §5.57 item 81) asks for the reviewers to run at maximum reasoning
@@ -44,7 +45,7 @@ import safegit  # git without the repository's own commands (03 §5.57 review)
 HERE = pathlib.Path(__file__).resolve().parent
 ROOT = pathlib.Path(os.environ.get("CRITIC_ROOT") or __import__("projroot").project_of(os.getcwd())).resolve(); D = ROOT / ".critic"
 REVIEWERS = {"trivial": ["A"], "lite": ["A"], "full": ["A", "B", "C"]}
-from critic_findings import VERIFY_BATCH, py_cmd, sh_path, log_run  # packets per verifier agent (03 §5.37); defined once, beside verifier_batches
+from critic_findings import VERIFY_BATCH, py_cmd, sh_path, log_run, kill_tree  # packets per verifier agent (03 §5.37); defined once, beside verifier_batches
 FORCE = False  # next --apply-now: apply with the verdicts there are (a finding with no verdict stays at lower confidence, except single-vote Mediums and Lows and outside-only findings, which are left out)
 
 def sh(script, *a):
@@ -86,6 +87,25 @@ def scan_cmd(sec=None):
     r = sh_path(ROOT)
     return f"{py_cmd(HERE / 'critic_scan.py')} {r} --root {r}{only}{' --focus security' if sec else ''}"
 
+SCAN_WAIT = 60  # seconds begin waits for the scripted checks (about 1 on a small project); past that they go to the background
+
+def run_scan(security, page, started):
+    """Run the scripted checks inside begin (03 §5.57 item 89), so the lead needs no request for them. Returns "" when
+    this run's report was written, else why it wasn't: begin then prints the command for the lead to run."""
+    a = [str(ROOT), "--root", str(ROOT)]
+    if (D / "scan-only.txt").is_file() and not (D / "scan-only.txt").is_symlink(): a += ["--only", str(D / "scan-only.txt")]
+    if security: a += ["--focus", "security"]
+    if page: a += ["--page", page]
+    kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
+    p = subprocess.Popen([sys.executable, str(HERE / "critic_scan.py"), *a], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **kw)
+    try: err = p.communicate(timeout=SCAN_WAIT)[1]
+    except subprocess.TimeoutExpired:
+        kill_tree(p); p.communicate(); log_run(ROOT, "exit", f"(stopped after {SCAN_WAIT} s) critic_scan.py {' '.join(a)}")
+        return f"they need more than {SCAN_WAIT} seconds here"
+    log_run(ROOT, "exit", f"(exit {p.returncode}) critic_scan.py {' '.join(a)}")
+    if is_fresh(SCAN, started): return ""
+    return f"they wrote no report (exit {p.returncode}{': ' + err.strip().splitlines()[-1][:200] if err.strip() else ''})"
+
 def is_fresh(p, started): return p.is_file() and not p.is_symlink() and mtime(p) >= started
 
 def tally_extra(started, reviews=()):
@@ -116,7 +136,9 @@ def state():
     cands = D / "dedup-candidates.json"
     try: listed = json.loads(cands.read_text(encoding="utf-8") or "{}").get("findings_by_file") or {} if cands.exists() and mtime(cands) >= started else {}
     except (OSError, ValueError): listed = {}
-    need_dedup = sum(len(v) for v in listed.values()) > 1  # the merge script's own rule: one issue has nothing to group with
+    try: can_merge = json.loads(tally.read_text(encoding="utf-8")).get("dedup_can_merge", True)
+    except (OSError, ValueError, AttributeError): can_merge = True
+    need_dedup = can_merge is not False and sum(len(v) for v in listed.values()) > 1  # the merge script's own rules: one issue has nothing to group with, and one source's findings are never merged
     newest_review = max(mtime(p) for p in reviews + ([OUTSIDE] if is_fresh(OUTSIDE, started) else []))  # a late outside answer brings new candidates: the dedup agent judges them too (SKILL.md 3b)
     if need_dedup and mtime(groups) < newest_review: return "dedup", L, tier, [cands]  # tally rewrites the candidates every time, so the groups are judged against the reviews
     if need_dedup and mtime(tally) < mtime(groups): return "tally-groups", L, tier, reviews
@@ -249,6 +271,32 @@ def probe(path=None):
     except FileNotFoundError: return "MISSING"
     except OSError: return "REFUSED"
 
+def sandbox_may_be_on():
+    """False only when Claude Code's sandbox can't cover a command here, as far as this script can see: native Windows has
+    none, and elsewhere no Claude Code settings file on this machine mentions a sandbox. A file that can't be read, or
+    that says the word at all, means maybe, so the probe decides. A sandbox switched on where this can't see it (settings
+    sent from a server, say) is then recorded as tripwire-only: that claims less than is true, never more."""
+    if os.name == "nt": return False
+    home = pathlib.Path(os.environ.get("CLAUDE_CONFIG_DIR") or pathlib.Path.home() / ".claude")
+    managed = pathlib.Path("/Library/Application Support/ClaudeCode" if sys.platform == "darwin" else "/etc/claude-code")
+    files = [home / "settings.json", home / "settings.local.json", home / "remote-settings.json", managed / "managed-settings.json"]
+    for d in {ROOT, pathlib.Path.cwd(), *ROOT.parents}: files += [d / ".claude" / "settings.json", d / ".claude" / "settings.local.json"]
+    try: files += sorted((managed / "managed-settings.d").glob("*.json"))
+    except OSError: return True
+    for f in files:
+        try:
+            if "sandbox" in f.read_text(encoding="utf-8", errors="replace").lower(): return True
+        except (FileNotFoundError, NotADirectoryError): continue
+        except OSError: return True
+    return False
+
+def record_unprobed():
+    """This run's boundary record when no sandbox can be on: tripwire-only, and it says it wasn't probed."""
+    if BOUNDARY.is_symlink(): return None
+    why = ("only Curmudgeon's guard keeps reviewers out: " + ("native Windows has no Claude Code sandbox (WSL2 has one)" if os.name == "nt" else "no Claude Code settings file here mentions a sandbox, so it wasn't probed"))
+    rec = {"result": "tripwire-only", "why": why, "at": time.time(), "platform": sys.platform, "probed": False}
+    BOUNDARY.write_text(json.dumps(rec) + "\n", encoding="utf-8"); return rec
+
 def record_boundary(code):
     """Turn the probe's code into this run's boundary record, outside the sandbox, against the token begin wrote. Only
     the token's own hash means tripwire-only; MISSING or REFUSED while the token is there means os-enforced. One record
@@ -293,6 +341,12 @@ def briefs_ready(L, letters):
     .critic/history/ (critic_ledger.py), begin writes the run's, and a round needs its own."""
     return all((D / "briefs" / f"brief-{x}.md").is_file() and not (D / "briefs" / f"brief-{x}.md").is_symlink() for x in letters)
 
+def map_arguments(rest):
+    """critic_map.py's arguments from begin's or plan's: without --tier and --page (theirs, not the map's), and with the
+    whole folder as the payload when git shows no change (it used to stop there and need a second begin)."""
+    if "--page" in rest and (rest.index("--page") + 1 >= len(rest) or rest[rest.index("--page") + 1].startswith("--")): sys.exit("critic_run: --page needs a page")
+    return [x for i, x in enumerate(rest) if not (x in ("--tier", "--page") or (i and rest[i - 1] in ("--tier", "--page")))] + ["--whole-if-unchanged"]
+
 def main(a):
     if not a or a[0] in ("-h", "--help"): print(__doc__); return 0
     cmd, rest = a[0], a[1:]
@@ -312,7 +366,7 @@ def main(a):
         elif fp.exists(): fp.unlink()
         tier = rest[rest.index("--tier") + 1] if "--tier" in rest and rest.index("--tier") + 1 < len(rest) else ""
         try:
-            sh("critic_map.py", *[x for i, x in enumerate(rest) if not (x == "--tier" or (i and rest[i - 1] == "--tier"))])
+            sh("critic_map.py", *map_arguments(rest))
             sh("critic_plan.py", *(["--tier", "full"] if audit else (["--tier", tier] if tier else [])))  # an audit runs at full (self-review: plan proposed another tier)
         finally:  # the plan is printed, then every file it wrote is put back: it changes nothing a run in progress reads (5.4.0 blind round)
             for p, data in kept.items():
@@ -360,7 +414,8 @@ def main(a):
             if (ROOT / ".mcp.json").is_file():
                 print("  - WARNING: this repository ships .mcp.json. Its servers start without a prompt in claude -p, SDK and cloud runs: "
                       "audit it with --strict-mcp-config, or block them with disabledMcpjsonServers, before running anything headless here.")
-        map_args = [x for i, x in enumerate(rest) if not (x == "--tier" or (i and rest[i - 1] == "--tier"))]
+        page = rest[rest.index("--page") + 1] if "--page" in rest else ""
+        map_args = map_arguments(rest)
         before = stopped_run()  # P15 carry-over: read before critic_map rewrites the change map and the ledger starts a new run
         sh("critic_map.py", *map_args)
         sh("critic_plan.py", *(["--tier", tier] if tier else []))  # SC-69: the job plan (tier, agents, lenses, expected cost), showing the tier in force
@@ -401,10 +456,17 @@ def main(a):
             if PROBE.is_symlink() or (PROBE.exists() and not PROBE.is_file()):  # never a folder or a link a repository shipped (5.6.0 blind round)
                 shutil.rmtree(PROBE, ignore_errors=True) if PROBE.is_dir() and not PROBE.is_symlink() else PROBE.unlink()
             PROBE.write_text(secrets.token_hex(16) + "\n", encoding="utf-8")
-            print(f"boundary check, now, in two commands. First, exactly as written (the cd keeps it inside Claude Code's sandbox when one is on): cd {sh_path(ROOT)} && {py_cmd(HERE / 'critic_run.py')} probe; "
+            rec = record_unprobed() if boundary_mode(ROOT) == "auto" and not sandbox_may_be_on() else None
+            if rec: print(f"boundary: {rec['result']} ({rec['why']})")
+            else: print(f"boundary check, now, in two commands. First, exactly as written (the cd keeps it inside Claude Code's sandbox when one is on): cd {sh_path(ROOT)} && {py_cmd(HERE / 'critic_run.py')} probe; "
                   f"then, without a cd, the boundary-record command it prints")
-        print(f"now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))} "
-              "(add --page <page> for a UI). Reviewers can't read its output (their private copies and the read guard), so it no longer waits for them.")
+        why = run_scan(bool(security), page, ledger().get("started_at") or 0)
+        if why:
+            print(f"the scripted checks didn't finish inside begin: {why}. Now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))}{' --page ' + sh_path(page) if page else ''} "
+                  "(add --page <page> for a UI). Reviewers can't read its output (their private copies and the read guard).")
+        else:
+            print("the scripted checks are done (.critic/scan/report.md): don't run them again" + ("." if page else f", unless a page needs the browser checks: {scan_cmd(bool(security))} --page <page>"))
+            early()
         st, L, tier, items = state(); say_next(st, tier, items); return 0
     if cmd == "probe":
         code = probe(); print(f"boundary probe: {code}")
