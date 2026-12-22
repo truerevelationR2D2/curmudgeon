@@ -1,0 +1,108 @@
+"""Curmudgeon's script tests, part 21: a cheaper lead (03 §5.57 item 89). begin takes a whole folder, runs the setup it
+used to ask the lead for, and the dedup agent starts only when it could merge something. Run plugin/tests/run_tests.py,
+which defines the helpers and runs every part. Not runnable on its own. Each test fails on 5.10.6."""
+
+def _begin21(d, *a, conf=None, tier="lite"):
+    c = conf or pathlib.Path(TMP) / "no-conf"; c.mkdir(parents=True, exist_ok=True)
+    return run(S / "critic_run.py", "begin", "--tier", tier, *a, cwd=d, env={"CLAUDE_CONFIG_DIR": str(c)})
+
+@test("item 89: begin with no git change reviews the whole folder the first time, whether it is a clean repository (what git tracks, nothing it ignores) or no repository at all")
+def _(d):
+    r0 = d / "plain"; write(r0, "src/app.js", APP); write(r0, "node_modules/x/i.js", "var a;\n")
+    r = _begin21(r0); assert r.returncode == 0 and "the whole folder is the payload: 1 file(s)" in r.stdout, r.stdout[-600:] + r.stderr[-300:]
+    assert json.loads((r0 / ".critic/change-map.json").read_text(encoding="utf-8"))["files"] == ["src/app.js"]
+    g = d / "repo"; write(g, "src/app.js", APP); write(g, ".gitignore", "build.js\n"); write(g, "build.js", "var made;\n")
+    G = ["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t"]
+    for c in (["git", "init", "-q", "."], ["git", "add", "src", ".gitignore"], [*G, "commit", "-qm", "Add the list"]): subprocess.run(c, cwd=g, check=True, capture_output=True)
+    r = _begin21(g); assert r.returncode == 0, r.stdout[-600:] + r.stderr[-300:]
+    assert sorted(json.loads((g / ".critic/change-map.json").read_text(encoding="utf-8"))["files"]) == [".gitignore", "src/app.js"], "an ignored file is never the payload"
+    write(g, "src/new.js", "const n = 1;\n"); r = _begin21(g)
+    assert json.loads((g / ".critic/change-map.json").read_text(encoding="utf-8"))["files"] == ["src/new.js"], "a change is still reviewed on its own"
+
+@test("item 89: a whole folder too big to review unasked is refused with its size, nothing is started, and naming the files still works")
+def _(d):
+    for i in range(61): write(d, f"src/f{i}.js", "const a = 1;\n")
+    r = _begin21(d); out = r.stdout + r.stderr
+    assert r.returncode != 0 and "61 files" in out and "--files" in out, out[-500:]
+    assert not (d / ".critic/ledger.json").exists() and not (d / ".critic/briefs").exists(), "no run was started"
+    assert _begin21(d, "--files", "src").returncode == 0
+    m = d / "min"; write(m, "app.js", "var a=1;" * 60_000); r = _begin21(m); assert r.returncode != 0 and "480 KB" in r.stdout + r.stderr, ("one long line is still a big file", r.stdout[-300:] + r.stderr[-300:])
+
+@test("item 89: an empty diff is not always no change: with --base, a repository git can't read, or only a binary file changed, begin never takes the whole folder")
+def _(d):
+    G = ["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t"]; g = d / "g"; write(g, "src/app.js", APP); (g / "logo.png").write_bytes(b"\x89PNG\0\1")
+    for c in (["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "Add the list"]): subprocess.run(c, cwd=g, check=True, capture_output=True)
+    r = run(S / "critic_map.py", "--base", "HEAD", "--whole-if-unchanged", cwd=g); assert r.returncode == 2 and "nothing changed" in r.stdout and not (g / ".critic/change-map.json").exists(), (r.stdout, r.stderr)
+    assert run(S / "critic_map.py", "--whole-if-unchanged", cwd=g).returncode == 0, "the same folder with no --base is taken whole"
+    (g / "logo.png").write_bytes(b"\x89PNG\0\2"); r = _begin21(g); assert r.returncode != 0 and "none this review can read as text" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    ig = d / "ig"; write(ig, "keep.txt", "x\n"); write(ig, ".gitignore", "proj/\n"); write(ig, "proj/app.js", APP)
+    for c in (["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "Start"]): subprocess.run(c, cwd=ig, check=True, capture_output=True)
+    r = _begin21(ig / "proj"); assert r.returncode != 0 and "tracks no text file here" in r.stderr and "--files" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    s = d / "s"; write(s, "src/app.js", APP); write(s, "lib/a.js", "var a;\n")
+    for c in (["git", "init", "-q", "lib"], ["git", "-C", "lib", "add", "."], ["git", "-C", "lib", *G[1:], "commit", "-qm", "One"], ["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "With a submodule"], ["git", "-C", "lib", *G[1:], "commit", "-q", "--allow-empty", "-m", "Two"]): subprocess.run(c, cwd=s, check=True, capture_output=True)
+    r = _begin21(s); assert r.returncode != 0 and "a submodule moved to another commit" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    b = d / "b"; write(b, "src/app.js", APP); write(b, ".git", "gitdir: /nowhere/at/all\n"); r = _begin21(b)
+    assert r.returncode != 0 and "git couldn't read it" in r.stderr and not (b / ".critic/ledger.json").exists(), (r.stdout[-300:], r.stderr[-300:])
+
+@test("item 89: a whole folder isn't a change, so none of its findings is called pre-existing or introduced")
+def _(d):
+    write(d, "src/app.js", APP); _begin21(d); cm = json.loads((d / ".critic/change-map.json").read_text(encoding="utf-8")); assert cm["mode"] == "files" and cm["base"] is None, cm
+    write(d, ".critic/scan/report.json", json.dumps({"findings": [], "degraded": []})); write(d, ".critic/reviews/review-A.json", json.dumps([finding(impact="Medium", verified="executed")]))
+    run(S / "critic_run.py", "next", cwd=d); t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8")); assert len(t["kept"] + t["contested"]) == 1
+    run(S / "critic_run.py", "next", cwd=d); assert "re-existing" not in ((d / ".critic/counts.md").read_text(encoding="utf-8") if (d / ".critic/counts.md").exists() else "") and not any(f.get("origin") for f in t["kept"] + t["contested"])
+
+@test("item 89: begin --page leaves the checks to the lead, with the page in the command, and --page with no page stops before anything is written")
+def _(d):
+    write(d, "src/app.js", APP); r = _begin21(d, "--files", "src/app.js", "--page", "https://test.example/")
+    assert r.returncode == 0 and "yours to run" in r.stdout and "--page https://test.example/" in r.stdout.replace("'", "") and not (d / ".critic/scan/report.json").exists(), r.stdout[-700:]
+    e = d / "e"; write(e, "src/app.js", APP); r = _begin21(e, "--files", "src/app.js", "--page")
+    assert r.returncode != 0 and "--page needs a page" in r.stderr and "Traceback" not in r.stderr and not (e / ".critic").exists(), r.stderr[-300:]
+
+@test("item 89: begin runs the scripted checks itself and shows their FAIL rows, so the lead isn't told to run them; checks that don't finish leave no process or stale report, and the command is printed instead")
+def _(d):
+    write(d, "src/app.js", "function go(input) {\n  return eval(input);\n}\n"); r = _begin21(d, "--files", "src/app.js")
+    assert "the scripted checks are done" in r.stdout and "early results" in r.stdout and "run_in_background" not in r.stdout, r.stdout[-900:]
+    L = json.loads((d / ".critic/ledger.json").read_text(encoding="utf-8")); assert (d / ".critic/scan/report.json").stat().st_mtime >= L["started_at"]
+    write(d, ".critic/reviews/review-A.json", "[]"); n = run(S / "critic_run.py", "next", cwd=d).stdout
+    assert "scripted checks have not written" not in n and "kept 1" in n, n[-500:]
+    import critic_run as cr
+    old = cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE; slow = d / "slow"; write(slow, "critic_scan.py", "import os, time\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'started'), 'w').write(str(os.getpid()))\ntime.sleep(45)\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ended'), 'w').close()\n")
+    try:
+        cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = 3, d, d / ".critic", d / ".critic/scan/report.json", slow
+        t0 = time.time(); why = cr.run_scan(False, t0); took = time.time() - t0
+        assert "need more than 3 seconds" in why and (slow / "started").exists() and took < 30, ("begin didn't wait for the checks", why, took)
+        if os.name != "nt":
+            pid = int((slow / "started").read_text(encoding="utf-8")); time.sleep(0.5)
+            try: os.kill(pid, 0); alive = True
+            except ProcessLookupError: alive = False
+            assert not alive, "the checks were stopped, not left running beside the ones the lead is told to start"
+        cr.SCAN_WAIT, cr.HERE = 60, old[4]; why = cr.run_scan(False, time.time() + 999); assert "wrote no report" in why, "an earlier run's report is never this run's"
+    finally: cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = old
+
+@test("item 89: with no Claude Code sandbox in sight begin records tripwire-only itself, saying it wasn't probed; any mention of a sandbox, an unreadable settings file, or the owner's require still gets the probe")
+def _(d):
+    a = d / "a"; write(a, "src/app.js", APP); r = _begin21(a, "--files", "src/app.js"); b = json.loads((a / ".critic/boundary.json").read_text(encoding="utf-8"))
+    assert b["result"] == "tripwire-only" and b["probed"] is False and " probe;" not in r.stdout and "boundary: tripwire-only" in r.stdout, (b, r.stdout[-700:])
+    if os.name != "nt":
+        c = d / "conf"; write(c, "settings.json", '{"sandbox": {"enabled": true}}')
+        e = d / "e"; write(e, "src/app.js", APP); r = _begin21(e, "--files", "src/app.js", conf=c)
+        assert " probe;" in r.stdout and not (e / ".critic/boundary.json").exists(), "a sandbox that may be on is probed, never assumed"
+        f = d / "f"; write(f, "src/app.js", APP); write(f, ".claude/settings.local.json", '{"sandbox": {}}'); r = _begin21(f, "--files", "src/app.js"); assert " probe;" in r.stdout, r.stdout[-400:]
+        g = d / "g"; write(g, "src/app.js", APP); (g / ".claude/settings.json").mkdir(parents=True); r = _begin21(g, "--files", "src/app.js"); assert " probe;" in r.stdout, "a settings file that can't be read may say anything"
+    h = d / "h"; write(h, "src/app.js", APP); run(S / "critic_ledger.py", "boundary", "require", cwd=h); r = _begin21(h, "--files", "src/app.js")
+    assert " probe;" in r.stdout and not (h / ".critic/boundary.json").exists(), "an owner who requires the boundary always gets the check"
+
+@test("item 89: the dedup agent is asked for only when findings came from more than one source: one reviewer's findings are never merged, so grouping them can't change a count")
+def _(d):
+    two = [finding(impact="High"), finding(impact="Medium", line=4, quote="const price = total * 1.0825;", title="Tax rate is hard-coded", category="logic", failing_case="a customer outside the state is charged 8.25%")]
+    write(d, "src/app.js", APP); _begin21(d, "--files", "src/app.js"); write(d, ".critic/scan/report.json", json.dumps({"findings": [], "degraded": []}))
+    write(d, ".critic/reviews/review-A.json", json.dumps(two)); n = run(S / "critic_run.py", "next", cwd=d).stdout
+    assert "curmudgeon-dedup" not in n and "dedup:" not in n and "curmudgeon-verifier" in n, n[-600:]
+    t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8")); assert t["dedup_can_merge"] is False
+    ids = [x["id"] for L in json.loads((d / ".critic/dedup-candidates.json").read_text(encoding="utf-8"))["findings_by_file"].values() for x in L]
+    before = sorted(f["id"] for f in t["kept"] + t["contested"]); write(d, ".critic/groups.json", json.dumps({"groups": [ids]}))
+    run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--scan", ".critic/scan/report.json", "--groups", ".critic/groups.json", cwd=d)
+    t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8")); assert sorted(f["id"] for f in t["kept"] + t["contested"]) == before and len(before) == 2, "grouping one reviewer's findings changes nothing"
+    e = d / "full"; write(e, "src/app.js", APP); _begin21(e, "--files", "src/app.js", tier="full"); write(e, ".critic/scan/report.json", json.dumps({"findings": [], "degraded": []}))
+    write(e, ".critic/reviews/review-A.json", json.dumps(two[:1])); write(e, ".critic/reviews/review-B.json", json.dumps(two[1:])); write(e, ".critic/reviews/review-C.json", "[]")
+    n = run(S / "critic_run.py", "next", cwd=e).stdout; assert "curmudgeon-dedup" in n, ("two reviewers' findings can be one issue", n[-600:])

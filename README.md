@@ -58,7 +58,7 @@ You can also just say "tear this apart" or "review my work".
 
 Each of these works as typed, in any project.
 
-1. Review a change before you commit it. `/curmudgeon:review` reviews what git shows as changed, or asks what to review if nothing is. It sizes the run to the change, runs the free scripted checks, and writes the teardown to `.critic/last-review.md`. Nothing in your project is changed.
+1. Review a change before you commit it. `/curmudgeon:review` reviews what git shows as changed, or the whole folder if nothing is (up to 60 files, 8,000 lines and 400 KB; past that, or when git can't say what changed, it asks what to review). It sizes the run to the change, runs the free scripted checks, and writes the teardown to `.critic/last-review.md`. Nothing in your project is changed.
 2. Tear apart one file or folder with the full panel. `/curmudgeon:review deep src/payments/` runs three blind reviewers and blind verification on that folder, whatever its size, and lists what it didn't check.
 3. Find and fix, then prove the fix. `/curmudgeon:review fix src/app.js` reviews the file, fixes the findings, and re-checks each fix: it fixes the target, adds no new defect, and keeps working behaviour working. If you don't like the result, `/curmudgeon:fix rollback` puts the file back exactly.
 4. Run a security pass. `/curmudgeon:review security .` points the reviewers at security only and runs the security checks. The first time, it asks whether to build the local vulnerability database. Say no and dependencies are checked offline only.
@@ -119,7 +119,7 @@ The blind reviewers work as described at the top. All three are the same model, 
 
 ### 4. The count
 
-The script drops any finding whose quoted code isn't at the cited line. It keeps findings that two of three reviewers agree on, or that come with an executed failing case. A Critical, High or Medium that only one reviewer raised goes to a blind verifier instead of being dropped, and so does a Low whose quote checked out. A single-vote Medium or Low is kept only if the verifier confirms it. A dedup step merges the same issue worded differently, so the votes count issues, not phrasings.
+The script drops any finding whose quoted code isn't at the cited line. It keeps findings that two of three reviewers agree on, or that come with an executed failing case. A Critical, High or Medium that only one reviewer raised goes to a blind verifier instead of being dropped, and so does a Low whose quote checked out. A single-vote Medium or Low is kept only if the verifier confirms it. A dedup step merges the same issue worded differently, so the votes count issues, not phrasings. It runs only when findings came from more than one source, since one reviewer's findings are never merged with each other.
 
 Reviewers from one model family share blind spots, so there's an optional outside reviewer. In two double-blind tests, another AI's review and Curmudgeon's own overlapped on none of 23 real findings the first time and 2 of 14 the second ([details](docs/double-blind-test.md)). Curmudgeon asks once whether you want one, and the default is no. If you say yes, it writes a brief for that change with the commit, raw file links and an output format, and none of its own findings. You paste the brief into another AI yourself and paste the answer back. Those findings get the same quote check as Curmudgeon's own. One that agrees with Curmudgeon's reviewers counts as one more vote. One that only the outside AI raised always goes to blind verification, and a run Curmudgeon can't see never counts as proof.
 
@@ -290,7 +290,7 @@ In the browser checks it serves your files on `127.0.0.1` and blocks any request
 
 ### Reads
 
-The files under review, and your CI's SARIF or JUnit output if it's there. It never reads its own earlier output as evidence.
+The files under review, and your CI's SARIF or JUnit output if it's there. It also looks in Claude Code's settings files (yours, your organisation's, the project's and those in the folders above it) for the word "sandbox", to know whether the sandbox check is worth running, and keeps nothing from them. It never reads its own earlier output as evidence.
 
 ### Writes
 
