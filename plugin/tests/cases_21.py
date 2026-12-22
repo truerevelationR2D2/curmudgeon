@@ -26,7 +26,31 @@ def _(d):
     assert r.returncode != 0 and "61 files" in out and "--files" in out, out[-500:]
     assert not (d / ".critic/ledger.json").exists() and not (d / ".critic/briefs").exists(), "no run was started"
     assert _begin21(d, "--files", "src").returncode == 0
-    assert run(S / "critic_map.py", "--base", "HEAD", "--whole-if-unchanged", cwd=d / "src").returncode in (0, 2)
+    m = d / "min"; write(m, "app.js", "var a=1;" * 60_000); r = _begin21(m); assert r.returncode != 0 and "480 KB" in r.stdout + r.stderr, ("one long line is still a big file", r.stdout[-300:] + r.stderr[-300:])
+
+@test("item 89: an empty diff is not always no change: with --base, a repository git can't read, or only a binary file changed, begin never takes the whole folder")
+def _(d):
+    G = ["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t"]; g = d / "g"; write(g, "src/app.js", APP); (g / "logo.png").write_bytes(b"\x89PNG\0\1")
+    for c in (["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "Add the list"]): subprocess.run(c, cwd=g, check=True, capture_output=True)
+    r = run(S / "critic_map.py", "--base", "HEAD", "--whole-if-unchanged", cwd=g); assert r.returncode == 2 and "nothing changed" in r.stdout and not (g / ".critic/change-map.json").exists(), (r.stdout, r.stderr)
+    assert run(S / "critic_map.py", "--whole-if-unchanged", cwd=g).returncode == 0, "the same folder with no --base is taken whole"
+    (g / "logo.png").write_bytes(b"\x89PNG\0\2"); r = _begin21(g); assert r.returncode != 0 and "none this review can read as text" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    b = d / "b"; write(b, "src/app.js", APP); write(b, ".git", "gitdir: /nowhere/at/all\n"); r = _begin21(b)
+    assert r.returncode != 0 and "git couldn't read it" in r.stderr and not (b / ".critic/ledger.json").exists(), (r.stdout[-300:], r.stderr[-300:])
+
+@test("item 89: a whole folder isn't a change, so none of its findings is called pre-existing or introduced")
+def _(d):
+    write(d, "src/app.js", APP); _begin21(d); cm = json.loads((d / ".critic/change-map.json").read_text(encoding="utf-8")); assert cm["mode"] == "files" and cm["base"] is None, cm
+    write(d, ".critic/scan/report.json", json.dumps({"findings": [], "degraded": []})); write(d, ".critic/reviews/review-A.json", json.dumps([finding(impact="Medium", verified="executed")]))
+    run(S / "critic_run.py", "next", cwd=d); t = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8")); assert len(t["kept"] + t["contested"]) == 1
+    run(S / "critic_run.py", "next", cwd=d); assert "re-existing" not in ((d / ".critic/counts.md").read_text(encoding="utf-8") if (d / ".critic/counts.md").exists() else "") and not any(f.get("origin") for f in t["kept"] + t["contested"])
+
+@test("item 89: begin --page leaves the checks to the lead, with the page in the command, and --page with no page stops before anything is written")
+def _(d):
+    write(d, "src/app.js", APP); r = _begin21(d, "--files", "src/app.js", "--page", "https://test.example/")
+    assert r.returncode == 0 and "yours to run" in r.stdout and "--page https://test.example/" in r.stdout.replace("'", "") and not (d / ".critic/scan/report.json").exists(), r.stdout[-700:]
+    e = d / "e"; write(e, "src/app.js", APP); r = _begin21(e, "--files", "src/app.js", "--page")
+    assert r.returncode != 0 and "--page needs a page" in r.stderr and "Traceback" not in r.stderr and not (e / ".critic").exists(), r.stderr[-300:]
 
 @test("item 89: begin runs the scripted checks itself and shows their FAIL rows, so the lead isn't told to run them; checks that don't finish leave no process or stale report, and the command is printed instead")
 def _(d):
@@ -36,12 +60,13 @@ def _(d):
     write(d, ".critic/reviews/review-A.json", "[]"); n = run(S / "critic_run.py", "next", cwd=d).stdout
     assert "scripted checks have not written" not in n and "kept 1" in n, n[-500:]
     import critic_run as cr
-    old = cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN
+    old = cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE; slow = d / "slow"; write(slow, "critic_scan.py", "import os, time\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'started'), 'w').close()\ntime.sleep(45)\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ended'), 'w').close()\n")
     try:
-        cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN = 0.01, d, d / ".critic", d / ".critic/scan/report.json"
-        why = cr.run_scan(False, "", time.time()); assert "seconds" in why, why
-        cr.SCAN_WAIT = 60; why = cr.run_scan(False, "", time.time() + 999); assert "wrote no report" in why, "an earlier run's report is never this run's"
-    finally: cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN = old
+        cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = 3, d, d / ".critic", d / ".critic/scan/report.json", slow
+        t0 = time.time(); why = cr.run_scan(False, t0); took = time.time() - t0
+        assert "need more than 3 seconds" in why and (slow / "started").exists() and took < 30 and not (slow / "ended").exists(), ("the checks were stopped, not waited for", why, took)
+        cr.SCAN_WAIT, cr.HERE = 60, old[4]; why = cr.run_scan(False, time.time() + 999); assert "wrote no report" in why, "an earlier run's report is never this run's"
+    finally: cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = old
 
 @test("item 89: with no Claude Code sandbox in sight begin records tripwire-only itself, saying it wasn't probed; any mention of a sandbox, an unreadable settings file, or the owner's require still gets the probe")
 def _(d):

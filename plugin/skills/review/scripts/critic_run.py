@@ -6,7 +6,8 @@ in critic_merge.py and the ledger; the models still write the reviews, the dedup
 usage:
   critic_run.py begin [--audit | --fix] [--security] [--tier trivial|lite|full] [--max-effort] [--base GIT_REF] [--files PATH ...] [--intent TEXT] [--page PAGE]
         start a run (critic_ledger.py start) and map the change (critic_map.py), or the whole folder when git shows no
-        change; run the scripted checks (with --page, the browser checks too) and print the reviewers to start. --fix
+        change; run the scripted checks (with --page, print the command for them instead: a browser takes longer) and
+        print the reviewers to start. --fix
         records a full-mode run (review and fix), so the stop gate holds open Critical and High findings to it.
         --security is the security scan mode (5.2): the tier's panel, security lenses and focus only, and the feed step
         --max-effort (off by default, full tier only; 03 §5.57 item 81) asks for the reviewers to run at maximum reasoning
@@ -89,18 +90,20 @@ def scan_cmd(sec=None):
 
 SCAN_WAIT = 60  # seconds begin waits for the scripted checks (about 1 on a small project); past that they go to the background
 
-def run_scan(security, page, started):
+def run_scan(security, started):
     """Run the scripted checks inside begin (03 §5.57 item 89), so the lead needs no request for them. Returns "" when
     this run's report was written, else why it wasn't: begin then prints the command for the lead to run."""
     a = [str(ROOT), "--root", str(ROOT)]
     if (D / "scan-only.txt").is_file() and not (D / "scan-only.txt").is_symlink(): a += ["--only", str(D / "scan-only.txt")]
     if security: a += ["--focus", "security"]
-    if page: a += ["--page", page]
     kw = {"creationflags": subprocess.CREATE_NEW_PROCESS_GROUP} if os.name == "nt" else {"start_new_session": True}
     p = subprocess.Popen([sys.executable, str(HERE / "critic_scan.py"), *a], cwd=ROOT, stdin=subprocess.DEVNULL, stdout=subprocess.DEVNULL, stderr=subprocess.PIPE, text=True, encoding="utf-8", errors="replace", **kw)
     try: err = p.communicate(timeout=SCAN_WAIT)[1]
     except subprocess.TimeoutExpired:
-        kill_tree(p); p.communicate(); log_run(ROOT, "exit", f"(stopped after {SCAN_WAIT} s) critic_scan.py {' '.join(a)}")
+        kill_tree(p)
+        try: p.communicate(timeout=10)
+        except (subprocess.TimeoutExpired, ValueError): pass  # something it started still holds the pipe: never wait for it
+        log_run(ROOT, "exit", f"(stopped after {SCAN_WAIT} s) critic_scan.py {' '.join(a)}")
         return f"they need more than {SCAN_WAIT} seconds here"
     log_run(ROOT, "exit", f"(exit {p.returncode}) critic_scan.py {' '.join(a)}")
     if is_fresh(SCAN, started): return ""
@@ -381,6 +384,7 @@ def main(a):
         audit = "--audit" in rest; fix = "--fix" in rest and not audit; security = "--security" in rest
         replace = "--replace" in rest
         rest, max_effort = max_effort_tier([x for x in rest if x not in ("--audit", "--fix", "--security", "--replace")], audit)
+        map_args = map_arguments(rest); page = rest[rest.index("--page") + 1] if "--page" in rest else ""  # a --page with no page stops here, before anything is written
         if not replace:  # before anything is written: a second session on one checkout stops here, not half way (SC-84)
             import critic_ledger as _cl
             live = _cl.live_agents(ledger())
@@ -414,8 +418,6 @@ def main(a):
             if (ROOT / ".mcp.json").is_file():
                 print("  - WARNING: this repository ships .mcp.json. Its servers start without a prompt in claude -p, SDK and cloud runs: "
                       "audit it with --strict-mcp-config, or block them with disabledMcpjsonServers, before running anything headless here.")
-        page = rest[rest.index("--page") + 1] if "--page" in rest else ""
-        map_args = map_arguments(rest)
         before = stopped_run()  # P15 carry-over: read before critic_map rewrites the change map and the ledger starts a new run
         sh("critic_map.py", *map_args)
         sh("critic_plan.py", *(["--tier", tier] if tier else []))  # SC-69: the job plan (tier, agents, lenses, expected cost), showing the tier in force
@@ -460,12 +462,12 @@ def main(a):
             if rec: print(f"boundary: {rec['result']} ({rec['why']})")
             else: print(f"boundary check, now, in two commands. First, exactly as written (the cd keeps it inside Claude Code's sandbox when one is on): cd {sh_path(ROOT)} && {py_cmd(HERE / 'critic_run.py')} probe; "
                   f"then, without a cd, the boundary-record command it prints")
-        why = run_scan(bool(security), page, ledger().get("started_at") or 0)
+        why = "a page's browser checks take longer" if page else run_scan(bool(security), ledger().get("started_at") or 0)
         if why:
-            print(f"the scripted checks didn't finish inside begin: {why}. Now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))}{' --page ' + sh_path(page) if page else ''} "
+            print(f"the scripted checks are yours to run: {why}. Now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))}{' --page ' + sh_path(page) if page else ''} "
                   "(add --page <page> for a UI). Reviewers can't read its output (their private copies and the read guard).")
         else:
-            print("the scripted checks are done (.critic/scan/report.md): don't run them again" + ("." if page else f", unless a page needs the browser checks: {scan_cmd(bool(security))} --page <page>"))
+            print("the scripted checks are done (.critic/scan/report.md): don't run them again, unless a page needs the browser checks: " + f"{scan_cmd(bool(security))} --page <page>")
             early()
         st, L, tier, items = state(); say_next(st, tier, items); return 0
     if cmd == "probe":

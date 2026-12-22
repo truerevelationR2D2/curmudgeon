@@ -5,7 +5,8 @@ can break. Written to .critic/change-map.md (kept separate from the findings).
 usage: critic_map.py [--files PATH ...] [--base GIT_REF] [--intent "what the change is meant to do"] [--whole-if-unchanged]
 Without --files it uses `git diff --name-only` against --base (default HEAD), plus untracked files.
 --whole-if-unchanged (critic_run.py begin and plan pass it): when git shows no change, or there is no repository, the
-whole folder is the payload, up to WHOLE_FILES files and WHOLE_LINES lines; past that it asks for --files.
+whole folder is the payload, up to WHOLE_FILES files, WHOLE_LINES lines and WHOLE_BYTES bytes; past that, or when git
+can't say what changed, it asks for --files.
 
 Tier: trivial (≤2 files, <20 changed lines, nothing sensitive), else lite: lite is the default (03 §5.57 item 39).
 Anything sensitive, >10 files or >400 lines adds a suggestion of the full tier, with the reasons, that the plan shows in
@@ -32,7 +33,7 @@ def git(*a):
 
 READ_CAP = 20_000  # characters read from one file for the sensitivity check; nothing is ever read whole
 LINE_CAP = 20 * 1024 * 1024  # bytes scanned to count a file's lines
-WHOLE_FILES, WHOLE_LINES = 60, 8000  # a whole folder nobody named: past either, the user names the files, so a large review never starts by itself
+WHOLE_FILES, WHOLE_LINES, WHOLE_BYTES = 60, 8000, 400_000  # a whole folder nobody named: past any of them (a minified file is one line), the user names the files, so a large review never starts by itself
 SKIP_DIRS = {".critic", ".git", "node_modules", "__pycache__"}
 
 def is_binary(p):
@@ -115,11 +116,20 @@ def folder_files(p):
     """Every text file under a folder: workflows, scripts, SQL and config too."""
     return [q.relative_to(ROOT).as_posix() for q in p.rglob("*") if q.is_file() and not q.is_symlink() and not (SKIP_DIRS & set(q.relative_to(ROOT).parts)) and not is_binary(q)]
 
-def whole_folder():
-    """The project's own files when nothing changed: what git tracks (so nothing it ignores), or every text file when git
-    tracks nothing here."""
+def git_state():
+    """What git says about the project before a whole folder is taken as the payload: "none" (no repository), "clean",
+    "changed" (a change the map can't list, such as an image swapped for another) or "unreadable" (a repository git
+    won't or can't read: another user owns it, or git isn't installed). An empty diff alone can mean any of the four."""
+    try: r = safegit.run(["status", "--porcelain", "--", ".", ":(exclude).critic"], cwd=ROOT, capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace")
+    except Exception: r = None
+    if r is not None and r.returncode == 0: return "changed" if r.stdout.strip() else "clean"
+    return "unreadable" if any((d / ".git").exists() for d in (ROOT, *ROOT.parents)) else "none"
+
+def whole_folder(state):
+    """The project's own files when nothing changed: what git tracks (so nothing it ignores), or every text file when
+    there is no repository."""
+    if state == "none": return folder_files(ROOT)
     tracked = [x for x in git("ls-files", "-z", "--", ".").split("\0") if x]
-    if not tracked: return folder_files(ROOT)
     return [x for x in tracked if not (SKIP_DIRS & set(pathlib.PurePosixPath(x).parts)) and (ROOT / x).is_file() and not (ROOT / x).is_symlink() and not is_binary(ROOT / x)]
 
 def changed(base):
@@ -209,11 +219,15 @@ def main(a):
         files, lines, deleted = changed(base); touched = changed_text(base, files + deleted)
     whole = False
     if not files and not deleted and "--whole-if-unchanged" in a and "--files" not in a and "--base" not in a:
-        files = whole_folder(); lines = {x: count_lines(ROOT / x) for x in files}; touched = {}
-        if len(files) > WHOLE_FILES or sum(lines.values()) > WHOLE_LINES:
-            print(f"critic_map: git shows no change here, and the whole folder is {len(files)} files and {sum(lines.values())} lines, too much to review without being asked. Name what to review with --files", file=sys.stderr); return 2
+        gs = git_state(); why = "there is no git repository here" if gs == "none" else "git shows no change here"
+        if gs == "unreadable": print("critic_map: this folder is in a git repository, but git couldn't read it (another user may own it, or git isn't installed), so what changed is unknown. Name what to review with --files", file=sys.stderr); return 2
+        if gs == "changed": print("critic_map: git shows changes here, but none this review can read as text (an image or another binary file, say). Name what to review with --files", file=sys.stderr); return 2
+        files = whole_folder(gs); lines = {x: count_lines(ROOT / x) for x in files}; touched = {}
+        size = sum((ROOT / x).stat().st_size for x in files)
+        if len(files) > WHOLE_FILES or sum(lines.values()) > WHOLE_LINES or size > WHOLE_BYTES:
+            print(f"critic_map: {why}, and the whole folder is {len(files)} files, {sum(lines.values())} lines and {size // 1000} KB, too much to review without being asked. Name what to review with --files", file=sys.stderr); return 2
         whole = bool(files)
-        if whole: print(f"critic_map: git shows no change here, so the whole folder is the payload: {len(files)} file(s), {sum(lines.values())} lines")
+        if whole: print(f"critic_map: {why}, so the whole folder is the payload: {len(files)} file(s), {sum(lines.values())} lines")
     if not files and not deleted: print("critic_map: nothing changed and no --files given"); return 2
     if not intent and "--files" not in a and base != "HEAD":  # commits since --base: their messages describe the change
         intent = "From the commit messages since " + base + ": " + git("log", "--pretty=%s", f"{base}..HEAD").strip().replace("\n", "; ")[:600]
@@ -267,7 +281,7 @@ def main(a):
         md += ["", "## Map", "```mermaid", "graph LR"] + [f'  "{u}" --> "{t}"' for u, t in edges] + ["```"]
     md += ["", "## Not reviewed", "_Filled in by Curmudgeon: files skipped for budget, binary or generated files, checks that could not run._"]
     D.mkdir(parents=True, exist_ok=True); (D / "change-map.md").write_text("\n".join(md) + "\n", encoding="utf-8")
-    from_git = "--files" not in a
+    from_git = "--files" not in a and not whole  # a whole folder isn't a change: its findings are neither introduced nor pre-existing
     untracked = set(git("ls-files", "-z", "--others", "--exclude-standard").split("\0")) if from_git else set()  # NUL-separated: names with spaces or quotes stay whole (audit F-a9c4ecf9)
     # deleted_text is masked: a deleted file can hold a secret (Qodo on #17)
     (D / "change-map.json").write_text(json.dumps({"tier": tier, "suggest": suggest, "files": order, "deleted": deleted, "deleted_text": {x: masked_head(touched.get(x, "")) for x in deleted}, "lines": total, "sensitive": {x: sens[x] for x in files + deleted}, "radius": radius, "intent": intent,

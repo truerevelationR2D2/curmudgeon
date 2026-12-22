@@ -58,7 +58,7 @@ You can also just say "tear this apart" or "review my work".
 
 Each of these works as typed, in any project.
 
-1. Review a change before you commit it. `/curmudgeon:review` reviews what git shows as changed, or asks what to review if nothing is. It sizes the run to the change, runs the free scripted checks, and writes the teardown to `.critic/last-review.md`. Nothing in your project is changed.
+1. Review a change before you commit it. `/curmudgeon:review` reviews what git shows as changed, or the whole folder if nothing is (up to 60 files, 8,000 lines and 400 KB; past that it asks what to review). It sizes the run to the change, runs the free scripted checks, and writes the teardown to `.critic/last-review.md`. Nothing in your project is changed.
 2. Tear apart one file or folder with the full panel. `/curmudgeon:review deep src/payments/` runs three blind reviewers and blind verification on that folder, whatever its size, and lists what it didn't check.
 3. Find and fix, then prove the fix. `/curmudgeon:review fix src/app.js` reviews the file, fixes the findings, and re-checks each fix: it fixes the target, adds no new defect, and keeps working behaviour working. If you don't like the result, `/curmudgeon:fix rollback` puts the file back exactly.
 4. Run a security pass. `/curmudgeon:review security .` points the reviewers at security only and runs the security checks. The first time, it asks whether to build the local vulnerability database. Say no and dependencies are checked offline only.
@@ -290,7 +290,7 @@ In the browser checks it serves your files on `127.0.0.1` and blocks any request
 
 ### Reads
 
-The files under review, and your CI's SARIF or JUnit output if it's there. It never reads its own earlier output as evidence.
+The files under review, and your CI's SARIF or JUnit output if it's there. It also looks in Claude Code's settings files (yours, the project's and your organisation's) for the word "sandbox", to know whether the sandbox check is worth running, and keeps nothing from them. It never reads its own earlier output as evidence.
 
 ### Writes
 

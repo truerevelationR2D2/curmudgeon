@@ -1,6 +1,6 @@
 # Curmudgeon privacy policy
 
-Last updated: 8 December 2026. This applies to Curmudgeon 5.4.0 and later, the free, open-source (MIT) review plugin for Claude Code at https://github.com/truerevelationR2D2/curmudgeon.
+Last updated: 22 December 2026. This applies to Curmudgeon 5.4.0 and later, the free, open-source (MIT) review plugin for Claude Code at https://github.com/truerevelationR2D2/curmudgeon.
 
 ## What Curmudgeon collects
 
@@ -38,7 +38,7 @@ That is a tripwire, not a sandbox. A program determined to reach the network can
 
 Keeping reviewers blind works the same way. Curmudgeon refuses the reads of its private records (`.critic/`, `~/.curmudgeon`) that it can recognise: written-out paths, wildcards, recursive searches, `../` climbs and listings from the top of the disk. Every way past it that someone finds gets patched, but a check that reads the text of commands can't promise to catch them all.
 
-Claude Code's own sandbox (`sandbox.filesystem.denyRead`, on macOS, Linux and WSL2) is a boundary the operating system enforces. Each run checks whether it's on with one probe command that tries to read `.critic/`, and the report says os-enforced or tripwire-only. The probe is skipped, and the run recorded as tripwire-only, on native Windows (which has no such sandbox) and when none of Claude Code's settings files on your machine (yours, the project's and your organisation's) contains the word "sandbox". That word is all Curmudgeon looks for in them there; nothing from them is kept or printed. If it isn't on, Curmudgeon offers once to write the sandbox settings into this project's `.claude/settings.local.json`, and writes them only if you say yes. Those settings keep reviewers' commands out of `.critic/` and `~/.curmudgeon`, and Curmudgeon's own scripts keep working as before.
+Claude Code's own sandbox (`sandbox.filesystem.denyRead`, on macOS, Linux and WSL2) is a boundary the operating system enforces. Each run checks whether it's on with one probe command that tries to read `.critic/`, and the report says os-enforced or tripwire-only. The probe is skipped, and the run recorded as tripwire-only, on native Windows (which has no such sandbox) and when none of Claude Code's settings files on your machine (yours, your organisation's, the project's and those in the folders above it) contains the word "sandbox". That word is all Curmudgeon looks for in them there; nothing from them is kept or printed. If it isn't on, Curmudgeon offers once to write the sandbox settings into this project's `.claude/settings.local.json`, and writes them only if you say yes. Those settings keep reviewers' commands out of `.critic/` and `~/.curmudgeon`, and Curmudgeon's own scripts keep working as before.
 
 Behind both, the proctor reads each reviewer's own transcript on your machine when it finishes, and voids a review whose agent saw another reviewer's work or the scan. That check only reads, and nothing in it is sent anywhere.
 
