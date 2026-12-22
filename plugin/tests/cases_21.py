@@ -35,6 +35,12 @@ def _(d):
     r = run(S / "critic_map.py", "--base", "HEAD", "--whole-if-unchanged", cwd=g); assert r.returncode == 2 and "nothing changed" in r.stdout and not (g / ".critic/change-map.json").exists(), (r.stdout, r.stderr)
     assert run(S / "critic_map.py", "--whole-if-unchanged", cwd=g).returncode == 0, "the same folder with no --base is taken whole"
     (g / "logo.png").write_bytes(b"\x89PNG\0\2"); r = _begin21(g); assert r.returncode != 0 and "none this review can read as text" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    ig = d / "ig"; write(ig, "keep.txt", "x\n"); write(ig, ".gitignore", "proj/\n"); write(ig, "proj/app.js", APP)
+    for c in (["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "Start"]): subprocess.run(c, cwd=ig, check=True, capture_output=True)
+    r = _begin21(ig / "proj"); assert r.returncode != 0 and "tracks no text file here" in r.stderr and "--files" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
+    s = d / "s"; write(s, "src/app.js", APP); write(s, "lib/a.js", "var a;\n")
+    for c in (["git", "init", "-q", "lib"], ["git", "-C", "lib", "add", "."], ["git", "-C", "lib", *G[1:], "commit", "-qm", "One"], ["git", "init", "-q", "."], ["git", "add", "."], [*G, "commit", "-qm", "With a submodule"], ["git", "-C", "lib", *G[1:], "commit", "-q", "--allow-empty", "-m", "Two"]): subprocess.run(c, cwd=s, check=True, capture_output=True)
+    r = _begin21(s); assert r.returncode != 0 and "a submodule moved to another commit" in r.stderr, (r.stdout[-300:], r.stderr[-300:])
     b = d / "b"; write(b, "src/app.js", APP); write(b, ".git", "gitdir: /nowhere/at/all\n"); r = _begin21(b)
     assert r.returncode != 0 and "git couldn't read it" in r.stderr and not (b / ".critic/ledger.json").exists(), (r.stdout[-300:], r.stderr[-300:])
 
@@ -60,11 +66,16 @@ def _(d):
     write(d, ".critic/reviews/review-A.json", "[]"); n = run(S / "critic_run.py", "next", cwd=d).stdout
     assert "scripted checks have not written" not in n and "kept 1" in n, n[-500:]
     import critic_run as cr
-    old = cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE; slow = d / "slow"; write(slow, "critic_scan.py", "import os, time\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'started'), 'w').close()\ntime.sleep(45)\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ended'), 'w').close()\n")
+    old = cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE; slow = d / "slow"; write(slow, "critic_scan.py", "import os, time\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'started'), 'w').write(str(os.getpid()))\ntime.sleep(45)\nopen(os.path.join(os.path.dirname(os.path.abspath(__file__)), 'ended'), 'w').close()\n")
     try:
         cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = 3, d, d / ".critic", d / ".critic/scan/report.json", slow
         t0 = time.time(); why = cr.run_scan(False, t0); took = time.time() - t0
-        assert "need more than 3 seconds" in why and (slow / "started").exists() and took < 30 and not (slow / "ended").exists(), ("the checks were stopped, not waited for", why, took)
+        assert "need more than 3 seconds" in why and (slow / "started").exists() and took < 30, ("begin didn't wait for the checks", why, took)
+        if os.name != "nt":
+            pid = int((slow / "started").read_text(encoding="utf-8")); time.sleep(0.5)
+            try: os.kill(pid, 0); alive = True
+            except ProcessLookupError: alive = False
+            assert not alive, "the checks were stopped, not left running beside the ones the lead is told to start"
         cr.SCAN_WAIT, cr.HERE = 60, old[4]; why = cr.run_scan(False, time.time() + 999); assert "wrote no report" in why, "an earlier run's report is never this run's"
     finally: cr.SCAN_WAIT, cr.ROOT, cr.D, cr.SCAN, cr.HERE = old
 

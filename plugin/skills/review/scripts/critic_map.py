@@ -118,9 +118,10 @@ def folder_files(p):
 
 def git_state():
     """What git says about the project before a whole folder is taken as the payload: "none" (no repository), "clean",
-    "changed" (a change the map can't list, such as an image swapped for another) or "unreadable" (a repository git
+    "changed" (a change the map can't list: an image swapped for another, a submodule moved to another commit, which git
+    reads from its pointer without entering it) or "unreadable" (a repository git
     won't or can't read: another user owns it, or git isn't installed). An empty diff alone can mean any of the four."""
-    try: r = safegit.run(["status", "--porcelain", "--", ".", ":(exclude).critic"], cwd=ROOT, capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace")
+    try: r = safegit.run(["status", "--porcelain", "--ignore-submodules=dirty", "--", ".", ":(exclude).critic"], cwd=ROOT, capture_output=True, text=True, timeout=20, encoding="utf-8", errors="replace")
     except Exception: r = None
     if r is not None and r.returncode == 0: return "changed" if r.stdout.strip() else "clean"
     return "unreadable" if any((d / ".git").exists() for d in (ROOT, *ROOT.parents)) else "none"
@@ -221,8 +222,10 @@ def main(a):
     if not files and not deleted and "--whole-if-unchanged" in a and "--files" not in a and "--base" not in a:
         gs = git_state(); why = "there is no git repository here" if gs == "none" else "git shows no change here"
         if gs == "unreadable": print("critic_map: this folder is in a git repository, but git couldn't read it (another user may own it, or git isn't installed), so what changed is unknown. Name what to review with --files", file=sys.stderr); return 2
-        if gs == "changed": print("critic_map: git shows changes here, but none this review can read as text (an image or another binary file, say). Name what to review with --files", file=sys.stderr); return 2
-        files = whole_folder(gs); lines = {x: count_lines(ROOT / x) for x in files}; touched = {}
+        if gs == "changed": print("critic_map: git shows changes here, but none this review can read as text (an image or another binary file, or a submodule moved to another commit). Name what to review with --files", file=sys.stderr); return 2
+        files = whole_folder(gs)
+        if not files and gs == "clean": print("critic_map: this folder is inside a git repository that tracks no text file here (an ignored folder, say). Name what to review with --files", file=sys.stderr); return 2
+        lines = {x: count_lines(ROOT / x) for x in files}; touched = {}
         size = sum((ROOT / x).stat().st_size for x in files)
         if len(files) > WHOLE_FILES or sum(lines.values()) > WHOLE_LINES or size > WHOLE_BYTES:
             print(f"critic_map: {why}, and the whole folder is {len(files)} files, {sum(lines.values())} lines and {size // 1000} KB, too much to review without being asked. Name what to review with --files", file=sys.stderr); return 2

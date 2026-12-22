@@ -464,8 +464,8 @@ def main(a):
                   f"then, without a cd, the boundary-record command it prints")
         why = "a page's browser checks take longer" if page else run_scan(bool(security), ledger().get("started_at") or 0)
         if why:
-            print(f"the scripted checks are yours to run: {why}. Now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))}{' --page ' + sh_path(page) if page else ''} "
-                  "(add --page <page> for a UI). Reviewers can't read its output (their private copies and the read guard).")
+            print(f"the scripted checks are yours to run: {why}. Now, in the background (Bash with run_in_background), while the reviewers work: {scan_cmd(bool(security))}{' --page ' + sh_path(page) if page else ' (add --page <page> for a UI)'}. "
+                  "Reviewers can't read its output (their private copies and the read guard).")
         else:
             print("the scripted checks are done (.critic/scan/report.md): don't run them again, unless a page needs the browser checks: " + f"{scan_cmd(bool(security))} --page <page>")
             early()
