@@ -1,0 +1,20 @@
+{
+ "H37 requireContentType only checks where the first slash is, so malformed media types and a wildcard request type are accepted": {
+  "file": "query.ts",
+  "any": [
+   "malformed",
+   "wildcard",
+   "slash",
+   "\\*/\\*",
+   "token"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "query.ts",
+    62,
+    97
+   ]
+  ]
+ }
+}

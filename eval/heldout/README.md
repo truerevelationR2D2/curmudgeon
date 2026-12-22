@@ -16,7 +16,7 @@ This code is third-party. It is kept byte for byte as review evidence. It is not
 | `SOURCE.md` | The upstream repository, commit, licence, and which key was written before any run. |
 | `LICENSE.upstream` | The library's licence file at the fix commit, verbatim. |
 
-A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For every later case, `key.json` was written before any run on it. Reports give the key's count and a blind adjudication.
+A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For ho11 to ho25, `key.json` was written before any run. For ho26 to ho41 it was written after the runs of 21 December 2026, and its words were adjusted until it agreed with that day's blind labels, so a count on those runs has to come from the blind judging, not from the key. Reports give the key's count and a blind adjudication.
 
 ## Running them
 
@@ -29,7 +29,9 @@ Each `hoNN` task is the bug file; each `hoNN-clean` task is its clean control, s
 
 ## Results
 
-The first run of all 25 cases, with the full and lite tiers and plain Claude, is written up in [`results-2026-12-08.md`](results-2026-12-08.md), with its labels and adjudications in `results-2026-12-08/`.
+ho26 to ho41 were fixed in November and December 2026. That is after Sonnet 5.6's October training cutoff, which most of ho01 to ho25 are not.
+
+The first run of ho01 to ho25, with the full and lite tiers and plain Claude, is written up in [`results-2026-12-08.md`](results-2026-12-08.md), with its labels and adjudications in `results-2026-12-08/`.
 
 ## The cases
 
@@ -60,3 +62,19 @@ The first run of all 25 cases, with the full and lite tiers and plain Claude, is
 | ho23 | sqlparse | BSD-3-Clause | `get_real_name` returns the wrong part for `a.b.c`. |
 | ho24 | sqlparse | BSD-3-Clause | A lowercase `as` in `CREATE TABLE ... AS SELECT` is missed. |
 | ho25 | ky | MIT | Merging deep-merges an array into an object, leaving stale entries. |
+| ho26 | hono | MIT | `writeSSE()` doesn't check `retry` for line breaks, so it can inject extra event-stream fields. |
+| ho27 | hono | MIT | `getMimeType()` returns an inherited `Object` member for a file ending in `.constructor`. |
+| ho28 | hono | MIT | The method override ignores a form whose `Content-Type` isn't all lowercase. |
+| ho29 | hono | MIT | A path parameter can turn `/:a/...` into `//host/...` and send the request to another host. |
+| ho30 | valibot | MIT | String cache keys aren't escaped, so different inputs can share a key. |
+| ho31 | fastify | MIT | `false`, a valid JSON Schema, is rejected as a missing body schema. |
+| ho32 | fastify | MIT | A headers schema with a registered `$id` is validated without lowercasing its names. |
+| ho33 | qs | BSD-3-Clause | `arrayFormat: 'comma'` writes `['']` as `null`. |
+| ho34 | tinydb | MIT | `fragment()` queries on different fields share a cache entry. |
+| ho35 | packaging | Apache-2.0 or BSD-2-Clause | A group that includes itself under another spelling is reported as a two-group cycle. |
+| ho36 | h3 | MIT | An `If-Modified-Since` that isn't a valid HTTP date is honoured, not ignored. |
+| ho37 | h3 | MIT | `requireContentType()` accepts malformed and wildcard media types. |
+| ho38 | immer | MIT | A patch path through a symbol key turns the symbol into a string. |
+| ho39 | omegaconf | BSD-3-Clause | `ListConfig.index()` fails on negative or out-of-range bounds that `list.index()` accepts. |
+| ho40 | Python-Markdown | BSD-3-Clause | The toc extension crashes on a heading whose `id` has no value. |
+| ho41 | tomlkit | MIT | `dumps()` writes a `str` subclass's `__str__` text, not its characters. |

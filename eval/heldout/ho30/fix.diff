@@ -1,0 +1,13 @@
+diff --git a/library/src/methods/cache/_LruCache.ts b/library/src/methods/cache/_LruCache.ts
+index b34bd93..97fc762 100644
+--- a/library/src/methods/cache/_LruCache.ts
++++ b/library/src/methods/cache/_LruCache.ts
+@@ -36,7 +36,7 @@ class _LruCache<TValue> implements Cache<TValue> {
+   private stringify(input: unknown): string {
+     const type = typeof input;
+     if (type === 'string') {
+-      return `"${input}"`;
++      return JSON.stringify(input);
+     }
+     if (type === 'number' || type === 'boolean') {
+       return `${input}`;

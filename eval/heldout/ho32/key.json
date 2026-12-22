@@ -1,0 +1,16 @@
+{
+ "H32 compileSchemasForValidation keeps the $id on the lower-cased headers schema, so a registered schema's original validator is returned and header names are not case-normalised": {
+  "file": "validation.js",
+  "any": [
+   "\\$id"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "validation.js",
+    273,
+    341
+   ]
+  ]
+ }
+}

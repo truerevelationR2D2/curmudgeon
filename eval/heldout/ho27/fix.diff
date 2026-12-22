@@ -1,0 +1,14 @@
+diff --git a/src/utils/mime.ts b/src/utils/mime.ts
+index 8278d12..b08eac7 100644
+--- a/src/utils/mime.ts
++++ b/src/utils/mime.ts
+@@ -12,7 +12,8 @@ export const getMimeType = (
+   if (!match) {
+     return
+   }
+-  return mimes[match[1].toLowerCase()]
++  const mimeType = mimes[match[1].toLowerCase()]
++  return typeof mimeType === 'string' ? mimeType : undefined
+ }
+ 
+ export const getExtension = (mimeType: string): string | undefined => {

@@ -1,0 +1,16 @@
+{
+ "H38 applyPatches_ turns a symbol path segment into a string, so a patch through a symbol key fails or reaches the wrong key": {
+  "file": "patches.ts",
+  "any": [
+   "symbol"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "patches.ts",
+    337,
+    409
+   ]
+  ]
+ }
+}

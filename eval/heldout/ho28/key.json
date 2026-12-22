@@ -1,0 +1,18 @@
+{
+ "H28 methodOverride compares the Content-Type media type case-sensitively, so Multipart/Form-Data is not recognised and the override is ignored": {
+  "file": "index.ts",
+  "any": [
+   "content.?type.{0,80}(case|upper|lower)",
+   "(case|upper|lower).{0,80}(content.?type|media type)",
+   "(multipart|urlencoded).{0,80}(case|upper|lower)"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "index.ts",
+    70,
+    161
+   ]
+  ]
+ }
+}

@@ -10,6 +10,9 @@ The session that runs a review (the lead) re-reads its whole conversation on eve
 - **The boundary probe is skipped where the answer is known.** On native Windows, or when no Claude Code settings file here mentions a sandbox, `begin` records `tripwire-only`, with the reason. Any mention, a settings file that can't be read, or `boundary require` still gets the probe, and `os-enforced` is still recorded only from a probe.
 - **The dedup agent starts only when it could merge something.** One reviewer's findings are never merged with each other, so in a lite run with no scanner row and no outside answer it could change nothing. In 145 saved lite runs it had started 104 times and couldn't have changed the count in any of them.
 - Tests in `plugin/tests/cases_21.py`, each failing on 5.10.6.
+## Unreleased: 16 more held-out cases (21 December 2026; no change to how a review runs)
+
+- `eval/heldout/` grew from 25 cases to 41 (03 §5.57 item 89). ho26 to ho41 are real fixes made in November and December 2026 in hono, valibot, fastify, qs, tinydb, packaging, h3, immer, omegaconf, Python-Markdown and tomlkit, all MIT, BSD or Apache-2.0, each with its source and licence recorded. Their keys were written after the 21 December runs on them, and the folder's README says so.
 
 ## 5.10.6: a maximum-effort option on top of the full tier (03 §5.57 item 81)
 
