@@ -42,12 +42,13 @@ def _(d):
     src = (HERE.parent / "eval" / "score.py").read_text(encoding="utf-8")
     assert ".last-unmatched.json" not in src and "CURMUDGEON_STATE_DIR" in src, "score.py writes its scratch list beside itself"
 
-@test("§5.56 items 23 and 28: CI pins the v7 actions by commit and tests Python 3.9 to 3.14, with Windows and macOS runs", repo=True)
+@test("§5.56 items 23 and 28: CI pins the v7 actions by commit and tests Python 3.9 to 3.15, with Windows and macOS runs", repo=True)
 def _(d):
     ci = (HERE.parent / ".github" / "workflows" / "ci.yml").read_text(encoding="utf-8")
-    for sha in ("3d3c42e5aac5ba805825da76410c181273ba90b1", "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "949feb2413d6458794dcd2491c4babbbce0c15c1"):
+    for sha in ("3d3c42e5aac5ba805825da76410c181273ba90b1", "6d4fd22b20465ccc0f7354476588e8df7c9ca0e0", "8fccf151e3ba8038c300f83b40c8fd1e94f9c5ce"):
         assert sha in ci, sha
-    assert re.search(r'"3\.14"|3\.14\b', ci) and "macos" in ci and "Windows" in ci, "3.14, macOS and Windows"
+    assert "python: [" + ", ".join(f'"3.{n}"' for n in range(9, 16)) + "]" in ci, "every version from 3.9 to 3.15"
+    assert "macos" in ci and "Windows" in ci, "macOS and Windows"
     assert not re.search(r"uses:\s*actions/[\w-]+@v\d", ci), "every action is pinned by commit, not by tag"
 
 @test("§5.56 item 19: the planted key is filled in on each harness's copy, so no arm sees the word PLANTED, and the repository never holds the key", repo=True)
