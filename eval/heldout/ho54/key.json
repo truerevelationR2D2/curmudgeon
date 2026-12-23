@@ -1,0 +1,17 @@
+{
+ "H54 a draft inside a new Set is added in its final form beside the draft, not in place of it, because each() yields the value as the key": {
+  "file": "finalize.ts",
+  "any": [
+   "draft.{0,80}(?-i:\\bSets?\\b)",
+   "(?-i:\\bSets?\\b).{0,80}draft"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "finalize.ts",
+    272,
+    318
+   ]
+  ]
+ }
+}

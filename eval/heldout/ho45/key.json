@@ -1,0 +1,19 @@
+{
+ "H45 a zero bigint divisor makes the remainder throw a RangeError out of validation": {
+  "file": "multipleOf.ts",
+  "any": [
+   "\\b0n\\b",
+   "(zero|\\b0\\b(?!\\.)).{0,40}(bigint|divisor)",
+   "(bigint|divisor|requirement).{0,40}(zero|\\b0\\b(?!\\.))",
+   "division by zero"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "multipleOf.ts",
+    141,
+    165
+   ]
+  ]
+ }
+}

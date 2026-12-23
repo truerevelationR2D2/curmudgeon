@@ -1,0 +1,17 @@
+{
+ "H57 a boolean option such as linenums=true reaches an escaper that takes only strings, which raises TypeError, so the page isn't rendered": {
+  "file": "fenced_code.py",
+  "any": [
+   "(bool|linenums|\\bTrue\\b|non-string).{0,250}(TypeError|cannot serialize|fails|abort|crash|raise)",
+   "(TypeError|cannot serialize|abort|crash|raise).{0,250}(bool|linenums|\\bTrue\\b|non-string)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "fenced_code.py",
+    150,
+    176
+   ]
+  ]
+ }
+}

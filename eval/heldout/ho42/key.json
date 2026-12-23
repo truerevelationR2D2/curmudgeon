@@ -1,0 +1,19 @@
+{
+ "H42 the inline lexer keeps only the last UTF-16 unit as prevChar, so after an emoji or other astral character it is half of a surrogate pair": {
+  "file": "Lexer.ts",
+  "any": [
+   "surrogate",
+   "astral",
+   "UTF-16",
+   "half of (an?|the) (emoji|character|code point)"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "Lexer.ts",
+    393,
+    640
+   ]
+  ]
+ }
+}

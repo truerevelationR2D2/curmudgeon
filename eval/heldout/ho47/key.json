@@ -1,0 +1,17 @@
+{
+ "H47 a prerelease of lock version 2 sorts below Version('2') and passes the major-version check": {
+  "file": "pylock.py",
+  "any": [
+   "pre-?release",
+   "2\\.0?(a|b|rc|\\.dev)|2(a|b|rc)\\d|2\\.dev"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "pylock.py",
+    584,
+    618
+   ]
+  ]
+ }
+}

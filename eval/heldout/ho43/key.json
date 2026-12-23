@@ -1,0 +1,23 @@
+{
+ "H43 openTrace and the restore path set detailsPosition to 'bottom' every time, not only when no trace is open": {
+  "file": "trace-view.ts",
+  "any": [
+   "detailsPosition",
+   "details position",
+   "user'?s? (chosen )?(layout|position)"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "trace-view.ts",
+    112,
+    123
+   ],
+   [
+    "trace-view.ts",
+    218,
+    250
+   ]
+  ]
+ }
+}

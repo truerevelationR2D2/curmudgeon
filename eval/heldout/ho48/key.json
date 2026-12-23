@@ -1,0 +1,17 @@
+{
+ "H48 the router gets the raw router options, not the coerced ones, so the string 'false' turns an option on": {
+  "file": "fastify.js",
+  "any": [
+   "(router|ignoreTrailingSlash|caseSensitive|find-my-way).{0,200}(coerc|truthy|['\"]false['\"])",
+   "(coerc|truthy|['\"]false['\"]).{0,200}(router|ignoreTrailingSlash|caseSensitive|find-my-way)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "fastify.js",
+    888,
+    965
+   ]
+  ]
+ }
+}

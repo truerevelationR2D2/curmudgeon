@@ -16,7 +16,7 @@ This code is third-party. It is kept byte for byte as review evidence. It is not
 | `SOURCE.md` | The upstream repository, commit, licence, and which key was written before any run. |
 | `LICENSE.upstream` | The library's licence file at the fix commit, verbatim. |
 
-A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For ho11 to ho25, `key.json` was written before any run. For ho26 to ho41 it was written after the runs of 21 December 2026, and its words were adjusted until it agreed with that day's blind labels, so a count on those runs has to come from the blind judging, not from the key. Reports give the key's count and a blind adjudication.
+A finding counts when it points inside the keyed function and names the bug. The pilot showed that a line key undercounts: reviewers often cite the line where a bug shows, not the line the fix changed. For ho01 to ho10 the function key was written after the pilot ran, so for those cases only `key-line.json` is a key written before any run. For ho11 to ho25, `key.json` was written before any run. For ho26 to ho41 it was written after the runs of 21 December 2026, and its words were adjusted until it agreed with that day's blind labels, so a count on those runs has to come from the blind judging, not from the key. The same goes for ho42 to ho58 and the runs of 23 December 2026. Reports give the key's count and a blind adjudication.
 
 ## Running them
 
@@ -29,7 +29,7 @@ Each `hoNN` task is the bug file; each `hoNN-clean` task is its clean control, s
 
 ## Results
 
-ho26 to ho41 were fixed in November and December 2026. That is after Sonnet 5.6's October training cutoff, which most of ho01 to ho25 are not.
+ho26 to ho58 were fixed in November and December 2026. That is after Sonnet 5.6's October training cutoff, which most of ho01 to ho25 are not.
 
 The first run of ho01 to ho25, with the full and lite tiers and plain Claude, is written up in [`results-2026-12-08.md`](results-2026-12-08.md), with its labels and adjudications in `results-2026-12-08/`.
 
@@ -78,3 +78,20 @@ The first run of ho01 to ho25, with the full and lite tiers and plain Claude, is
 | ho39 | omegaconf | BSD-3-Clause | `ListConfig.index()` fails on negative or out-of-range bounds that `list.index()` accepts. |
 | ho40 | Python-Markdown | BSD-3-Clause | The toc extension crashes on a heading whose `id` has no value. |
 | ho41 | tomlkit | MIT | `dumps()` writes a `str` subclass's `__str__` text, not its characters. |
+| ho42 | marked | MIT, with a BSD-3-Clause notice for the original Markdown | The inline lexer keeps half of an emoji (one surrogate) as the previous character. |
+| ho43 | vitest | MIT | Opening a trace always moves the details panel to the bottom, even when one is already open. |
+| ho44 | packaging | Apache-2.0 or BSD-2-Clause | Deeply nested marker parentheses raise RecursionError, not InvalidMarker. |
+| ho45 | valibot | MIT | `multipleOf(0n)` throws a RangeError and reports no issue. |
+| ho46 | fastify | MIT | Listening on `0.0.0.0` crashes the process where the interface list can't be read. |
+| ho47 | packaging | Apache-2.0 or BSD-2-Clause | A prerelease of lock version 2 is accepted as a supported 1.x file. |
+| ho48 | fastify | MIT | The string `'false'` for a boolean router option turns it on in the router. |
+| ho49 | axios | MIT | The fetch adapter sets a default `User-Agent` in browsers; Firefox and Safari send it, which forces a CORS preflight. |
+| ho50 | packaging | Apache-2.0 or BSD-2-Clause | A LicenseRef holding a Kelvin sign (U+212A) passes the ASCII check and is returned as it came. |
+| ho51 | vitest | MIT | V8 coverage leaves out the user's own declarations that read a property of an import. |
+| ho52 | peewee | MIT | `distance()` on an int8 or bit column is read as float32. |
+| ho53 | axios | MIT | The `Content-Encoding` header shortcuts are never registered. |
+| ho54 | immer | MIT | A draft placed in a new `Set` stays in it after `produce()` finishes. |
+| ho55 | zod | MIT | A `$ref` pointing inside a definition returns the whole definition. |
+| ho56 | axios | MIT | A throwing progress callback leaves the source stream open. |
+| ho57 | Python-Markdown | BSD-3-Clause | A boolean option on a fenced block raises TypeError when `codehilite` isn't enabled. |
+| ho58 | js-yaml | MIT | An empty string is written with no quotes in schemas that don't read empty as null. |

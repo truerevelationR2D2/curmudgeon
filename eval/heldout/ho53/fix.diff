@@ -1,0 +1,12 @@
+diff --git a/lib/core/AxiosHeaders.js b/lib/core/AxiosHeaders.js
+index 529ca66..6511f38 100644
+--- a/lib/core/AxiosHeaders.js
++++ b/lib/core/AxiosHeaders.js
+@@ -465,6 +465,7 @@ class AxiosHeaders {
+ AxiosHeaders.accessor([
+   'Content-Type',
+   'Content-Length',
++  'Content-Encoding',
+   'Accept',
+   'Accept-Encoding',
+   'User-Agent',

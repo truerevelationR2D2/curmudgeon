@@ -1,0 +1,17 @@
+{
+ "H51 the rule for SSR import bindings also ignores the user's own declarations that read a property of an import": {
+  "file": "provider.ts",
+  "any": [
+   "(user|ordinary|own|real).{0,60}(declaration|variable|statement|code|const)",
+   "(dropped|ignored|excluded|missing).{0,40}coverage"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "provider.ts",
+    263,
+    285
+   ]
+  ]
+ }
+}

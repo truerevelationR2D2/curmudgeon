@@ -1,0 +1,20 @@
+{
+ "H55 a $ref that goes deeper than a definition's name returns the whole definition": {
+  "file": "from-json-schema.ts",
+  "any": [
+   "deeper",
+   "below a definition",
+   "whole definition",
+   "(rest|remainder|remaining|later|extra).{0,30}(segment|pointer|path)",
+   "(segment|pointer).{0,60}(ignored|dropped|discarded)"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "from-json-schema.ts",
+    132,
+    155
+   ]
+  ]
+ }
+}

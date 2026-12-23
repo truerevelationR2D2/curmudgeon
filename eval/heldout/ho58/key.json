@@ -1,0 +1,17 @@
+{
+ "H58 an empty string is written plain where the schema doesn't read empty as null, so the output is empty and ambiguous": {
+  "file": "scalar_styler.ts",
+  "any": [
+   "empty (string|scalar|value)",
+   "(\"\"|'').{0,80}(FAILSAFE|JSON_SCHEMA)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "scalar_styler.ts",
+    125,
+    157
+   ]
+  ]
+ }
+}

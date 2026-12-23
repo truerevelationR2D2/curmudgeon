@@ -1,0 +1,17 @@
+{
+ "H46 os.networkInterfaces() can throw, and the error escapes the 'listening' handler and takes the process down": {
+  "file": "server.js",
+  "any": [
+   "networkInterfaces.{0,120}(throw|fail|EACCES|error|crash|try)",
+   "(throw|fail|EACCES|crash).{0,120}(networkInterfaces|interface list)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "server.js",
+    362,
+    373
+   ]
+  ]
+ }
+}
