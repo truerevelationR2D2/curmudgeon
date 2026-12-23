@@ -163,7 +163,7 @@ Curmudgeon isn't a replacement for any of these. Running it next to them costs n
 
 ## Run it in CI
 
-This is a starting point with [claude-code-action](https://github.com/anthropics/claude-code-action) (MIT), which takes a `plugins` input and a `plugin_marketplaces` input. The input names are from the action's `action.yml` as of 24 October 2026. This workflow hasn't been run by us yet, so treat it as a recipe to adapt, not a tested file.
+This is a starting point with [claude-code-action](https://github.com/anthropics/claude-code-action) (MIT), which takes a `plugins` input and a `plugin_marketplaces` input. The input names are from the action's `action.yml` as of 22 December 2026. This workflow hasn't been run by us yet, so treat it as a recipe to adapt, not a tested file.
 
 ```yaml
 name: curmudgeon
@@ -177,7 +177,7 @@ jobs:
     steps:
       - uses: actions/checkout@3d3c42e5aac5ba805825da76410c181273ba90b1  # v7.0.1
         with: { fetch-depth: 0 }
-      - uses: anthropics/claude-code-action@4845bacbb38b3c4b15d948f035349786f678e068  # v1.0.267
+      - uses: anthropics/claude-code-action@bbf0250c9672175517039bce8e01e0ec1dfc7b23  # v1.0.298
         env:
           CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS: "0"   # wait for the background reviewers (see below)
         with:
@@ -185,7 +185,7 @@ jobs:
           plugin_marketplaces: https://github.com/truerevelationR2D2/curmudgeon.git
           plugins: curmudgeon@curmudgeon
           prompt: "/curmudgeon:review the changes in this pull request, compared with origin/${{ github.base_ref }}"
-      - uses: github/codeql-action/upload-sarif@9b3254085494b55a0f7c4c2b3d2d52cc712ce370  # v4.39.1
+      - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         if: always() && hashFiles('.critic/findings.sarif') != ''
         with: { sarif_file: .critic/findings.sarif }
 ```

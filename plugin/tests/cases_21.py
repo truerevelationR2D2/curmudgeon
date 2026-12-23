@@ -1,6 +1,7 @@
 """Curmudgeon's script tests, part 21: a cheaper lead (03 §5.57 item 89). begin takes a whole folder, runs the setup it
-used to ask the lead for, and the dedup agent starts only when it could merge something. Run plugin/tests/run_tests.py,
-which defines the helpers and runs every part. Not runnable on its own. Each test fails on 5.10.6."""
+used to ask the lead for, and the dedup agent starts only when it could merge something. The item 94 test
+(what plugin.json declares) fails on 5.10.7, the others on 5.10.6. Run plugin/tests/run_tests.py, which defines the
+helpers and runs every part. Not runnable on its own."""
 
 def _begin21(d, *a, conf=None, tier="lite"):
     c = conf or pathlib.Path(TMP) / "no-conf"; c.mkdir(parents=True, exist_ok=True)
@@ -106,3 +107,30 @@ def _(d):
     e = d / "full"; write(e, "src/app.js", APP); _begin21(e, "--files", "src/app.js", tier="full"); write(e, ".critic/scan/report.json", json.dumps({"findings": [], "degraded": []}))
     write(e, ".critic/reviews/review-A.json", json.dumps(two[:1])); write(e, ".critic/reviews/review-B.json", json.dumps(two[1:])); write(e, ".critic/reviews/review-C.json", "[]")
     n = run(S / "critic_run.py", "next", cwd=e).stdout; assert "curmudgeon-dedup" in n, ("two reviewers' findings can be one issue", n[-600:])
+
+# Addresses in the shipped scripts that are never contacted: the changelog link check_updates.py prints, and scope.py's example.
+NOT_CONTACTED = {("check_updates.py", "github.com"), ("scope.py", "staging.example.com")}
+
+def _web_use(name, text):
+    """(hosts named in https:// addresses, whether the file opens a connection itself). Any spelling of an address counts, so
+    a new one has to be declared in plugin.json or named above."""
+    hosts = {h for h in re.findall(r"https://([\w-]+(?:\.[\w-]+)+)", text) if (name, h) not in NOT_CONTACTED}
+    return hosts, bool(re.search(r"urlopen|build_opener|HTTPS?Connection|create_connection|import (?:requests|httpx|aiohttp|ftplib)", text))
+
+@test("item 94: plugin.json points at the icon, the documentation, support and the privacy policy, and lists exactly the hosts built into the scripts, each explained in PRIVACY.md; a new address or a new file that opens a connection fails")
+def _(d):
+    root = pathlib.Path(S).parents[2]; m = json.loads((root / ".claude-plugin/plugin.json").read_text(encoding="utf-8"))
+    icon = root / m["icon"]; assert m["icon"].startswith("./") and icon.read_bytes()[:8] == b"\x89PNG\r\n\x1a\n", m["icon"]
+    for k in ("documentationUrl", "supportUrl", "privacyPolicyUrl"): assert m[k].startswith((m["repository"] + "/", m["repository"] + "#")), (k, m[k])
+    assert m["privacyPolicyUrl"].endswith("/plugin/PRIVACY.md") and (root / "PRIVACY.md").is_file()
+    assert "engines" not in m, "Claude Code 2.0.15 to 2.1.75 refuses a manifest with engines"
+    feeds = json.loads((root / "skills/review/references/feed-rules.json").read_text(encoding="utf-8"))
+    hosts = set(re.findall(r'"url": "https://([^/"]+)', json.dumps(feeds))); openers = set()
+    for p in [*(root / "skills").rglob("*.py"), *(root / "hooks").glob("*.py")]:
+        h, opens = _web_use(p.name, p.read_text(encoding="utf-8")); hosts |= h; openers |= {p.name} if opens else set()
+    assert set(m["network"]["hosts"]) == hosts and len(hosts) == 4, (sorted(hosts), m["network"]["hosts"])
+    assert openers == {"check_updates.py", "scan_deps.py", "security_feed.py"}, ("a new file opens connections: declare what it contacts", sorted(openers))
+    policy = (root / "PRIVACY.md").read_text(encoding="utf-8"); assert all(f"`{h}`" in policy for h in hosts), "each host is explained in the privacy policy"
+    for new in ('API_URL = "https://deps.example.net/v3"', 'url = "https://deps.example.net/x"', 'Request(url="https://deps.example.net")'):
+        assert _web_use("scan_deps.py", new)[0] == {"deps.example.net"}, new
+    assert _web_use("x.py", 'http.client.HTTPSConnection("deps.example.net")')[1]

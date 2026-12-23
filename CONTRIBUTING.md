@@ -26,7 +26,7 @@ claude plugin validate --strict --profile directory plugin
 
 All four have to pass. In a full checkout, `run_tests.py` also runs `eval/golden.py`, `eval/replay.py`, `eval/score.py --selftest` and `eval/lens.py` on every `eval/lens*.json` (see `plugin/tests/cases_17.py`), so one command covers every free check. CI still runs each of them as its own step, and you can run any of them alone.
 
-None of these checks needs a model, an account or a network connection beyond installing Claude Code. CI (`.github/workflows/ci.yml`) runs them on Python 3.9 to 3.14 for every push and pull request. The script tests also run on native Windows, macOS and WSL2, and a failure on any of them fails the CI run.
+The validation commands need Claude Code 2.1.328 or later: older versions call the manifest's listing fields unknown, which `--strict` refuses (they still load the plugin). None of these checks needs a model, an account or a network connection beyond installing Claude Code. CI (`.github/workflows/ci.yml`) runs them on Python 3.9 to 3.15 for every push and pull request. The script tests also run on native Windows, macOS and WSL2, and a failure on any of them fails the CI run.
 
 What the eval checks do:
 

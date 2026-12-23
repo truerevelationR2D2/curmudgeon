@@ -68,5 +68,6 @@ was decided, and when. The design invariants (`§2`) are the evidence rules the 
 | §5.57 item 73 | 8 Dec 2026 | The held-out cases are real bugs from open-source projects, each kept with its source and licence, with plain Claude as a reference. |
 | §5.57 item 81 | 10 Dec 2026 | Maximum effort is an option on top of the full tier, off unless the user asks for it by name. |
 | §5.57 item 89 | 21 Dec 2026 | A cheaper lead: `begin` reviews an unchanged folder the first time, scripts do more of the setup, and the duplicate check starts only when there is something to merge; and the held-out set grows by the new bugs, with sources and licences recorded. |
+| §5.57 item 94 | 22 Dec 2026 | Everything pinned moves to its latest version, and the built-in tools get their upgrades, before the next round of tests. |
 
 `§11` in `security_feed.py` is section 11 of the Semantic Versioning 2.0.0 specification, not a ruling.

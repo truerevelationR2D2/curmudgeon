@@ -2,6 +2,15 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## 5.10.8: current versions, and a fuller listing (03 §5.57 item 94)
+
+Nothing about how a review runs changes.
+- **The manifest says more about the plugin.** `plugin.json` now names the icon (it shipped before, but nothing pointed at it), the documentation, where to get support, the privacy policy, and the four hosts built into Curmudgeon's scripts, each contacted only when you ask for it: `api.osv.dev`, `raw.githubusercontent.com`, `storage.googleapis.com` and `www.cisa.gov`. (The live website check also contacts the site you name.) Anthropic's directory reads these fields; Claude Code doesn't act on them, and older versions still load the plugin. A test in `plugin/tests/cases_21.py` compares the host list with the addresses in the scripts and with PRIVACY.md, and fails on 5.10.7.
+- **CI runs on current versions.** Claude Code 2.1.305 to 2.1.357, Node 22 to 26 (the current long-term-support line), `setup-node` 7.1.0 to 7.2.0, and Python 3.15 joins 3.9 to 3.14. The other actions were already at their latest.
+- **The README's CI recipe** pins `claude-code-action` 1.0.298 (was 1.0.267) and `codeql-action` 4.39.7 (was 4.39.1). Its input names were checked against the new `action.yml`.
+- **axe-core 4.14 needs no change here.** Its new check that a control's accessible name contains its visible label (WCAG 2.5.3) runs under Curmudgeon's settings when your project has 4.14: tried on 4.14.1 with a mislabelled button, which it reported as serious.
+- Reviewed by one blind reviewer (lite tier): 1 Medium, 2 Low and 1 Nit, all accepted and fixed. The Medium was that the new host test missed an address written in a style the scripts don't use yet; now any address in a script has to be declared or named as an exception. The fixes were not re-reviewed (round 1 of 3).
+
 ## 5.10.7: a cheaper lead, with the evidence rules unchanged (03 §5.57 item 89)
 
 The session that runs a review (the lead) re-reads its whole conversation on every request, so each step it no longer takes saves money. These steps are gone. What the reviewers and verifiers see, how votes are counted and what is verified are as before.
