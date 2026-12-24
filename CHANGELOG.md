@@ -2,9 +2,10 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
-## Unreleased: 17 more held-out cases (23 December 2026; no change to how a review runs)
+## Unreleased: 17 more held-out cases, and CI once per pull request (23 and 24 December 2026; no change to how a review runs)
 
 - `eval/heldout/` grew from 41 cases to 58 (03 §5.57 item 96). ho42 to ho58 are real fixes made in November and December 2026 in marked, vitest, packaging, valibot, fastify, axios, peewee, immer, zod, Python-Markdown and js-yaml, all MIT, BSD or Apache-2.0, each with its source and licence recorded. Their keys were written after the 23 December runs on them, and the folder's README says so.
+- **CI tests a pull request once** (03 §5.57 item 100). A branch in this repository with an open pull request ran every job twice for each commit, once for the push and once for the pull request. Pushes now run CI on `main` only. Every job still runs on every pull request, forks included. A branch with no pull request is no longer tested until one is opened.
 
 ## 5.10.8: current versions, and a fuller listing (03 §5.57 item 94)
 

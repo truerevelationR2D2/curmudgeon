@@ -1726,6 +1726,9 @@ def _(d):
     win = jobs["windows"]; step = win[win.index("Script tests on Windows"):win.index("- name:", win.index("Script tests on Windows"))]
     assert "continue-on-error" not in step, "the Windows script tests block a release"
     assert "continue-on-error" not in jobs["wsl2"], "the WSL2 job blocks a release (5.5.0, after 40 green runs)"
+    on = re.search(r"(?ms)^on:\n(.*?)(?=^\S)", ci).group(1)
+    assert re.findall(r"(?m)^  (\w+):", on) == ["push", "pull_request"] and re.search(r"(?m)^  push:\n    branches: \[main\]", on), ("each commit of a pull request is tested once (item 100)", on)
+    assert re.search(r"(?m)^  pull_request:\s*\Z", on), ("every pull request runs every job, whatever its branch or files", on)
 
 @test("Qodo on #29 (7): a new start whose lock fails clears the agent's earlier copy record first, so the guard can't accept the old copy; on Windows the real API expands LA and SY; the required-job test covers the Windows job's own setting", repo=True)
 def _(d):

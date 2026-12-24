@@ -1,4 +1,4 @@
-# The free rungs of Curmudgeon's evidence ladder, for every push and pull request: no model, no secrets, no login.
+# The free rungs of Curmudgeon's evidence ladder, for every pull request and every push to main: no model, no secrets, no login.
 #   rung 0  claude plugin validate (strict, and the directory profile)
 #   rung 1  the script tests on every supported Python
 #   rung 2  golden tests for the scripted checks (eval/golden.py)
@@ -7,6 +7,7 @@
 name: ci
 on:
   push:
+    branches: [main]  # a pull request's own branch is tested by pull_request alone, not twice (03 §5.57 item 100)
   pull_request:
 permissions:
   contents: read
