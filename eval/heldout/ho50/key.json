@@ -1,0 +1,19 @@
+{
+ "H50 the LicenseRef check runs on lowercased text, so a Kelvin sign (U+212A) passes and the original non-ASCII text is returned": {
+  "file": "__init__.py",
+  "any": [
+   "Kelvin",
+   "212A",
+   "(LicenseRef|idstring).{0,120}(non-ASCII|ASCII-only)",
+   "(non-ASCII|ASCII-only).{0,120}(LicenseRef|idstring)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "__init__.py",
+    73,
+    201
+   ]
+  ]
+ }
+}

@@ -1,0 +1,16 @@
+{
+ "H49 a default User-Agent header is set in browsers too, and where a browser sends it (Firefox, Safari) a cross-origin request needs a preflight": {
+  "file": "fetch.js",
+  "any": [
+   "User-Agent"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "fetch.js",
+    522,
+    545
+   ]
+  ]
+ }
+}

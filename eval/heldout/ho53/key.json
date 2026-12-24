@@ -1,0 +1,16 @@
+{
+ "H53 Content-Encoding is missing from the accessor list, so its get/set/has shortcuts don't exist": {
+  "file": "AxiosHeaders.js",
+  "any": [
+   "Content-?Encoding"
+  ],
+  "impact": "Low",
+  "at": [
+   [
+    "AxiosHeaders.js",
+    465,
+    472
+   ]
+  ]
+ }
+}

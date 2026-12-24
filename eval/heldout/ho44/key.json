@@ -1,0 +1,17 @@
+{
+ "H44 nested parentheses recurse with no depth limit, so deep input raises RecursionError, not a syntax error": {
+  "file": "_parser.py",
+  "any": [
+   "RecursionError",
+   "recursion"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "_parser.py",
+    359,
+    402
+   ]
+  ]
+ }
+}

@@ -1,0 +1,17 @@
+{
+ "H56 when onProgress throws, the source iterator is never closed, so the source stream stays open and locked": {
+  "file": "trackStream.js",
+  "any": [
+   "(throw|error|fail|exception).{0,60}(onProgress|progress callback)",
+   "(onProgress|progress callback).{0,60}(throw|error|fail)"
+  ],
+  "impact": "Medium",
+  "at": [
+   [
+    "trackStream.js",
+    45,
+    89
+   ]
+  ]
+ }
+}

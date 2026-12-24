@@ -1,0 +1,17 @@
+{
+ "H52 distance() passes int8 and bit columns without their element-type tag, so sqlite-vec reads them as float32": {
+  "file": "sqlite_vec.py",
+  "any": [
+   "distance.{0,200}(float32|type tag|element.type tag|untagged)",
+   "(float32|type tag|element.type tag|untagged).{0,200}distance"
+  ],
+  "impact": "High",
+  "at": [
+   [
+    "sqlite_vec.py",
+    83,
+    112
+   ]
+  ]
+ }
+}
