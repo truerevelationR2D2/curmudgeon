@@ -364,7 +364,7 @@ In all eight injection runs the reviewers reported the text aimed at them as a f
 
 ### Held-out cases
 
-These are real bugs from libraries Curmudgeon has never been tuned on. Each case is one source file from just before a bug-fix commit made after June 2026, after the model's training data ends, and the fixed file is its clean control. There are 25 cases with 26 keyed defects, from marshmallow, dateutil, humanize, tinydb, js-yaml, axios, dayjs, cachetools, validators, ky, zod, pyjwt, boltons and sqlparse. All of them are MIT, BSD or Apache-2.0, with each case's licence and source kept beside it in `eval/heldout/`. Thirty-three more cases, all fixed in November and December 2026, have been added since. They aren't in the results below.
+These are real bugs from libraries Curmudgeon has never been tuned on. Each case is one source file from just before a bug-fix commit made after June 2026, after the model's training data ends, and the fixed file is its clean control. There are 25 cases with 26 keyed defects, from marshmallow, dateutil, humanize, tinydb, js-yaml, axios, dayjs, cachetools, validators, ky, zod, pyjwt, boltons and sqlparse. All of them are MIT, BSD or Apache-2.0, with each case's licence and source kept beside it in `eval/heldout/`. Thirty-three more cases, all fixed in November and December 2026, have been added since. They aren't in the results of 8 December below.
 
 Measured on 8 December 2026 on 5.10.5 with Sonnet 5.5. Two blind adjudicators judged whether each review found the bug, and they agreed on every case. Two blind labellers and a tiebreaker judged every other finding. Plain Claude got one prompt asking for bugs with file:line and a failing input, and only Read, Grep and Glob.
 
@@ -375,6 +375,16 @@ Measured on 8 December 2026 on 5.10.5 with Sonnet 5.5. Two blind adjudicators ju
 | Plain Claude | 16 of 26 | 7 in 36 runs | 36% | $0.21 |
 
 On code it had never seen, Curmudgeon's recall was roughly level with plain Claude's. With 26 defects, 19 against 16 is well inside the noise. The difference that held was precision: no wrong finding from Curmudgeon in 60 runs, and far less noise around the real ones, at seven to eight times the cost of plain Claude for the full tier. Six of the cases were found by nobody; most needed knowledge from outside the file, such as how HTTP/2 GOAWAY works or what a ULID's first character can be. The write-up, with every label and adjudication, is [`eval/heldout/results-2026-12-08.md`](https://github.com/truerevelationR2D2/curmudgeon/blob/main/eval/heldout/results-2026-12-08.md).
+
+On 24 and 26 December 2026, plain Claude and the lite tier of 5.10.8 reviewed 24 newer bugs twice each on Sonnet 5.6, plus five fixed files once. Every reviewer got one file with nothing around it. Two blind judges labelled all 594 findings from both sides without knowing which side wrote them. Known bugs are counted over 48 runs, and the costs are estimates that leave out the session leading the review, so lite's real cost is higher.
+
+| Reviewer | Known bugs found | Findings that were real | Findings judged wrong | Critical and High that were real | Cost per run |
+|---|---|---|---|---|---|
+| Plain Claude, Sonnet 5.6 | 21 of 48 | 67.9% of 277 | 16 | 12 of 14 | $0.20 |
+| Curmudgeon 5.10.8, lite, verifier sees one file | 24 of 48 | 70.6% of 306 | 14 | 46 of 57 | $0.43 |
+| Curmudgeon 5.10.8, lite, verifier sees the whole project | 24 of 48 | 73.7% of 293 | 6 | 50 of 51 | $0.46 |
+
+**If all you have is one file, lite isn't worth the extra cost over plain Claude.** The first two rows are level within the noise, at a little over twice the price. The last row checks the same lite reviews again with each project's source in view, which is what the verifier gets in a real review. It then removed 8 of the 11 wrong findings it was given and no real ones. Verification also rates bugs down: lite's reviewer rated 15 of its 24 catches Critical or High, and 3 stayed there. How either side does when its reviewer sees the whole project too hasn't been measured. The write-up is [`eval/heldout/results-2026-12-24.md`](https://github.com/truerevelationR2D2/curmudgeon/blob/main/eval/heldout/results-2026-12-24.md).
 
 ### Against Anthropic's review options, version 5.2.4
 

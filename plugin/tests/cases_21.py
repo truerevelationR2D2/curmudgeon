@@ -134,3 +134,24 @@ def _(d):
     for new in ('API_URL = "https://deps.example.net/v3"', 'url = "https://deps.example.net/x"', 'Request(url="https://deps.example.net")'):
         assert _web_use("scan_deps.py", new)[0] == {"deps.example.net"}, new
     assert _web_use("x.py", 'http.client.HTTPSConnection("deps.example.net")')[1]
+
+@test("item 102: the README's December match rows, and the write-up's tables, are the numbers eval/heldout/results-2026-12-24.json gives", repo=True)
+def _(d):
+    import importlib.util
+    root = HERE.parent; spec = importlib.util.spec_from_file_location("match_stats", root / "eval/heldout/match_stats.py"); ms = importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
+    data = json.loads((root / "eval/heldout/results-2026-12-24.json").read_text(encoding="utf-8")); assert len(data["findings"]) == 594 and len(data["cases"]) == 24
+    names = {"Plain Claude, Sonnet 5.6": "plain", "Curmudgeon 5.10.8, lite, verifier sees one file": "lite, one file", "Curmudgeon 5.10.8, lite, verifier sees the whole project": "lite, whole project"}
+    for readme in (root / "README.md", root / "plugin/README.md"):
+        rows = [[c.strip() for c in l.strip("|").split("|")] for l in readme.read_text(encoding="utf-8").splitlines() if l.startswith("|")]; rows = {r[0]: r[1:] for r in rows if r[0] in names}
+        assert set(rows) == set(names), (readme, set(names) - set(rows))
+        for name, view in names.items():
+            c = ms.count(data, view)
+            assert rows[name] == [f"{c['known']} of 48", f"{100 * c['real'] / c['reported']:.1f}% of {c['reported']}", str(c["wrong"]), f"{c['serious_real']} of {c['serious']}", f"${ms.cost(data, view):.2f}"], (name, rows[name], c)
+    doc = (root / "eval/heldout/results-2026-12-24.md").read_text(encoding="utf-8"); C = [ms.count(data, v) for v in ("plain", "lite, one file", "lite, whole project", "lite, not verified")]
+    row = lambda label, cells: "| " + " | ".join([label, *cells]) + " |"
+    for want in (row("Findings reported", [str(c["reported"]) for c in C]), row("Real", [f"{c['real']} ({100 * c['real'] / c['reported']:.1f}%)" for c in C]), row("Trivial", [str(c["trivial"]) for c in C]),
+                 row("Wrong", [str(c["wrong"]) for c in C]), row("Real, of those rated Critical or High", [f"{c['serious_real']} of {c['serious']}" for c in C]), row("Known bugs found", [f"{c['known']} of 48" for c in C]),
+                 row("Known bugs rated Critical or High", [str(c["known_serious"]) for c in C])): assert want in doc, want
+    I = [ms.intervals(data, v) for v in ("lite, one file", "lite, whole project")]
+    for label, key, fmt in (("Real share, in points", "real_points", "{:+.1f} to {:+.1f}"), ("Wrong findings", "wrong", "{:+d} to {:+d}"), ("Known bugs", "known", "{:+d} to {:+d}")):
+        assert row(label, [fmt.format(*i[key]) for i in I]) in doc, (label, [i[key] for i in I])

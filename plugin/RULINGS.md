@@ -71,5 +71,7 @@ was decided, and when. The design invariants (`§2`) are the evidence rules the 
 | §5.57 item 94 | 22 Dec 2026 | Everything pinned moves to its latest version, and the built-in tools get their upgrades, before the next round of tests. |
 | §5.57 item 96 | 23 Dec 2026 | The 17 real bugs collected for the 23 December tests join the held-out set, each with its source and licence. |
 | §5.57 item 100 | 24 Dec 2026 | CI runs once for a pull request and once for a push to `main`, instead of twice for every pull request. |
+| §5.57 item 101 | 24 Dec 2026 | Plain Claude is matched against the whole lite tier on Sonnet 5.6, on new bugs, with the same blind judges for both. |
+| §5.57 item 102 | 26 Dec 2026 | The verifier's findings from that match are checked again with the whole project in view, and the README reports the match, including that lite isn't worth its extra cost on a single file. |
 
 `§11` in `security_feed.py` is section 11 of the Semantic Versioning 2.0.0 specification, not a ruling.

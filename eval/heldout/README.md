@@ -33,6 +33,8 @@ ho26 to ho58 were fixed in November and December 2026. That is after Sonnet 5.6'
 
 The first run of ho01 to ho25, with the full and lite tiers and plain Claude, is written up in [`results-2026-12-08.md`](results-2026-12-08.md), with its labels and adjudications in `results-2026-12-08/`.
 
+A later match on Sonnet 5.6, plain Claude against the lite tier on 24 other bugs, is in [`results-2026-12-24.md`](results-2026-12-24.md), with every labelled finding in `results-2026-12-24.json`. `match_stats.py` recomputes its numbers. Those 24 cases (dm01 to dm24) are listed there by repository and commit, and have no folder here.
+
 ## The cases
 
 | Case | Library | Licence | The bug |
