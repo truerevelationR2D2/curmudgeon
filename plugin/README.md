@@ -384,7 +384,16 @@ On 24 and 26 December 2026, plain Claude and the lite tier of 5.10.8 reviewed 24
 | Curmudgeon 5.10.8, lite, verifier sees one file | 24 of 48 | 70.6% of 306 | 14 | 46 of 57 | $0.43 |
 | Curmudgeon 5.10.8, lite, verifier sees the whole project | 24 of 48 | 73.7% of 293 | 6 | 50 of 51 | $0.46 |
 
-**If all you have is one file, lite isn't worth the extra cost over plain Claude.** The first two rows are level within the noise, at a little over twice the price. The last row checks the same lite reviews again with each project's source in view, which is what the verifier gets in a real review. It then removed 8 of the 11 wrong findings it was given and no real ones. Verification also rates bugs down: lite's reviewer rated 15 of its 24 catches Critical or High, and 3 stayed there. How either side does when its reviewer sees the whole project too hasn't been measured. The write-up is [`eval/heldout/results-2026-12-24.md`](https://github.com/truerevelationR2D2/curmudgeon/blob/main/eval/heldout/results-2026-12-24.md).
+**If all you have is one file, lite isn't worth the extra cost over plain Claude.** The first two rows are level within the noise, at a little over twice the price. The last row checks the same lite reviews again with each project's source in view, which is what the verifier gets in a real review. It then removed 8 of the 11 wrong findings it was given and no real ones. Verification also rates bugs down: lite's reviewer rated 15 of its 24 catches Critical or High, and 3 stayed there. The write-up is [`eval/heldout/results-2026-12-24.md`](https://github.com/truerevelationR2D2/curmudgeon/blob/main/eval/heldout/results-2026-12-24.md).
+
+The same day, a second match gave both sides the whole project to read, on 24 other bugs, with the same number of reviews, the same judging (638 findings) and the same way of estimating cost.
+
+| Reviewer | Known bugs found | Findings that were real | Findings judged wrong | Critical and High that were real | Cost per run |
+|---|---|---|---|---|---|
+| Plain Claude, Sonnet 5.6, whole project | 28 of 48 | 86.9% of 290 | 2 | 35 of 37 | $0.26 |
+| Curmudgeon 5.10.8, lite, whole project | 28 of 48 | 90.4% of 344 | 0 | 94 of 95 | $0.60 |
+
+**With the project to read, lite still missed the bar set for it before the test.** Both sides were very accurate and found the same number of known bugs, and lite cost 2.35 times as much. What it did better was rate bugs: 10 of its 28 catches were at Critical or High, against 4 of plain Claude's. The verifier, nearly half of lite's cost, refuted only 2 of the 210 findings it was given, both trivial, and mostly lowered ratings. Each review was asked about one file, so this doesn't show how either does on a whole app or a large change. The write-up is [`eval/heldout/results-2026-12-26.md`](https://github.com/truerevelationR2D2/curmudgeon/blob/main/eval/heldout/results-2026-12-26.md).
 
 ### Against Anthropic's review options, version 5.2.4
 
