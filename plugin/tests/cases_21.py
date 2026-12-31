@@ -260,9 +260,10 @@ def _(d):
     sh = shutil.which("sh")
     if not sh: raise Skip("needs sh (Git Bash on Windows)")
     text = (H / "run.sh").read_text(encoding="utf-8"); body = text[text.index("folder() {"):]; body = body[:body.index("\n}\n") + 3]
+    f = d / "folder.sh"; f.write_bytes(f'input="$(cat)"\n{body}\nif folder; then printf "%s" "$dir"; else printf "?"; fi\n'.encode("utf-8"))  # a file: Windows rewrites backslashes in a command-line argument
     def folder(raw):
-        r = subprocess.run([sh, "-c", f'input="$(cat)"\n{body}\nif folder; then printf "%s" "$dir"; else printf "?"; fi'], input=raw, capture_output=True, text=True, encoding="utf-8", timeout=60); return r.stdout
-    assert folder('{"cwd":"C:\\\\Users\\\\me\\\\new app","x":1}') == "C:/Users/me/new app"
+        r = subprocess.run([sh, f.as_posix()], input=raw, capture_output=True, text=True, encoding="utf-8", timeout=60); return r.stdout
+    assert folder('{"cwd":"C:\\\\Users\\\\me\\\\new app","x":1}') == "C:/Users/me/new app", folder('{"cwd":"C:\\\\Users\\\\me\\\\new app","x":1}')
     assert folder('{"x":1, "cwd": "/home/me/app"}') == "/home/me/app"
     for raw in ('{"cwd":"C:\\\\a\\u00e9"}', '{"cwd":"a\\"b"}', '{"cwd":"src"}', '{"cwd":""}', '{"cwd":"/a/../b"}', '{"cwd":"/a/.Critic/b"}', '{"cwd":"/a","t":{"cwd":"/b"}}', '{}', '{"cwd":5}'): assert folder(raw) == "?", raw
 
