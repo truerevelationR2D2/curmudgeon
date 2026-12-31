@@ -155,3 +155,26 @@ def _(d):
     I = [ms.intervals(data, v) for v in ("lite, one file", "lite, whole project")]
     for label, key, fmt in (("Real share, in points", "real_points", "{:+.1f} to {:+.1f}"), ("Wrong findings", "wrong", "{:+d} to {:+d}"), ("Known bugs", "known", "{:+d} to {:+d}")):
         assert row(label, [fmt.format(*i[key]) for i in I]) in doc, (label, [i[key] for i in I])
+
+@test("item 103: the README's whole-project match rows, and the write-up's tables, are the numbers eval/heldout/results-2026-12-26.json gives", repo=True)
+def _(d):
+    import importlib.util
+    root = HERE.parent; spec = importlib.util.spec_from_file_location("match_stats", root / "eval/heldout/match_stats.py"); ms = importlib.util.module_from_spec(spec); spec.loader.exec_module(ms)
+    data = json.loads((root / "eval/heldout/results-2026-12-26.json").read_text(encoding="utf-8")); assert len(data["findings"]) == 638 and len(data["cases"]) == 24
+    assert ms.views(data) == ["plain", "lite, whole project", "lite, not verified"], ms.views(data)
+    names = {"Plain Claude, Sonnet 5.6, whole project": "plain", "Curmudgeon 5.10.8, lite, whole project": "lite, whole project"}
+    for readme in (root / "README.md", root / "plugin/README.md"):
+        rows = [[c.strip() for c in l.strip("|").split("|")] for l in readme.read_text(encoding="utf-8").splitlines() if l.startswith("|")]; rows = {r[0]: r[1:] for r in rows if r[0] in names}
+        assert set(rows) == set(names), (readme, set(names) - set(rows))
+        for name, view in names.items():
+            c = ms.count(data, view)
+            assert rows[name] == [f"{c['known']} of 48", f"{100 * c['real'] / c['reported']:.1f}% of {c['reported']}", str(c["wrong"]), f"{c['serious_real']} of {c['serious']}", f"${ms.cost(data, view):.2f}"], (name, rows[name], c)
+        lite, plain = ms.count(data, "lite, whole project"), ms.count(data, "plain"); text = readme.read_text(encoding="utf-8")
+        assert f"lite cost {ms.cost(data, 'lite, whole project') / ms.cost(data, 'plain'):.2f} times as much" in text and f"{lite['known_serious']} of its {lite['known']} catches were at Critical or High, against {plain['known_serious']} of plain" in text
+    doc = (root / "eval/heldout/results-2026-12-26.md").read_text(encoding="utf-8"); V = ("plain", "lite, whole project", "lite, not verified"); C = [ms.count(data, v) for v in V]
+    row = lambda label, cells: "| " + " | ".join([label, *cells]) + " |"
+    for want in (row("Findings reported", [str(c["reported"]) for c in C]), row("Real", [f"{c['real']} ({100 * c['real'] / c['reported']:.1f}%)" for c in C]), row("Trivial", [str(c["trivial"]) for c in C]),
+                 row("Wrong", [str(c["wrong"]) for c in C]), row("Real, of those rated Critical or High", [f"{c['serious_real']} of {c['serious']}" for c in C]), row("Known bugs found", [f"{c['known']} of 48" for c in C]),
+                 row("Known bugs rated Critical or High", [str(c["known_serious"]) for c in C]), row("Cost a review, without the lead", [f"${ms.cost(data, v):.2f}" for v in V])): assert want in doc, want
+    i = ms.intervals(data, "lite, whole project")
+    for label, key, fmt in (("Real share, in points", "real_points", "{:+.1f} to {:+.1f}"), ("Wrong findings", "wrong", "{:+d} to {:+d}"), ("Known bugs", "known", "{:+d} to {:+d}")): assert row(label, [fmt.format(*i[key])]) in doc, (label, i[key])
