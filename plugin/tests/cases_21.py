@@ -1,6 +1,6 @@
 """Curmudgeon's script tests, part 21: a cheaper lead (03 §5.57 item 89). begin takes a whole folder, runs the setup it
 used to ask the lead for, and the dedup agent starts only when it could merge something. The item 94 test
-(what plugin.json declares) fails on 5.10.7, the others on 5.10.6. Run plugin/tests/run_tests.py, which defines the
+(what plugin.json declares) fails on 5.10.7, the item 105 and D31 tests on 5.10.8, the others on 5.10.6. Run plugin/tests/run_tests.py, which defines the
 helpers and runs every part. Not runnable on its own."""
 
 def _begin21(d, *a, conf=None, tier="lite"):
@@ -178,3 +178,121 @@ def _(d):
                  row("Known bugs rated Critical or High", [str(c["known_serious"]) for c in C]), row("Cost a review, without the lead", [f"${ms.cost(data, v):.2f}" for v in V])): assert want in doc, want
     i = ms.intervals(data, "lite, whole project")
     for label, key, fmt in (("Real share, in points", "real_points", "{:+.1f} to {:+.1f}"), ("Wrong findings", "wrong", "{:+d} to {:+d}"), ("Known bugs", "known", "{:+d} to {:+d}")): assert row(label, [fmt.format(*i[key])]) in doc, (label, i[key])
+
+def _tallied21(d, rows, verdicts=None, tier="lite"):
+    """A small finished run: one review with `rows`, tallied, then applied with `verdicts` (id by title)."""
+    write(d, "src/app.js", "".join(f"const total{i} = items.reduce(sum{i});\n" for i in range(1, 9)))
+    assert run(S / "critic_ledger.py", "start", "review", "--tier", tier, cwd=d).returncode == 0
+    base = {"category": "logic", "file": "src/app.js", "evidence": "read the line", "failing_case": "an empty list throws a TypeError", "verified": "traced", "remediation": "Pass a start value"}
+    fs = [dict(base, line=i, quote=f"const total{i} = items.reduce(sum{i});", **r) for i, r in enumerate(rows, 1)]
+    write(d, ".critic/reviews/review-A.json", json.dumps({"findings": fs}))
+    r = run(S / "critic_merge.py", "tally", ".critic/reviews/review-A.json", "--no-scan", cwd=d); assert r.returncode == 0, r.stdout + r.stderr
+    T_ = json.loads((d / ".critic/tally.json").read_text(encoding="utf-8")); ids = {f["title"]: f["id"] for f in T_["kept"] + T_["contested"]}
+    vs = [dict({"id": ids[t], "reproduced": "traced", "note": "src/app.js:1 has no start value, so reduce throws on an empty list, as the claim says."}, **v) for t, v in (verdicts or {}).items()]
+    write(d, ".critic/verdicts/v1.json", json.dumps(vs)); r = run(S / "critic_merge.py", "apply", ".critic/verdicts/v1.json", cwd=d); assert r.returncode == 0, r.stdout + r.stderr
+    return (d / ".critic/counts.md").read_text(encoding="utf-8")
+
+@test("D31 (03 §5.57 item 105): a BLOCK that rests on a Critical or High the verifier couldn't confirm says so on the verdict line, and the stamp refuses a teardown that leaves it out or makes it up")
+def _(d):
+    H1, H2 = {"impact": "High", "title": "First total throws"}, {"impact": "High", "title": "Second total throws"}
+    a = d / "a"; c = _tallied21(a, [H1, H2], {"First total throws": {"verdict": "unclear"}, "Second total throws": {"verdict": "confirmed"}})
+    line = next(x for x in c.splitlines() if x.startswith("Verdict word")); assert "**BLOCK**, 1 High unconfirmed" in line, line
+    def stamp(root, first):
+        t = root / ".critic/last-review.md"; t.write_text(first + "\n", encoding="utf-8"); os.utime(t, (time.time() + 5,) * 2)
+        r = run(S / "critic_ledger.py", "stamp", "src/app.js", cwd=root); return r.returncode, r.stdout + r.stderr
+    deg = next((x + "\n" for x in c.splitlines() if x.startswith("DEGRADED:")), "")
+    n = "Counts: 0 Critical, 2 High, 0 Medium, 0 Low"
+    rc, out = stamp(a, f"{deg}**BLOCK** · {n}"); assert rc != 0 and "1 High unconfirmed" in out, out
+    rc, out = stamp(a, f"{deg}**BLOCK**, 2 High unconfirmed · {n}"); assert rc != 0, out
+    rc, out = stamp(a, f"{deg}**BLOCK**, 1 High unconfirmed · {n}"); assert rc == 0, out
+    w = d / "w"; c = _tallied21(w, [{"impact": "Critical", "title": "First total throws"}, H2], {"First total throws": {"verdict": "unclear"}, "Second total throws": {"verdict": "unclear"}})
+    deg = next((x + "\n" for x in c.splitlines() if x.startswith("DEGRADED:")), "")
+    for n in ("Counts: Critical 1 · High 1 · Medium 0 · Low 0", "Counts: 1 Critical, 1 High, 0 Medium, 0 Low"): rc, out = stamp(w, f"{deg}**BLOCK**, 1 Critical, 1 High unconfirmed · {n}"); assert rc == 0, ("either written order of the counts", n, out)
+    b = d / "b"; c = _tallied21(b, [H1], {"First total throws": {"verdict": "confirmed"}}); assert "unconfirmed" not in next(x for x in c.splitlines() if x.startswith("Verdict word"))
+    deg = next((x + "\n" for x in c.splitlines() if x.startswith("DEGRADED:")), ""); n = "Counts: 0 Critical, 1 High, 0 Medium, 0 Low"
+    rc, out = stamp(b, f"{deg}**BLOCK**, 1 High unconfirmed · {n}"); assert rc != 0, ("nothing is unconfirmed here", out)
+    rc, out = stamp(b, f"{deg}**BLOCK** · {n}"); assert rc == 0, out
+
+@test("item 105: a Low that names a line of a file needs its quote, as a Medium does; one with no line, a Nit and a scanner row don't")
+def _(d):
+    sys.path.insert(0, str(S)); import critic_findings as cf
+    low = {"category": "ux", "impact": "Low", "file": "src/app.js", "line": 3, "title": "Label is wrong", "failing_case": "open the list: the label says Itmes", "verified": "traced"}
+    assert any("missing quote" in e for e in cf.validate(low)), cf.validate(low)
+    assert not cf.validate(dict(low, quote='const label = "Itmes";'))
+    assert not cf.validate({k: v for k, v in low.items() if k != "line"}), "a finding about the whole file has no line to quote"
+    assert not cf.validate(dict(low, impact="Nit")) and not cf.validate(dict(low, source="scan")) and not cf.validate(dict(low, file="shot.png"))
+
+@test("item 105: the stop, edit and while-you-work hooks start no Python where Curmudgeon has nothing to do, and still run wherever they might")
+def _(d):
+    import shutil
+    sh = shutil.which("sh")
+    if not sh: raise Skip("needs sh (Git Bash on Windows)")
+    real = pathlib.Path(sys.executable).as_posix(); fake = d / "bin"; fake.mkdir(); log = d / "starts.txt"
+    p_ = fake / "python3"; p_.write_text(f'#!/bin/sh\necho x >> "{log.as_posix()}"\nexec "{real}" "$@"\n', encoding="utf-8"); p_.chmod(0o755)
+    env = dict(os.environ, PATH=f"{fake}{os.pathsep}{os.environ.get('PATH', '')}", CLAUDE_PLUGIN_DATA=str(d / "data"), CURMUDGEON_STATE_DIR=str(d / "state")); env.pop("CLAUDE_PROJECT_DIR", None)
+    def starts(hook, payload, where):
+        log.unlink(missing_ok=True); raw = payload if isinstance(payload, str) else json.dumps(payload, separators=(",", ":"), ensure_ascii=False)
+        r = subprocess.run([sh, str(H / "run.sh"), str(H / hook)], input=raw, capture_output=True, text=True, encoding="utf-8", env=env, timeout=60, cwd=where)
+        assert r.returncode == 0, (hook, r.stdout, r.stderr)
+        return log.read_text(encoding="utf-8").count("x") if log.is_file() else 0
+    new = d / "a new café"; write(new, "app.js", APP)
+    stop = lambda q, **k: dict({"session_id": "s", "cwd": str(q), "hook_event_name": "Stop", "stop_hook_active": False, "last_assistant_message": 'It says "cwd":"/x" here'}, **k)
+    edit = lambda q, f="app.js", **k: dict({"session_id": "s", "cwd": str(q), "tool_name": "Write", "tool_input": {"file_path": str(q / f), "content": "a\\b"}}, **k)
+    for hook, ev in (("stop_gate.py", stop), ("stop_async.py", stop), ("scan_on_write.py", edit), ("guard_state.py", edit)): assert starts(hook, ev(new), new) == 0, (hook, "a project Curmudgeon never ran in")
+    used = d / "used"; write(used, "app.js", APP); write(used, ".critic/ledger.json", "{}")
+    assert starts("stop_gate.py", stop(used), used) == 0 and starts("stop_async.py", stop(used), used) == 0, "the gate is off"
+    assert starts("scan_on_write.py", edit(used), used) == 1, "the while-you-work scan runs where Curmudgeon has run"
+    write(used, ".critic/watch-off", ""); assert starts("scan_on_write.py", edit(used), used) == 0, "turned off"
+    write(used, ".critic/gate", ""); assert starts("stop_gate.py", stop(used), used) == 1 and starts("stop_async.py", stop(used), used) == 0
+    write(used, ".critic/gate-async", ""); assert starts("stop_async.py", stop(used), used) == 1
+    for f in (".critic/ledger.json", ".CRITIC/ledger.json", "x/../.critic/ledger.json"): assert starts("guard_state.py", edit(used, f), used) == 1, f
+    assert starts("guard_state.py", edit(new, agent_type="curmudgeon:curmudgeon-reviewer", agent_id="r1"), new) == 1, "every write of a Curmudgeon agent is checked"
+    assert starts("guard_state.py", '{"cwd":%s,"tool_input":{"file_path":"\\u002ecritic/ledger.json"}}' % json.dumps(str(new)), new) == 1, "an escaped spelling is read by Python"
+    sub = used / ".critic/scratch/r1/payload"; sub.mkdir(parents=True)
+    for ev, why in ((stop(sub), "a folder inside .critic maps back to its project"), (stop(pathlib.Path("used")), "a relative folder"), (stop(d / "gone"), "a folder that isn't there"),
+                    (stop(new, background_tasks=[{"cwd": str(used)}]), "two folders named"), ({"session_id": "s"}, "none named"), ("not json", "input it can't read"),
+                    (json.dumps(stop(new)), "a letter written as an escape"), ({"x": "y" * 2_000_000, "cwd": str(new)}, "the folder named late in a long input, which sh would take minutes to cut")):
+        assert starts("stop_gate.py", ev, d if why == "a relative folder" else new) == 1, ("in doubt, the hook runs", why)
+
+@test("item 105: run.sh reads a Windows folder as Claude Code writes it, C:\\\\Users\\\\me")
+def _(d):
+    import shutil
+    sh = shutil.which("sh")
+    if not sh: raise Skip("needs sh (Git Bash on Windows)")
+    text = (H / "run.sh").read_text(encoding="utf-8"); body = text[text.index("folder() {"):]; body = body[:body.index("\n}\n") + 3]
+    def folder(raw):
+        r = subprocess.run([sh, "-c", f'input="$(cat)"\n{body}\nif folder; then printf "%s" "$dir"; else printf "?"; fi'], input=raw, capture_output=True, text=True, encoding="utf-8", timeout=60); return r.stdout
+    assert folder('{"cwd":"C:\\\\Users\\\\me\\\\new app","x":1}') == "C:/Users/me/new app"
+    assert folder('{"x":1, "cwd": "/home/me/app"}') == "/home/me/app"
+    for raw in ('{"cwd":"C:\\\\a\\u00e9"}', '{"cwd":"a\\"b"}', '{"cwd":"src"}', '{"cwd":""}', '{"cwd":"/a/../b"}', '{"cwd":"/a/.Critic/b"}', '{"cwd":"/a","t":{"cwd":"/b"}}', '{}', '{"cwd":5}'): assert folder(raw) == "?", raw
+
+@test("item 105: critic_merge.py check gives CI an exit code: 0 with nothing blocking, 3 on a BLOCK, 4 when there is no finished, undegraded result of this machine's own")
+def _(d):
+    check = lambda q: (lambda r: (r.returncode, r.stdout + r.stderr))(run(S / "critic_merge.py", "check", cwd=q))
+    n = d / "none"; write(n, "app.js", APP); rc, out = check(n); assert rc == 4 and "no finished review" in out, (rc, out)
+    assert not (n / ".critic").exists(), "it only reads"
+    e = d / "e"; c = _tallied21(e, [{"impact": "Medium", "title": "First total throws"}, {"impact": "High", "title": "Second total throws"}], {"Second total throws": {"verdict": "downgrade", "impact_after": "Medium", "note": "short"}}); assert check(e)[0] == 3, "a downgrade without evidence leaves the High"
+    a = d / "a"; c = _tallied21(a, [{"impact": "High", "title": "First total throws"}], {"First total throws": {"verdict": "confirmed"}}); rc, out = check(a); assert rc == 3 and "BLOCK" in out, (rc, out)
+    b = d / "b"; c = _tallied21(b, [{"impact": "Medium", "title": "First total throws"}])
+    p = b / ".critic/counts.md"; keep = p.read_text(encoding="utf-8"); rc, out = check(b)
+    assert rc == 4 and "DEGRADED" in out and "DEGRADED:" in keep, ("this run had no scan, so finding nothing serious is no pass", rc, out)
+    def fake(text): p.write_text(text, encoding="utf-8")
+    import critic_findings as cf
+    keep = "".join(x + "\n" for x in keep.splitlines() if not x.startswith("DEGRADED:")); fake(keep); cf.write_manifest(b / ".critic")
+    rc, out = check(b); assert rc == 0 and out.startswith("CONCERNS"), ("a complete run with nothing blocking", rc, out)
+    fake(keep.replace("Medium 1", "Medium 0")); rc, out = check(b); assert rc == 4 and "changed" in out, ("edited by hand", rc, out)
+    fake(keep); (b / ".critic/tally.json").write_text((b / ".critic/tally.json").read_text(encoding="utf-8"), encoding="utf-8"); os.utime(b / ".critic/tally.json", (time.time() + 9,) * 2)
+    rc, out = check(b); assert rc == 4 and "tallied again" in out, (rc, out)
+    for bad in ("[]", "null", '{"files": []}'): (b / ".critic/manifest.json").write_text(bad, encoding="utf-8"); rc, out = check(b); assert rc == 4 and "Traceback" not in out, (bad, rc, out)
+    write(e, ".git", "gitdir: nowhere\n"); rc, out = check(e); assert rc == 4 and "can't read" in out, ("git refuses to answer", rc, out)
+    g = d / "a"; G = ["git", "-c", "user.email=t@example.invalid", "-c", "user.name=t"]
+    for x in (["git", "init", "-q", "."], ["git", "add", "-f", ".critic/counts.md"]): subprocess.run(x, cwd=g, check=True, capture_output=True)
+    rc, out = check(g); assert rc == 4 and "git tracks" in out, ("a result that came with the code is no result", rc, out)
+
+@test("item 105: the README claims no more than each tier does, and its CI recipe fails the job through critic_merge.py check", repo=True)
+def _(d):
+    root = HERE.parent; t = (root / "README.md").read_text(encoding="utf-8")
+    assert t == (root / "plugin/README.md").read_text(encoding="utf-8")
+    assert "someone who didn't write it checks it again" not in t and "script-counted votes of three blind reviewers, then" not in t
+    y = t[t.index("name: curmudgeon\n"):]; y = y[:y.index("```")]
+    assert y.index("claude-code-action@") < y.index("upload-sarif@") < y.index("critic_merge.py") and 'python3 "$check" check\n' in y

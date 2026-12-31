@@ -75,5 +75,6 @@ was decided, and when. The design invariants (`§2`) are the evidence rules the 
 | §5.57 item 102 | 26 Dec 2026 | The verifier's findings from that match are checked again with the whole project in view, and the README reports the match, including that lite isn't worth its extra cost on a single file. |
 | §5.57 item 103 | 26 Dec 2026 | Plain Claude and the lite tier are matched again, on new bugs, with the whole project for both to read. |
 | §5.57 item 104 | 28 Dec 2026 | The README reports that match, including that lite missed the bar set for it. |
+| §5.57 item 105 | 31 Dec 2026 | 5.10.9: a BLOCK names what the verifier couldn't confirm (D31, first approved in item 87), a Low that names a line needs its quote, four hooks start no Python where they have nothing to do, CI gets an exit code, and the README claims only what each tier does. |
 
 `§11` in `security_feed.py` is section 11 of the Semantic Versioning 2.0.0 specification, not a ruling.

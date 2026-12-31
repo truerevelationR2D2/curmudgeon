@@ -15,6 +15,8 @@ issue in the same file". So tally also writes .critic/dedup-candidates.json: eve
 (no reviewer names, no votes). A dedup agent marks which are the same issue and returns
 {"groups": [[raw_id, raw_id, ...], ...]}; run tally again with --groups to count votes on the merged issues.
   critic_merge.py show                      print the current merged findings
+  critic_merge.py check                     for CI: read this run's result and exit 0 (nothing blocks), 3 (BLOCK) or 4 (no
+                                            finished result to trust, or a DEGRADED one); it writes nothing
 
 tally:
   1. Contract check on every finding (impact, category, file, evidence, failing case, verified tag; a quote of at
@@ -60,6 +62,13 @@ def verdict_word(cnt):
     """The verdict follows from the counts, never from the lead's choice (audit V08): the release gate's clean-twin floor
     keys on BLOCK, so the word has to mean one thing."""
     return "BLOCK" if cnt.get("Critical", 0) + cnt.get("High", 0) else "CONCERNS" if cnt.get("Medium", 0) + cnt.get("Low", 0) else "CLEAN"
+
+def unconfirmed(rows):
+    """What the verdict line says about a BLOCK's Critical and High findings the verifier couldn't settle (D31, 03 §5.57
+    item 105): "1 High unconfirmed", or "" when there are none. A scripted measurement isn't the verifier's to settle."""
+    n = {k: sum(1 for f in rows if f.get("impact") == k and f.get("verifier") == "unclear" and not f.get("measured")) for k in ("Critical", "High")}
+    said = [f"{v} {k}" for k, v in n.items() if v]
+    return ", ".join(said) + " unconfirmed" if said else ""
 
 def put(path, text):
     """Write a whole file so a crash never leaves half of it (audit Q23): a temporary file beside it, then a rename."""
@@ -828,7 +837,7 @@ def apply(paths):
           f"Reviewers: {T['reviewers']} (votes needed: {T['votes_needed']}; {tier} tier" + ("; maximum effort asked for, 03 §5.57 item 81" if effort_asked() == "max" else "") + ").",
           boundary_line()] + ([("Flagged for you (never voids, never DEGRADED; 03 §5.57 items 40 and 53): " + "; ".join(T.get("flagged")))] if T.get("flagged") else []) + ([("Blocked, not cut (accidental reads the guard stopped; listed for you, 03 §5.57 item 44): " + "; ".join(f"{k} {v[0]} (first: {v[1]})" for k, v in sorted((T.get("blocked") or {}).items())))] if T.get("blocked") else []) + [
           "Counts for the VERDICT (copy exactly): " + " · ".join(f"{k} {v}" for k, v in cnt.items()) + f" · total {len(final)}",
-          f"Verdict word (copy exactly): **{verdict_word(cnt)}** (BLOCK: a Critical or High is counted; CONCERNS: only Medium or Low; CLEAN: nothing counted)", "",
+          f"Verdict word (copy exactly): **{verdict_word(cnt)}**{', ' + unconfirmed(final) if unconfirmed(final) else ''} (BLOCK: a Critical or High is counted; CONCERNS: only Medium or Low; CLEAN: nothing counted)", "",
           "| ID | Impact | Confidence | Votes | Verifier | Where | Title |", "| --- | --- | --- | --- | --- | --- | --- |"]
     def where_(f):  # every place the merged reviewers cited, first the one the finding is filed under: a reader (and the teardown) sees them all
         first = f"{f['file']}:{f.get('line', '')}"; more = [x for x in (f.get("locations") or []) if x != first]
@@ -916,9 +925,35 @@ def show():
     for f in read_jsonl(D / "findings.jsonl"): print(f"{f['id']}\t{f['impact']}\t{f['confidence']}\t{f['file']}:{f.get('line', '')}\t{f['title']}")
     return 0
 
+def check():
+    """CI's exit code (03 §5.57 item 105): apply exits 0 on a BLOCK, because it did its work. 3 is a BLOCK. 4 is every case
+    where a green tick would be a claim nobody made: no result, one that came with the code, one edited or tallied again
+    since, or a DEGRADED run that found nothing blocking. Read-only."""
+    from critic_findings import git_tracked, in_scratch, check_manifest
+    c = D / "counts.md"
+    def no(why): print(f"critic_merge check: {why}", file=sys.stderr); return 4
+    if in_scratch(): return no("not from inside an agent's workspace")
+    if D.is_symlink() or c.is_symlink() or not c.is_file(): return no("no finished review here (.critic/counts.md is missing)")
+    if (ROOT / ".git").exists() and safegit.run(["rev-parse", "--git-dir"], cwd=ROOT, capture_output=True, timeout=10).returncode: return no("git can't read this repository, so nothing shows whether .critic/counts.md came with the code")
+    if git_tracked(ROOT, ".critic/counts.md"): return no("git tracks .critic/counts.md, so it could have come with the code; stop tracking it (git rm --cached) and review again")
+    t = D / "tally.json"
+    if t.is_file() and t.stat().st_mtime > c.stat().st_mtime: return no("the reviews were tallied again after counts.md was written, and never applied")
+    bad = check_manifest(D)
+    if bad is None: return no("no record of what the review wrote (.critic/manifest.json)")
+    bad = [f"{n} {w}" for n, w in bad if n in ("counts.md", "findings.jsonl", "manifest.json")]
+    if bad: return no("since the review finished: " + ", ".join(bad))
+    if json.loads((D / "manifest.json").read_text(encoding="utf-8")).get("run") != ledger().get("run"): return no("a newer review was started and has no result yet")
+    text = c.read_text(encoding="utf-8"); w = re.search(r"^Verdict word \(copy exactly\): \*\*(BLOCK|CONCERNS|CLEAN)\*\*(, [\w, ]+ unconfirmed)?", text, re.M); n = re.search(r"^Counts for the VERDICT \(copy exactly\): (.+)$", text, re.M)
+    if not w or not n: return no("counts.md has no verdict line")
+    print(f"{w.group(1)}{w.group(2) or ''}: {n.group(1)}")
+    if w.group(1) == "BLOCK": return 3
+    deg = next((x for x in text.splitlines()[:6] if x.startswith("DEGRADED:")), None)
+    return no(deg) if deg else 0
+
 if __name__ == "__main__":
     a = sys.argv[1:]
     if not a or any(x in ("-h", "--help") for x in a): print(__doc__); sys.exit(0)
+    if a == ["check"]: sys.exit(check())  # before anything that writes: it only reads
     refuse_linked_state(ROOT)
     log_run(ROOT, "script", "critic_merge.py " + " ".join(a))
     if a[0] == "tally" and len(a) > 1: sys.exit(tally(a[1:]))
@@ -942,4 +977,4 @@ if __name__ == "__main__":
                   f"Its outputs were removed ({', '.join(gone) or 'none had been written'}), so this run has no result yet: fix that (free space, say), then run apply again.", file=sys.stderr); code = 1
         sys.exit(code)  # no verdict files: nothing was verified (a tier that verifies nothing, or nothing contested), and findings that needed a verdict are marked missing (the Windows run report of 5 Nov 2026, P5)
     if a[0] == "show": sys.exit(show())
-    die("usage: tally REVIEW... | apply [VERDICT...] | show")
+    die("usage: tally REVIEW... | apply [VERDICT...] | show | check")

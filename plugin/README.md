@@ -2,7 +2,7 @@
 
 **Prove it. Then I'll grumble.**
 
-Curmudgeon is a review plugin for Claude Code. It reviews code, interfaces, documents and plans the way a grumpy senior engineer would, but it has to show its work. Every finding needs a quoted line, a failing case and a vote, and someone who didn't write it checks it again.
+Curmudgeon is a review plugin for Claude Code. It reviews code, interfaces, documents and plans the way a grumpy senior engineer would, but it has to show its work. Every finding needs a failing case, and one about a line of a file has to quote it, which a script checks. In a normal review, Critical and High findings are then checked again, blind, by someone who didn't write them. The list below says what each tier checks.
 
 Most AI reviewers fail in one of two ways. They miss real bugs, or they bury them under confident false alarms. Curmudgeon is built against the second failure. A finding survives only if it gets through these steps:
 
@@ -129,7 +129,7 @@ Findings are verified blind, one at a time. Reviewers and verifiers use Claude C
 
 ### 6. The teardown
 
-Counts are copied from the script, and every finding carries a confidence. The teardown always ends with "Not checked" and "Not reviewed" lines, so you know what *wasn't* looked at.
+Counts are copied from the script, and every finding carries a confidence. When a BLOCK rests on a Critical or High the verifier couldn't confirm, the verdict line says so, for example "BLOCK, 1 High unconfirmed". The teardown always ends with "Not checked" and "Not reviewed" lines, so you know what *wasn't* looked at.
 
 ### 7. Fixes, only when you ask
 
@@ -154,7 +154,7 @@ Checked against Anthropic's documentation on 28 October 2026 ([`/code-review`](h
 | What leaves your machine, beyond the session's own model calls | Nothing by default (the opt-in network calls are listed under [What it runs, reads and sends](#what-it-runs-reads-and-sends)) | Nothing | For a branch review, your repository state is bundled and uploaded; a PR review clones from GitHub | The GitHub App reads the repository |
 | Who can use it | Anyone with Claude Code | Any plan | Requires a claude.ai sign-in; not on Bedrock, Agent Platform or Foundry, ZDR, HIPAA or CMEK organisations | Team and Enterprise organisations, turned on by an Owner |
 | Cost | Your session's usage; the scripted checks cost no tokens | Your session's usage | 3 free runs on Pro and Max, then typically $5 to $25 per review in usage credits | Billed per review (see Anthropic's cost page) |
-| How findings are checked | Quote at the cited line, script-counted votes of three blind reviewers, then blind per-finding verification that can only lower an impact | Depth scales with the effort level | Every reported finding is independently reproduced and verified | A verification step filters false positives |
+| How findings are checked | Quote at the cited line, checked by a script, then blind per-finding verification that can only lower an impact: Critical and High in the default lite tier (one reviewer), nearly every finding in full (three blind reviewers, votes counted by a script) | Depth scales with the effort level | Every reported finding is independently reproduced and verified | A verification step filters false positives |
 | Runs your code | Yes, in each agent's private copy, when it helps reproduce a failure | Not documented | Reproduces findings in its sandbox | No: it reads the diff and surrounding code |
 | False alarms measured | Yes, with decoys and clean twins in `eval/` | Not published | Not published | Not published |
 | Beyond code | Interfaces in a real browser, documents and plans | Code | Code | Code |
@@ -188,7 +188,14 @@ jobs:
       - uses: github/codeql-action/upload-sarif@536ab0cf61cdc964bbc218ac93b5274e7c297b2c  # v4.39.7
         if: always() && hashFiles('.critic/findings.sarif') != ''
         with: { sarif_file: .critic/findings.sarif }
+      - name: Fail on a BLOCK
+        run: |
+          check="$(find "$HOME/.claude/plugins/cache" -path '*curmudgeon*' -name critic_merge.py | head -n 1)"
+          [ -n "$check" ] || { echo "Curmudgeon isn't installed, so nothing was reviewed"; exit 4; }
+          python3 "$check" check
 ```
+
+The last step is what can fail the job; leave it out if you only want the report. `critic_merge.py check` reads the finished review, writes nothing, and exits 0 when nothing blocks, 3 on a BLOCK, and 4 when there's no result it can trust: the review never finished, `.critic/counts.md` is tracked by git (so it could have come with the code) or changed since, or the run was DEGRADED and found nothing blocking.
 
 Each action is pinned to a full commit SHA with its version in a comment, as this repository's own `ci.yml` does. A tag can be moved to other code; a commit can't. To update a pin, look up the new tag's commit yourself. Keep the API key in a repository secret, never in the file.
 

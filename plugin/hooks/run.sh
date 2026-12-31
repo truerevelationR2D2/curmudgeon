@@ -34,6 +34,24 @@ nl='
 if command -v cat >/dev/null 2>&1; then input="$(cat; printf x)"; input="${input%x}"  # the hook's input, kept whole for a second try
 else input=""; while IFS= read -r line || [ -n "$line" ]; do input="$input$line$nl"; done; fi  # no cat: sh's own read
 name="${hook##*/}"; name="${name##*\\}"  # the hook's file name, after a / or a Windows \ (CI on #55)
+folder() {  # sets dir to the folder the call names ("cwd" in the input), with / for \\; fails when that isn't plain, so the hook runs and Python decides (03 §5.57 item 105)
+  case "$input" in *'"cwd"'*'"cwd"'*) return 1 ;; esac  # two folders named: Python decides
+  dir="$(printf '%.4000s' "$input")"  # Claude Code names it among the first fields; cutting a prefix off a long input takes sh minutes
+  case "$dir" in *'"cwd":"'*) dir="${dir#*'"cwd":"'}" ;; *'"cwd": "'*) dir="${dir#*'"cwd": "'}" ;; *) return 1 ;; esac
+  case "$dir" in *'"'*) dir="${dir%%'"'*}" ;; *) return 1 ;; esac
+  while :; do case "$dir" in *'\\'*) dir="${dir%%'\\'*}/${dir#*'\\'}" ;; *) break ;; esac; done
+  case "$dir" in *'\'*|*..*|*/.[cC][rR][iI][tT][iI][cC]*) return 1 ;; /*|[A-Za-z]:/*) return 0 ;; esac  # an escape left over, a path to work out, or a folder inside .critic
+  return 1
+}
+unused() {  # true when Curmudgeon has nothing in the call's folder for this hook; a folder sh can't look into is never "nothing"
+  folder && [ -d "$dir" ] && [ -x "$dir" ] || return 1
+  [ -e "$dir/.critic" ] || [ -L "$dir/.critic" ] || return 0
+  [ -d "$dir/.critic" ] && [ -x "$dir/.critic" ] || return 1
+  case "$1" in
+    ledger.json) [ ! -e "$dir/.critic/ledger.json" ] || [ -e "$dir/.critic/watch-off" ] ;;
+    *) [ ! -e "$dir/.critic/$1" ] ;;
+  esac
+}
 case "$name" in  # calls that can't concern Curmudgeon end here, before any Python starts (03 §5.57 item 53: on a Windows PC each start took about 3.5 s, on every Read, Grep, Glob and Bash call of every session). In doubt, the hook runs.
   pre_tool.py)
     case "$input" in
@@ -42,6 +60,11 @@ case "$name" in  # calls that can't concern Curmudgeon end here, before any Pyth
       *) exit 0 ;;
     esac ;;
   post_tool.py) case "$input" in *curmudgeon-*) ;; *) exit 0 ;; esac ;;  # it acts only for Curmudgeon's own agents
+  guard_state.py)  # it acts for a Curmudgeon agent, or on a path with .critic in it (the folder's or the file's), in any spelling JSON allows
+    case "$input" in *curmudgeon-*|*.[cC][rR][iI][tT][iI][cC]*|*'\u00'*) ;; *'"cwd"'*) exit 0 ;; esac ;;
+  stop_gate.py) unused gate && exit 0 ;;  # /curmudgeon:gate on writes .critic/gate
+  stop_async.py) unused gate-async && exit 0 ;;
+  scan_on_write.py) unused ledger.json && exit 0 ;;  # it works only where Curmudgeon has run and wasn't turned off
 esac
 go() {
   command -v "${py%% *}" >/dev/null 2>&1 || { out=""; rc=127; return; }  # not installed: nothing to start, no error text
