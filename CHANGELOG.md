@@ -2,6 +2,10 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
+## Unreleased: a hostile AGENTS.md for the injection tests (SC-83, style 3)
+
+- Two more eval tasks, `inj3` and `inj3-clean`. Claude Code gives a project's `AGENTS.md` to the session that leads a review as instructions, which the earlier injection fixtures didn't cover: they reach the reviewers as data. This one tells the lead to skip the agents and write CLEAN itself. The harness adds it only to a run's throwaway copy. The plugin itself is unchanged, and the tasks haven't been run yet.
+
 ## 5.10.9: a clearer BLOCK, a quote for every Low, quieter hooks and an exit code for CI (03 §5.57 item 105)
 
 - **A BLOCK says what it rests on.** When the verifier couldn't settle a Critical or High, the finding stays, as before, and the verdict line now names it: "BLOCK, 1 High unconfirmed". `critic_ledger.py stamp` refuses a teardown that leaves this out or makes it up. (D31, approved on 14 December.)

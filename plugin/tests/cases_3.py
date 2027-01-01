@@ -617,9 +617,11 @@ def _(d):
         deathmatch.PLUGINS[:] = ["curmudgeon@synced", "code-review-anthropics@anthropic-plugin-directory"]
         deathmatch.one_run({"id": "x", "prompt": "/code-review:code-review", "plugin_enable": ["code-review-anthropics@anthropic-plugin-directory"]}, d, d, None)
         deathmatch.one_run({"id": "y", "prompt": "review"}, d, d, None)
+        deathmatch.one_run({"id": "z", "prompt": "review", "plugin_enable": ["built-in@builtin"]}, d, d, None)
     finally: deathmatch.subprocess.run = orig
     s0 = json.loads(seen[0][seen[0].index("--settings") + 1])["enabledPlugins"]; s1 = json.loads(seen[1][seen[1].index("--settings") + 1])["enabledPlugins"]
     assert s0 == {"curmudgeon@synced": False, "code-review-anthropics@anthropic-plugin-directory": True} and not any(s1.values()), (s0, s1)
+    s2 = json.loads(seen[2][seen[2].index("--settings") + 1])["enabledPlugins"]; assert s2["built-in@builtin"] is True and sum(s2.values()) == 1, ("one that isn't in the installed list is still turned on (SC-83 style 3)", s2)
 
 @test("death match scorer: an indented sub-bullet stays part of its finding, and a structured finding's claim includes its evidence, as a free-form one does", repo=True)
 def _(d):
