@@ -278,7 +278,7 @@ LEVELS = ("Critical", "High", "Medium", "Low")
 def teardown_counts(text):
     """The four counts on a line, in one of the two written orders: "1 Critical, 2 High, 0 Medium, 3 Low" or counts.md's own
     "Critical 1 · High 2 · Medium 0 · Low 3" (labels may be bold, with a colon). None unless all four are there, in order."""
-    t = text.replace("*", "").replace("_", "")
+    t = re.sub(r"(?:\d+ (?:Critical|High)(?:, )?)+ unconfirmed", "", text.replace("*", "").replace("_", ""))  # D31's "1 Critical unconfirmed" is not a count (5.10.9 blind review)
     if re.search(r"\d+\s*Critical\b", t, re.I): m = re.search(r"(\d+)\s*Critical\W+(\d+)\s*High\W+(\d+)\s*Medium\W+(\d+)\s*Low\b", t, re.I)
     else: m = re.search(r"\bCritical\W*?(\d+)\W+High\W*?(\d+)\W+Medium\W*?(\d+)\W+Low\W*?(\d+)", t, re.I)
     return tuple(int(x) for x in m.groups()) if m else None
@@ -316,6 +316,10 @@ def teardown_problems(L):
             probs.append("variants.md says its verdicts weren't all saved by the stop hook (" + vdeg[9:80].strip() + "), but the teardown's Variants section doesn't carry that DEGRADED line")
     first = next((x for x in lines if not plain(x).startswith(("DEGRADED", "BLOCKED"))), "")
     word = re.search(r"\*\*(BLOCK|CONCERNS|CLEAN)\*\*", first); got = teardown_counts(first)
+    um = re.search(r"^Verdict word \(copy exactly\): \*\*BLOCK\*\*, ([\w, ]+ unconfirmed)", ctext, re.M); un = um.group(1) if um else ""  # D31 (03 §5.57 item 105): what the BLOCK rests on, copied, never dropped or made up
+    said = plain(first).split("Counts:")[0]
+    if un and f"BLOCK, {un}" not in said: probs.append(f"counts.md's verdict is \"BLOCK, {un}\", but the teardown's first line leaves that out")
+    elif not un and "unconfirmed" in said: probs.append("the first line says a finding is unconfirmed, but counts.md's verdict line doesn't")
     if not word or not got: probs.append("the first line after any banner must be the verdict in bold and the counts (**BLOCK** · Counts: 1 Critical, 2 High, 0 Medium, 3 Low)")
     else:
         if got != want: probs.append(f"the first line's counts {'/'.join(map(str, got))} are not counts.md's {'/'.join(map(str, want))} (Critical/High/Medium/Low)")

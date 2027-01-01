@@ -231,7 +231,7 @@ def validate(f):
         if safe_int(f.get("line")) < 1: errs.append("a quoted finding needs its line number (1 or more): the quote check looks for the quote at that line")
         qp = quote_problem(f.get("quote"))
         if qp and "[redacted]" not in str(f.get("quote")): errs.append(qp)
-    if f.get("source") != "scan" and f.get("impact") in ("Critical", "High", "Medium") and str(f.get("file") or "").strip() and not str(f.get("file")).lower().endswith(NON_TEXT) and safe_int(f.get("line")) and not str(f.get("quote") or "").strip():
+    if f.get("source") != "scan" and f.get("impact") in IMPACTS and str(f.get("file") or "").strip() and not str(f.get("file")).lower().endswith(NON_TEXT) and safe_int(f.get("line")) and not str(f.get("quote") or "").strip():
         # scanner rows are exempt: they come from the scan's own match, and quoting the line would copy a found secret into the reports
         errs.append("missing quote: a finding about a line of a file must quote it exactly, so the quote check can confirm it exists")
     return errs
@@ -632,6 +632,7 @@ def check_manifest(d):
     if not mp.is_file() or mp.is_symlink(): return None
     try: man = json.loads(mp.read_text(encoding="utf-8"))
     except ValueError: return [("manifest.json", "unreadable")]
+    if not isinstance(man, dict) or not isinstance(man.get("files", {}), dict): return [("manifest.json", "unreadable")]
     out = []
     for name, h in man.get("files", {}).items():
         p = d / name

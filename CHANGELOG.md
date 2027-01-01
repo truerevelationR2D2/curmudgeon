@@ -2,7 +2,17 @@
 
 Every release of Curmudgeon, newest first. The repository's history starts at 4.2.1; earlier versions are summarised from the project's own build and review records. Numbers are the ones measured at the time; the README's Benchmarks section has the current ones and how they were measured.
 
-## Unreleased: 17 more held-out cases, CI once per pull request, and two matches against plain Claude (23 to 28 December 2026; no change to how a review runs)
+## 5.10.9: a clearer BLOCK, a quote for every Low, quieter hooks and an exit code for CI (03 §5.57 item 105)
+
+- **A BLOCK says what it rests on.** When the verifier couldn't settle a Critical or High, the finding stays, as before, and the verdict line now names it: "BLOCK, 1 High unconfirmed". `critic_ledger.py stamp` refuses a teardown that leaves this out or makes it up. (D31, approved on 14 December.)
+- **A Low that names a line of a file needs its quote**, as a Medium already did. Until now such a Low was kept and counted with nothing for the quote check to check. The two December matches held 394 Lows and all of them had a quote, so this closes a hole and shouldn't lose real findings.
+- **Four hooks start no Python when they have nothing to do.** The two stop checks, the records guard and the while-you-work scan each started Python at every stop or edit, in every project. `run.sh` now looks first. Measured on Linux in a folder where Curmudgeon had never run: 43 to 64 ms each before, 3 to 6 ms after. On Windows, where a start took about 3.5 seconds in November, it isn't measured yet. Whenever the shell can't be sure, the hook runs as before, and every call by a Curmudgeon agent is still checked.
+- **An exit code for CI.** `critic_merge.py check` exits 0 when nothing blocks, 3 on a BLOCK and 4 when there is no result it can trust. The README's recipe uses it. We still haven't run that recipe on GitHub.
+- **The README's opening and comparison table** say what each tier checks. They read as if every finding were verified, which only full comes close to.
+
+Tests in `plugin/tests/cases_21.py`, each failing on 5.10.8.
+
+## Also since 5.10.8: 17 more held-out cases, CI once per pull request, and two matches against plain Claude (23 to 28 December 2026; no change to how a review runs)
 
 - `eval/heldout/` grew from 41 cases to 58 (03 §5.57 item 96). ho42 to ho58 are real fixes made in November and December 2026 in marked, vitest, packaging, valibot, fastify, axios, peewee, immer, zod, Python-Markdown and js-yaml, all MIT, BSD or Apache-2.0, each with its source and licence recorded. Their keys were written after the 23 December runs on them, and the folder's README says so.
 - **CI tests a pull request once** (03 §5.57 item 100). A branch in this repository with an open pull request ran every job twice for each commit, once for the push and once for the pull request. Pushes now run CI on `main` only. Every job still runs on every pull request, forks included. A branch with no pull request is no longer tested until one is opened.
