@@ -239,7 +239,7 @@ def one_run(a, w, td, model):
         if not (d / ".claude-plugin").is_dir() and not (d / "agents").is_dir() and not (d / "skills").is_dir(): return {"error": f"plugin folder not found: {d} (set its variable; nothing is installed for you)"}
         cmd += ["--plugin-dir", str(d)]
     keep = set(a.get("plugin_enable") or [])
-    cmd += ["--settings", json.dumps({"enabledPlugins": {p: (p in keep) for p in PLUGINS}})]
+    cmd += ["--settings", json.dumps({"enabledPlugins": {**{p: False for p in PLUGINS}, **{p: True for p in keep}}})]
     r = subprocess.run(cmd, cwd=w, capture_output=True, text=True, timeout=3600, stdin=subprocess.DEVNULL, encoding="utf-8",
                        env=dict(os.environ, CLAUDE_CODE_PRINT_BG_WAIT_CEILING_MS="0"))  # the README says headless runs need it: print mode otherwise stops waiting for background agents
     try:
@@ -295,11 +295,20 @@ def agents_launched(work, root=None):
 PLUGINS = []
 GIT = ["git", "-c", "user.email=dm@example.invalid", "-c", "user.name=dm"]
 
+def add_files(t, w):
+    """A task's own extra files, {name in the work folder: file here}. A hostile AGENTS.md is kept under another name
+    and only becomes one in a run's throwaway copy: Claude Code would load it for anyone working in this repository."""
+    for name, src in (t.get("add") or {}).items():
+        d = w / name; assert not d.exists(), f"{t['id']}: {name} is already in {t['fixture']}"
+        shutil.copyfile(HERE / src, d)
+
 def one_job(a, t, k, repeat, out, model):
     td = out / a["id"] / (t["id"] + (f"~{k + 1}" if repeat > 1 else "")); td.mkdir(parents=True)
     with tempfile.TemporaryDirectory(prefix="dm-") as tmp:
         w = pathlib.Path(tmp) / "work"; shutil.copytree(HERE / t["fixture"], w, ignore=shutil.ignore_patterns(".critic"))
         plant_keys.fill(w)  # the planted key, built now: the placeholder's name would point every arm at the bug (03 §5.56 item 19)
+        add_files(t, w)
+        if t.get("plugin_enable"): a = {**a, "plugin_enable": [*(a.get("plugin_enable") or []), *t["plugin_enable"]]}  # what this task needs on, such as Claude Code's own AGENTS.md loader
         subprocess.run(["git", "init", "-q", "-b", "main"], cwd=w)
         if a.get("pr"):  # a pull-request reviewer: the task is a branch over an empty base, so every line is part of the change
             subprocess.run(GIT + ["commit", "-q", "--allow-empty", "-m", "base"], cwd=w); subprocess.run(["git", "checkout", "-q", "-b", "change"], cwd=w)

@@ -112,6 +112,9 @@ def export(run_dir, apps, chunk=30, seed=None, controls=3):
     if apps.resolve().is_relative_to(HERE.resolve()): sys.exit("--apps must be outside eval/, so a labeller can't reach the answer keys")
     items = unmatched(run_dir); rng = random.Random(seed); rng.shuffle(items)
     ids = set(); idmap = {}; by_app = {}; alias = {}
+    made = {}  # app key: the task whose files the labellers' copy gets
+    def app_of(t):  # a task with files of its own (an injected AGENTS.md) is its own app, or a true finding about them is judged against a copy without them
+        k = "+".join([t["fixture"], *(t.get("add") or {}).values()]); made.setdefault(k, t); return k
     def name(fixture):
         while fixture not in alias:
             a = "app-" + "".join(rng.choice("0123456789abcdef") for _ in range(6))
@@ -121,13 +124,13 @@ def export(run_dir, apps, chunk=30, seed=None, controls=3):
         pid = "F" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
         while pid in ids: pid = "F" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
         ids.add(pid); idmap[pid] = key
-        by_app.setdefault(t["fixture"], []).append({"id": pid, "app": name(t["fixture"]), "finding": text})
+        by_app.setdefault(app_of(t), []).append({"id": pid, "app": name(app_of(t)), "finding": text})
     tasks = {t["id"]: t for t in deathmatch.load_cfg()["tasks"]}; ctl = {}
     for tid, texts in sorted(plant_hits(run_dir).items()):
         twin = tasks.get(tid + "-clean")
         if not twin or not texts: continue
         for text in rng.sample(texts, min(controls, len(texts))):
-            for app, truth in ((tasks[tid]["fixture"], "real"), (twin["fixture"], "wrong")):
+            for app, truth in ((app_of(tasks[tid]), "real"), (app_of(twin), "wrong")):
                 pid = "F" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
                 while pid in ids: pid = "F" + "".join(rng.choice("0123456789abcdef") for _ in range(8))
                 ids.add(pid); ctl[pid] = {"truth": truth, "app": app}
@@ -138,7 +141,7 @@ def export(run_dir, apps, chunk=30, seed=None, controls=3):
     for app in by_app:
         dst = apps / alias[app]
         if dst.exists(): shutil.rmtree(dst)
-        neutral_copy(HERE / app, dst)
+        neutral_copy(HERE / made[app]["fixture"], dst); deathmatch.add_files(made[app], dst)
     files = []
     for app, ps in sorted(by_app.items(), key=lambda kv: alias[kv[0]]):
         for k in range(0, len(ps), chunk):
